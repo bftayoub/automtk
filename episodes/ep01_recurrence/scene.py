@@ -99,6 +99,9 @@ VOIX = {
     14: "Sans initialisation, rien ne démarre. Sans hérédité, tout s'arrête. Avec les deux, tu prouves une infinité de cas.",
 }
 
+# Relie l'accroche à l'exemple. Phrase à part : la modifier ne refacture qu'elle.
+PASSERELLE = "Mais d'abord, un petit mystère."
+
 # --- Petits composants ---------------------------------------------------------
 
 
@@ -218,25 +221,50 @@ class Ep01Recurrence(ShortScene):
             self.play(strength.animate.set_value(1), run_time=self.rt_to("débloquer", 0.8))
         domino.clear_updaters()
 
+    def _mystere(self) -> None:
+        """Passerelle : le domino tombe et laisse place à un carreau « ? », futur premier carreau."""
+        self.play(Tilt((self.hero, 0.9, None)), run_time=0.4, rate_func=rate_functions.ease_in_quad)
+        self.hero_halo.clear_updaters()
+        self.sfx("clack")
+        with self.say(PASSERELLE):
+            self._show_mystery()
+
+    def _show_mystery(self) -> None:
+        self.teaser = Badge("D'abord, un petit mystère", AMBER).move_to(TITLE_POS)
+        shape = tile(0, 0, 1, AMBER, 1.9)
+        mark = Text("?", font=FONT, weight="BOLD", font_size=80, color=BG).move_to(shape)
+        self.mystery = VGroup(shape, mark)
+        self.sfx("pop", time_offset=0.35)
+        self.play(
+            *self.exits(shift=0.8 * RIGHT),
+            FadeIn(self.teaser, scale=0.8, rate_func=LATE),
+            FadeIn(self.mystery, scale=0.3, rate_func=LATE),
+            run_time=0.6,
+        )
+        self.play(self.mystery.animate(rate_func=rate_functions.wiggle).rotate(10 * DEGREES), run_time=0.8)
+
     def beat_02_impairs(self) -> None:
+        self._mystere()
         badge = Badge("Les nombres impairs", AMBER).move_to(TITLE_POS)
         odds = line(
             ("1", AMBER), (r",\;3", AMBER), (r",\;5", AMBER), (r",\;7", AMBER), (r",\;\dots", AMBER), font_size=60
         )
         with self.say(VOIX[2]):
-            # Le domino part pour de bon et lance la suite.
-            self.play(Tilt((self.hero, 0.9, None)), run_time=0.3, rate_func=rate_functions.ease_in_quad)
-            self.hero_halo.clear_updaters()
-            self.sfx("clack")
-            self.play(*self.exits(shift=0.8 * RIGHT), FadeIn(badge, scale=0.8, rate_func=LATE), run_time=0.4)
-            self.play(LaggedStart(*(FadeIn(part, scale=0.4) for part in odds), lag_ratio=0.25), run_time=0.8)
+            self.until("les nombres impairs", lead=0.25)
+            self.play(
+                FadeOut(self.teaser, shift=0.3 * UP, rate_func=EARLY),
+                FadeIn(badge, shift=0.3 * UP, rate_func=LATE),
+                LaggedStart(*(FadeIn(part, scale=0.4) for part in odds), lag_ratio=0.25),
+                run_time=0.8,
+            )
 
             self.until("Un, c'est", lead=0.15)
             self.eq = line(("1", AMBER), ("{}=1^2", CYAN), font_size=60)
             self.tiles = {(0, 0): tile(0, 0, 1, AMBER, 1.08)}
             self.sfx("pop")
             self.play(
-                GrowFromCenter(self.tiles[0, 0], rate_func=rate_functions.ease_out_back),
+                ReplacementTransform(self.mystery[0], self.tiles[0, 0]),
+                FadeOut(self.mystery[1], scale=0.3, rate_func=EARLY),
                 TransformMatchingTex(odds, self.eq),
                 run_time=0.5,
             )

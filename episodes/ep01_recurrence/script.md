@@ -17,8 +17,14 @@ Un `n` isolé est lu `ènne` ; à l'écran et dans les sous-titres, il reste `n`
 ### Beat 01 — Hook
 > La récurrence te paraît floue ? Cette image va tout débloquer.
 
-- **Visuel :** un domino `CYAN` en 2.5D s'incline dès la frame 1, se fige au ralenti, s'illumine en `AMBER`, puis bascule pour lancer la suite. Titre : **La récurrence, enfin claire**.
+- **Visuel :** un domino `CYAN` en 2.5D s'incline dès la frame 1, se fige au ralenti et s'illumine en `AMBER`. Titre : **La récurrence, enfin claire**.
 - **SFX :** `whoosh_soft`, `clack`
+
+### Passerelle — Du domino au premier carreau
+> Mais d'abord, un petit mystère.
+
+- **Visuel :** le domino tombe et sort. Un carreau `AMBER` marqué **?** apparaît, titre **D'abord, un petit mystère**. C'est lui qui devient le premier carreau du beat 02.
+- **SFX :** `clack`, `pop`
 
 ### Beat 02 — Les nombres impairs en carreaux
 > Additionne les nombres impairs. Un, c'est un au carré. Un plus trois, quatre : deux au carré. Un plus trois plus cinq, neuf : trois au carré.
