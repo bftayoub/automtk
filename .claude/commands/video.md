@@ -21,7 +21,7 @@ Applique toutes les règles d'accessibilité du bloc 2 de `CLAUDE.md` et présen
 
 1. **Le plan en 4 actes**, une phrase par acte :
    - Acte 1, hook et mystère concret ;
-   - Acte 2, analogie intuitive pure ;
+   - Acte 2, idée intuitive avec l'objet déjà à l'écran (un seul support visuel dans tout l'épisode) ;
    - Acte 3, règle mathématique générale, avec le blocage mental classique que tu désamorces ;
    - Acte 4, application pas à pas sur l'exemple et image finale.
 2. **Les ingrédients semés** : chaque élément utilisé dans la preuve finale, et l'endroit de l'Acte 1 où il apparaît déjà à l'écran.

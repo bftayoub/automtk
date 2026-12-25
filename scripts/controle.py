@@ -22,6 +22,7 @@ MAX_DURATION = 120  # secondes
 CHARS_PER_SECOND = 15.6  # débit réel de l'épisode 1, respirations et transitions comprises
 MAX_BEAT, MAX_SENTENCE = 180, 105  # caractères
 MAX_STILL = 1.5  # secondes sans mouvement notable
+MAX_INTRO = 30  # secondes avant l'acte 3 : les maths ne se font pas attendre
 FAST_VOICE = 1.2  # la vraie voix peut être plus rapide que prévu
 # Mots dont la prononciation dépend du sens : la voix peut se tromper.
 AMBIGUOUS = {
@@ -45,6 +46,15 @@ def check_script(episode: Path) -> tuple[list[str], str]:
     if seconds > MAX_DURATION:
         excess = total - MAX_DURATION * CHARS_PER_SECOND
         problems.append(f"TROP LONG : couper environ {excess:.0f} caractères")
+    before, *maths = re.split(r"^## ACTE 3\b", "\n".join(lines), flags=re.MULTILINE)
+    if maths:
+        spoken = [re.sub(r"\{[^{}]*\}", "", b) for b in re.findall(r"^> (?!\*\*)(.+)$", before, re.MULTILINE)]
+        intro = sum(map(len, spoken)) / CHARS_PER_SECOND
+        print(f"Début des maths (acte 3) : {intro:.0f} s (maximum {MAX_INTRO} s)")
+        if intro > MAX_INTRO:
+            problems.append(f"MATHS TROP TARD : l'acte 3 commence à {intro:.0f} s pour {MAX_INTRO} s maximum")
+    else:
+        problems.append("ACTE 3 INTROUVABLE : titre « ## ACTE 3 » attendu dans script.md")
     for beat in readable:
         if len(beat) > MAX_BEAT:
             problems.append(f"BEAT TROP DENSE ({len(beat)} caractères) : « {beat[:60]}… »")

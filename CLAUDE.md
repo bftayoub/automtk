@@ -29,6 +29,8 @@ Ces défauts ont coûté plusieurs allers-retours sur l'épisode 1. Un nouvel é
 | Passage de l'explication à l'exemple trop brusque | **Annoncer chaque changement de sujet** par une courte phrase (« Mais d'abord, prenons un exemple. ») et par un objet qui passe d'une scène à l'autre | relecture |
 | Faux suspense (« un petit mystère ») | Dire simplement ce qu'on fait. Pas de « mystère » ni de « secret » quand il n'y a rien de mystérieux | relecture |
 | Phrases qui s'enchaînent sans respirer | Arrêt marqué après chaque question, chaque longue phrase et chaque fin de beat | automatique (`core/sync.py`) |
+| Exemples multipliés (un pion, puis un cours de danse) pour dire la même chose | **Un seul support visuel du début à la fin.** Pas de second univers : l'analogie se fait avec l'objet de l'accroche. Si l'objet mathématique se montre directement (une flèche), il se passe d'analogie | relecture |
+| Trop de temps sur des exemples avant de parler maths | **L'Acte 3 commence avant 30 s**, et l'idée du cours est dite dans les 10 premières secondes. L'épisode 1, écrit avant cette règle, la dépasse : ne pas imiter sa mise en route | `controle.py` |
 | « tout les faire tomber » au lieu de « touSS » | Imposer la prononciation des mots ambigus : `tous{tousse} les faire tomber` | `controle.py` les liste |
 
 ---
@@ -69,8 +71,8 @@ Avant d'écrire tout nouveau script, relire `episodes/ep01_recurrence/script.md`
 ### Structure obligatoire en 4 actes étanches (ne jamais mélanger les couches)
 
 1. **Acte 1 — Hook et mystère concret.** Accroche immédiate dès la 1re seconde, jamais de « Bonjour à tous ». Exemple visuel ultra-simple, sans aucun jargon.
-2. **Acte 2 — Analogie intuitive pure.** Une image du quotidien qui fait comprendre l'idée globale, sans aucune lettre mathématique ni formule.
-3. **Acte 3 — Traduction en règle mathématique générale.** Énoncer clairement ce que l'analogie signifie *en général* en maths, avant de revenir à l'exemple. Désamorcer explicitement le blocage mental classique des élèves sur ce concept.
+2. **Acte 2 — Idée intuitive, en quelques secondes.** Faire comprendre l'idée globale avec l'objet déjà à l'écran, sans aucune lettre mathématique ni formule. Une image du quotidien seulement si cet objet ne suffit pas, et jamais en plus d'un autre exemple.
+3. **Acte 3 — Traduction en règle mathématique générale.** Énoncer clairement ce que l'idée signifie *en général* en maths, avant de revenir à l'exemple. Désamorcer explicitement le blocage mental classique des élèves sur ce concept.
 4. **Acte 4 — Application pas à pas sur l'exemple, puis conclusion.** Montrer le pont exact entre le visuel et la formule, puis conclure par une image mémorable (par exemple un split-screen des cas d'échec ou une boucle finale).
 
 ### Longueur et rythme
