@@ -1,0 +1,191 @@
+# Chaîne TikTok / Reels / Shorts : vulgarisation scientifique (maths, IA, physique)
+
+Vidéos verticales 9:16 en Manim Community et ElevenLabs. Ces règles sont permanentes et s'appliquent à chaque épisode. Pour en lancer un : `/video <sujet>`.
+
+## Repères du projet
+
+| Chemin | Rôle |
+|---|---|
+| `core/theme.py` | Palette, positions fixes, `Badge`, `card`, `label`, `equation`, `fit_safe` |
+| `core/short_scene.py` | `ShortScene` : voix, SFX, safe zone, `ELEVEN_VOICE_ID` |
+| `config/manim_dev.cfg`, `config/manim_prod.cfg` | Rendus 540×960 à 30 fps et 1080×1920 à 60 fps |
+| `assets/sfx/` | SFX, régénérables avec `python scripts/generate_sfx.py` |
+| `episodes/epXX_<nom>/` | `script.md`, `scene.py`, `debug_frames/` (non commité) |
+
+---
+
+## 1. Identité de la chaîne et direction artistique
+
+**Positionnement** : vulgarisation visuelle qui combine trois références.
+- **3Blue1Brown** : rigueur, morphings fluides, couleur sémantique.
+- **Kurzgesagt** : formes géométriques propres aux coins arrondis, palette vibrante.
+- **ScienceClic** : clarté immédiate.
+
+**Palette verrouillée.** Ne JAMAIS utiliser `#000000` ni dévier de ces valeurs. Toujours importer les constantes de `core/theme.py`, jamais d'hexadécimal ni de couleur Manim (`BLUE`, `RED`…) dans un épisode.
+
+| Constante | Hex | Sens |
+|---|---|---|
+| `BG` | `#100B1D` | fond |
+| `SURFACE` | `#1B1430` | cartes, badges |
+| `BORDER` | `#322654` | contours neutres |
+| `TEXT` | `#F4F2FA` | texte principal |
+| `MUTED` | `#8E86A8` | texte secondaire |
+| `CYAN` | `#38BDF8` | donnée initiale, hypothèse, rang n |
+| `AMBER` | `#FBBF24` | élément déclencheur, terme ajouté, déclic |
+| `EMERALD` | `#34D399` | validation ✓, preuve, résultat atteint |
+| `CORAL` | `#FB7185` | contre-exemple, erreur, blocage |
+
+**Cohérence sémantique obligatoire** : un même objet garde la même couleur dans l'algèbre et dans le dessin. Si les carrés ajoutés sont `AMBER`, le `2n+1` de la formule est `AMBER`.
+
+---
+
+## 2. Règles strictes d'écriture des scripts (accessibilité maximale)
+
+Chaque script doit être 100 % fluide et compréhensible, même pour un élève ou un spectateur en difficulté en maths.
+
+### Structure obligatoire en 4 actes étanches (ne jamais mélanger les couches)
+
+1. **Acte 1 — Hook et mystère concret.** Accroche immédiate dès la 1re seconde, jamais de « Bonjour à tous ». Exemple visuel ultra-simple, sans aucun jargon.
+2. **Acte 2 — Analogie intuitive pure.** Une image du quotidien qui fait comprendre l'idée globale, sans aucune lettre mathématique ni formule.
+3. **Acte 3 — Traduction en règle mathématique générale.** Énoncer clairement ce que l'analogie signifie *en général* en maths, avant de revenir à l'exemple. Désamorcer explicitement le blocage mental classique des élèves sur ce concept.
+4. **Acte 4 — Application pas à pas sur l'exemple, puis conclusion.** Montrer le pont exact entre le visuel et la formule, puis conclure par une image mémorable (par exemple un split-screen des cas d'échec ou une boucle finale).
+
+### Règles d'écriture
+
+- **Concret avant le jargon** : on montre l'action visuellement *avant* de prononcer le mot savant.
+- **Oral 100 % humain, formalisme à l'écran** : ne jamais dicter de notations intimidantes (« pour tout n appartenant à N », « P de n »…). L'oral reste conversationnel pendant que les notations propres s'affichent.
+- **Préparation silencieuse** : tout ingrédient mathématique utilisé dans la preuve finale (par exemple `2n+1`) est visuellement semé dès l'exemple de l'Acte 1. Rien ne sort de nulle part.
+- **Auto-vérification obligatoire avant de proposer un script** : le relire intégralement en se mettant à la place d'un spectateur qui bloque en maths, et éliminer tout saut logique, tout mélange entre métaphore et calcul, toute phrase trop longue.
+- **Formatage ElevenLabs** : dans `audio_text`, écrire tous les nombres et toutes les formules en toutes lettres (par exemple `deux ènne plus un` si la lettre isolée `n` pose souci à la prononciation). Phrases courtes et bien ponctuées.
+
+---
+
+## 3. Contraintes techniques Manim Community 9:16
+
+### Rendu
+
+Syntaxe strictement **Manim Community Edition**, jamais ManimGL.
+
+Ne JAMAIS utiliser `-ql` ou `-qh` : ils cassent le ratio 9:16 (`ShortScene` refuse alors de démarrer). Toujours lancer depuis la racine du projet :
+
+```bash
+manim -c config/manim_dev.cfg episodes/<ep>/scene.py <SceneName>
+```
+
+```bash
+manim -c config/manim_prod.cfg episodes/<ep>/scene.py <SceneName>
+```
+
+### Safe zone TikTok stricte (`frame_width = 8`, `frame_height ≈ 14.22`)
+
+- Tout texte, badge et formule reste strictement dans `x ∈ [-3.5, +2.7]` et `y ∈ [-3.2, +5.0]`.
+- Cette zone n'est **pas** centrée sur l'écran : son axe est `x = -0.4` (`SAFE_X`). Ne jamais centrer un texte avec `ORIGIN` ou `to_edge`.
+- Hiérarchie verticale fixe, une constante par étage :
+
+| Étage | Hauteur | Constante |
+|---|---|---|
+| Titre ou badge court | `y ≈ 4.5` | `TITLE_POS` |
+| Équation unique (tiers supérieur) | `y ≈ 2.2` | `EQUATION_POS` |
+| Animation géométrique | `y ≈ -0.6` | `STAGE_POS` |
+
+### Lisibilité mobile
+
+- `MathTex` entre `font_size=44` et `60`.
+- Maximum UNE ligne d'équation active à la fois : la transformer en place avec `TransformMatchingTex`, ne jamais empiler.
+- Zéro chevauchement toléré. Si nécessaire : `scale_to_fit_width(6.0)`, ou `fit_safe(mob)` qui réduit sans jamais agrandir.
+- Si `fit_safe` fait passer une équation sous l'équivalent de `font_size=44`, la raccourcir ou la découper.
+
+### Rythme TikTok
+
+- Mouvement dès la frame 1.
+- `run_time` entre `0.4` s et `1.2` s, avec `rate_functions.ease_out_cubic` (`EASE_OUT`) ou `smooth` (`SMOOTH`).
+- `self.wait()` de `0.1` s à `0.25` s maximum, `0.4` s sur le déclic.
+- Toujours caler les animations sur `tracker.duration` dans chaque bloc `with self.voiceover(...) as tracker:`. `self.rt(tracker, 0.3)` donne 30 % de la durée de la voix, borné entre 0.4 et 1.2 s.
+- À la sortie du bloc, Manim attend en silence la fin de la voix. Si cette attente figée dépasse 0.4 s, ajouter une animation ou découper le beat.
+
+### Squelette d'un épisode
+
+La ligne `sys.path.insert` est indispensable : sans elle, Manim ne trouve pas `core`. Donner à chaque épisode un nom de classe unique : tous les rendus vont dans `media/videos/scene/`.
+
+```python
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from manim import *
+
+from core.short_scene import ShortScene
+from core.theme import *
+
+
+class NomEpisode(ShortScene):
+    SHOW_SAFE_ZONE = True
+    AUDIO_MODE = "dev"
+
+    def construct(self):
+        self.beat_01_hook()
+        self.clear_stage()  # vide l'écran sans effacer le calque de safe zone
+
+    def beat_01_hook(self):
+        titre = Badge("Le mystère", color=AMBER).move_to(TITLE_POS)
+        audio_text = "Regarde bien ces carrés."
+        with self.voiceover(text=audio_text) as tracker:
+            self.sfx("pop")
+            self.play(FadeIn(titre, scale=0.8), run_time=self.rt(tracker, 0.3), rate_func=EASE_OUT)
+```
+
+### SFX
+
+`self.sfx("pop")`, avec `time_offset` et `gain` en option. Fichier absent : un avertissement, puis le rendu continue sans ce son.
+
+Sons disponibles : `whoosh_soft` et `swish` (déplacements), `pop` (apparition), `tick` (comptage), `clack` (pièce posée), `thud` (chute, échec), `lock_click` (verrouillage, preuve), `chime_warm` (déclic, réussite).
+
+---
+
+## 4. Gestion audio et économie de crédits ElevenLabs
+
+- **`AUDIO_MODE = "dev"`** pendant toute la mise au point spatiale et les itérations de code : `GTTSService(lang="fr")`, 0 crédit ElevenLabs.
+- **`AUDIO_MODE = "prod"`** seulement une fois le script ET la mise en page validés : `ElevenLabsService`, clé `ELEVEN_API_KEY` dans `.env`, voix `ELEVEN_VOICE_ID` dans `core/short_scene.py`.
+- Le cache local est dans `media/voiceovers/` : une phrase déjà générée n'est jamais refacturée. Modifier un seul caractère d'un `audio_text`, le modèle ou les réglages de voix la refacture.
+- `media/voiceovers/elevenlabs/` est la seule partie de `media/` suivie par git. La commiter après chaque rendu prod, sinon la voix payée est perdue avec la machine.
+- Les sous-titres `.srt` reprennent `audio_text`. Si celui-ci contient une écriture phonétique (`ènne`), passer la version lisible : `self.voiceover(text=audio_text, subcaption="…")`.
+- En session cloud, la vraie clé est ajoutée par le proxy : mettre une valeur factice devant la commande, `ELEVEN_API_KEY=proxy manim -c config/manim_prod.cfg …`.
+
+---
+
+## 5. Workflow obligatoire pour chaque épisode
+
+1. **Script.** Écrire le script découpé en beats (voix et tableau visuel/SFX) dans `episodes/epXX_<nom>/script.md` et **attendre la validation utilisateur** avant de coder. Avec `/video`, la proposition se fait d'abord dans la conversation et `script.md` est créé après validation.
+2. **Code.** Découper la scène en méthodes propres (`beat_01_...`, `beat_02_...`).
+3. **Rendu dev.** `config/manim_dev.cfg`, `SHOW_SAFE_ZONE = True`, `AUDIO_MODE = "dev"`. `ShortScene` signale dans le terminal les textes `HORS SAFE ZONE` et les `CHEVAUCHEMENT` après chaque animation.
+4. **Contrôle visuel.** Extraire automatiquement 8 à 12 frames clés dans `episodes/epXX_<nom>/debug_frames/`, les **ouvrir et les inspecter une par une**, et corriger immédiatement tout débordement ou chevauchement. Les avertissements du terminal ne remplacent pas ce contrôle : ils ne voient ni les dessins ni ce qui se passe pendant une animation.
+5. **Rendu final.** Seulement après validation visuelle, passer `SHOW_SAFE_ZONE = False` et `AUDIO_MODE = "prod"`, puis lancer le rendu 1080×1920 à 60 fps.
+
+Extraction de 12 images réparties sur toute la vidéo (adapter les deux premières lignes à l'épisode) :
+
+```bash
+EP=episodes/ep01_nom
+VIDEO=media/videos/scene/960p30/NomEpisode.mp4
+mkdir -p "$EP/debug_frames" && rm -f "$EP"/debug_frames/frame_*.png
+D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$VIDEO")
+ffmpeg -v error -i "$VIDEO" -vf "fps=12/$D" -frames:v 12 "$EP/debug_frames/frame_%02d.png"
+```
+
+---
+
+## Installation
+
+Dépendances système sous Debian/Ubuntu (autres systèmes : [documentation Manim](https://docs.manim.community/en/stable/installation.html)) :
+
+```bash
+sudo apt-get install -y --no-install-recommends build-essential pkg-config libcairo2-dev libpango1.0-dev ffmpeg sox libsox-fmt-mp3 texlive-latex-extra texlive-fonts-recommended dvisvgm fonts-inter
+```
+
+Dépendances Python (3.11 ou plus) :
+
+```bash
+pip install -r requirements.txt
+```
+
+Clé ElevenLabs, pour le mode prod en local : copier `.env.example` en `.env` et y mettre la clé. Ne jamais commiter `.env`.

@@ -1,0 +1,6 @@
+# Dépendances système : voir la section « Installation » de CLAUDE.md.
+manim==0.22.1
+manim-voiceover[elevenlabs,gtts]==0.4.0
+numpy
+scipy
+python-dotenv
