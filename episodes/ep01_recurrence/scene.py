@@ -19,7 +19,7 @@ from manim import (
     PI,
     RIGHT,
     UP,
-    AnimationGroup,
+    Animation,
     Arc,
     Arrow,
     Brace,
@@ -30,7 +30,7 @@ from manim import (
     DashedVMobject,
     FadeIn,
     FadeOut,
-    GrowArrow,
+    Flash,
     GrowFromCenter,
     LaggedStart,
     Line,
@@ -77,46 +77,26 @@ from core.theme import (
     fit_safe,
     glow,
     label,
+    shade,
 )
 
 STAGE_Y = STAGE_POS[1]
 
 VOIX = {
-    1: "Si le raisonnement par récurrence t'a toujours paru flou, cette image va tout débloquer.",
-    2: "Regarde cette curiosité avec les nombres impairs. Un, c'est un au carré. Un plus trois, ça fait quatre : "
-    "deux au carré. Un plus trois plus cinq, ça fait neuf : trois au carré.",
-    3: "On dirait qu'additionner les premiers nombres impairs donne toujours un carré parfait. Mais comment prouver "
-    "que c'est vrai pour toujours ? Même si un ordinateur vérifiait dix milliards de cas, une seule exception cachée "
-    "plus loin suffirait à tout casser.",
-    4: "Pour prouver une infinité de cas d'un coup, les maths utilisent une idée toute simple : celle des dominos. "
-    "Imagine une file infinie de dominos numérotés : un, deux, trois, quatre... Chaque domino représente un nombre. "
-    "Quand il tombe, ça veut simplement dire que ta formule marche pour ce nombre-là.",
-    5: "Pour faire tomber toute la file, tu n'as besoin que de deux règles. Un : pousser le tout premier domino. "
-    "Deux : t'assurer que si n'importe quel domino tombe, il fait forcément tomber le suivant.",
-    6: "Dans une vraie démonstration en maths, le raisonnement par récurrence traduit exactement ces deux règles. "
-    "Pousser le premier domino, c'est l'initialisation : tu vérifies simplement que ta formule marche au tout "
-    "premier rang.",
-    7: "Et garantir qu'un domino fait tomber le suivant, c'est l'hérédité. En maths, ça veut dire une chose très "
-    "précise : tu dois montrer que si ta formule est vraie à un rang quelconque, qu'on note n, alors elle est "
-    "automatiquement vraie au rang suivant, n plus un.",
-    8: "C'est souvent là qu'on bloque : on a l'impression de tricher en supposant que c'est vrai au rang n. Pas du "
-    "tout ! Tu n'affirmes pas que ta formule marche partout. Tu testes juste le passage d'une étape à la suivante : "
-    "si celle-là marche, est-ce que la prochaine suit forcément ?",
-    9: "Voyons ce que ça donne concrètement sur notre exemple des nombres impairs. D'abord, l'initialisation : pour "
-    "le premier nombre impair, un égale bien un au carré. Le départ est validé.",
-    10: "Ensuite, l'hérédité. On suppose que la formule est vraie à un rang n quelconque : la somme des n premiers "
-    "impairs vaut donc n au carré — autrement dit, elle forme un carré de côté n. C'est ce qu'on appelle l'hypothèse "
-    "de récurrence.",
-    11: "Maintenant, on passe au rang d'après, n plus un, en ajoutant le nombre impair suivant, qui vaut deux n plus "
-    "un. Grâce à notre hypothèse, tout le début de la somme vaut déjà n au carré : on le remplace directement. Il "
-    "reste donc n au carré, plus deux n, plus un.",
-    12: "Et regarde : en dessin, un carré de côté n, deux bandes de taille n et un petit coin, ça forme exactement le "
-    "carré d'après. Et en calcul, c'est l'identité remarquable : n plus un, le tout au carré. On vient donc de "
-    "prouver le lien : si la formule est vraie au rang n, elle est forcément vraie au rang n plus un.",
-    13: "Maintenant, on relie tout : c'est vrai pour un, donc c'est vrai pour deux, donc pour trois, et la réaction "
-    "en chaîne prouve la formule jusqu'à l'infini.",
-    14: "Sans l'initialisation, rien ne démarre. Sans l'hérédité, la chaîne s'arrête net. Mais ensemble, deux "
-    "vérifications finies suffisent à prouver une infinité de cas.",
+    1: "La récurrence te paraît floue ? Cette image va tout débloquer.",
+    2: "Additionne les nombres impairs. Un, c'est un au carré. Un plus trois, quatre : deux au carré. Un plus trois plus cinq, neuf : trois au carré.",
+    3: "À chaque fois, un carré. Mais cette formule marche-t-elle toujours ? Même après dix milliards de vérifications, une seule exception pourrait tout casser.",
+    4: "Pour prouver une infinité de cas d'un coup, imagine une file infinie de dominos. Chaque domino, c'est un nombre. S'il tombe, la formule marche pour ce nombre.",
+    5: "Pour tous les faire tomber, deux règles suffisent. Un : pousser le premier. Deux : s'assurer que chaque domino entraîne le suivant.",
+    6: "En maths, le numéro d'un domino s'appelle le rang. Pousser le premier, c'est l'initialisation : tu vérifies la formule au premier rang.",
+    7: "Entraîner le suivant, c'est l'hérédité : si la formule est vraie à un rang n, n'importe lequel, alors elle est vraie au rang suivant, n plus un.",
+    8: "Mais supposer que c'est vrai au rang n, ce n'est pas tricher ? Non ! Tu ne dis pas que c'est vrai partout. Tu prouves le lien : si ça marche ici, alors ça marche juste après.",
+    9: "Retour à nos nombres impairs. Initialisation : un égale un au carré. C'est validé.",
+    10: "Hérédité : on suppose que c'est vrai au rang n. Les n premiers impairs forment donc un carré de côté n : leur somme vaut n au carré.",
+    11: "On ajoute l'impair suivant : n carreaux à droite, n carreaux en haut, et un dans le coin. Ça fait deux n plus un. Par hypothèse, tout le début vaut n au carré : on le remplace.",
+    12: "Et là, tout s'emboîte ! C'est exactement le carré d'après : n plus un, au carré. Le lien est prouvé.",
+    13: "C'est vrai pour un, donc pour deux, donc pour trois... et la réaction en chaîne file jusqu'à l'infini.",
+    14: "Sans initialisation, rien ne démarre. Sans hérédité, tout s'arrête. Avec les deux, tu prouves une infinité de cas.",
 }
 
 # --- Petits composants ---------------------------------------------------------
@@ -200,11 +180,15 @@ class Ep01Recurrence(ShortScene):
             for beat in ACTES[acte]:
                 getattr(self, beat)()
 
+    def _burst(self, mob: VMobject, color: str, radius: float) -> Flash:
+        """Éclat bref qui ponctue une réussite."""
+        return Flash(mob, color=color, flash_radius=radius, line_length=0.35, num_lines=16, line_stroke_width=6)
+
     # ========================= ACTE 1 : le mystère concret =========================
 
     def beat_01_hook(self) -> None:
         floor = STAGE_Y - 1.9
-        domino = Domino(SAFE_X - 0.75, floor, 1.6, 3.7, CYAN, pips=(1, 3))
+        domino = self.hero = Domino(SAFE_X - 0.75, floor, 1.6, 3.7, CYAN, pips=(1, 3))
         title = label("La récurrence, enfin claire", font_size=40, weight="BOLD").move_to(TITLE_POS)
         echoes = VGroup(
             *(
@@ -216,7 +200,7 @@ class Ep01Recurrence(ShortScene):
             )
         )
         strength = ValueTracker(0)
-        halo = always_redraw(lambda: glow(domino.front, AMBER, strength.get_value()))
+        halo = self.hero_halo = always_redraw(lambda: glow(domino.front, AMBER, strength.get_value()))
 
         self.add(ground(floor), domino)
         with self.say(VOIX[1]):
@@ -224,17 +208,15 @@ class Ep01Recurrence(ShortScene):
             self.play(
                 Tilt((domino, 0.3, None), rate_func=EASE_OUT),
                 FadeIn(title, shift=0.25 * DOWN, rate_func=EASE_OUT),
-                run_time=1.0,
+                run_time=0.8,
             )
             # Le ralenti : le domino continue de pencher, de moins en moins vite.
-            domino.add_updater(lambda m, dt: m.pose(m.angle + (0.52 - m.angle) * 0.3 * dt))
-            self.play(LaggedStart(*(FadeIn(e) for e in echoes), lag_ratio=0.3), run_time=0.8)
-            self.until("cette image", lead=0.1)
+            domino.add_updater(lambda m, dt: m.pose(m.angle + (0.5 - m.angle) * 0.4 * dt))
+            self.play(LaggedStart(*(FadeIn(e) for e in echoes), lag_ratio=0.3), run_time=0.6)
+            self.until("Cette image", lead=0.1)
             self.add(halo)
             self.play(strength.animate.set_value(1), run_time=self.rt_to("débloquer", 0.8))
-            self.play(strength.animate(rate_func=there_and_back).set_value(0.4), run_time=0.8)
         domino.clear_updaters()
-        halo.clear_updaters()
 
     def beat_02_impairs(self) -> None:
         badge = Badge("Les nombres impairs", AMBER).move_to(TITLE_POS)
@@ -242,11 +224,13 @@ class Ep01Recurrence(ShortScene):
             ("1", AMBER), (r",\;3", AMBER), (r",\;5", AMBER), (r",\;7", AMBER), (r",\;\dots", AMBER), font_size=60
         )
         with self.say(VOIX[2]):
-            self.play(*self.exits(shift=0.4 * LEFT), FadeIn(badge, scale=0.8, rate_func=LATE), run_time=0.6)
-            self.play(LaggedStart(*(FadeIn(part, scale=0.4) for part in odds), lag_ratio=0.3), run_time=1.1)
+            # Le domino part pour de bon et lance la suite.
+            self.play(Tilt((self.hero, 0.9, None)), run_time=0.3, rate_func=rate_functions.ease_in_quad)
+            self.hero_halo.clear_updaters()
+            self.sfx("clack")
+            self.play(*self.exits(shift=0.8 * RIGHT), FadeIn(badge, scale=0.8, rate_func=LATE), run_time=0.4)
+            self.play(LaggedStart(*(FadeIn(part, scale=0.4) for part in odds), lag_ratio=0.25), run_time=0.8)
 
-            if self.time_to("Un, c'est") > 1.0:
-                self.play(LaggedStart(*(pulse(part, 1.35) for part in odds), lag_ratio=0.25), run_time=0.8)
             self.until("Un, c'est", lead=0.15)
             self.eq = line(("1", AMBER), ("{}=1^2", CYAN), font_size=60)
             self.tiles = {(0, 0): tile(0, 0, 1, AMBER, 1.08)}
@@ -254,11 +238,11 @@ class Ep01Recurrence(ShortScene):
             self.play(
                 GrowFromCenter(self.tiles[0, 0], rate_func=rate_functions.ease_out_back),
                 TransformMatchingTex(odds, self.eq),
-                run_time=0.6,
+                run_time=0.5,
             )
             self.sides = VGroup()
-            self._add_odd(2, "Un plus trois", "ça fait quatre", "deux au carré")
-            self._add_odd(3, "Un plus trois plus cinq", "ça fait neuf", "trois au carré")
+            self._add_odd(2, "Un plus trois, quatre", "quatre", "deux au carré")
+            self._add_odd(3, "Un plus trois plus cinq", "neuf", "trois au carré")
 
     def _add_odd(self, k: int, start: str, total: str, square: str) -> None:
         """Emboîte le k-ième nombre impair : bande droite, bande haut, coin. C'est le futur 2n + 1."""
@@ -278,7 +262,7 @@ class Ep01Recurrence(ShortScene):
         eq = line(*terms, font_size=56)
         self.play(
             *(Transform(t, tile(i, j, k, CYAN, span)) for (i, j), t in self.tiles.items()),
-            FadeOut(self.sides),
+            FadeOut(self.sides, rate_func=EARLY),
             TransformMatchingTex(self.eq, eq),
             LaggedStart(
                 FadeIn(VGroup(*right.values()), shift=0.9 * LEFT, rate_func=EASE_OUT),
@@ -290,7 +274,7 @@ class Ep01Recurrence(ShortScene):
         )
         self.tiles |= right | top | corner
 
-        self.until(total, lead=0.1)
+        self.until(total, lead=0.15)
         self.eq = line(*terms, equal, font_size=56)
         self.play(TransformMatchingTex(eq, self.eq), run_time=0.4)
 
@@ -298,8 +282,8 @@ class Ep01Recurrence(ShortScene):
         eq, self.eq = self.eq, line(*((t, CYAN) for t, _ in terms), equal, (f"{{}}={k}^2", CYAN), font_size=56)
         grid = VGroup(*self.tiles.values())
         self.sides = VGroup(
-            MathTex(str(k), font_size=48, color=CYAN).move_to((SAFE_X - span / 2 - 0.3, STAGE_Y, 0)),
-            MathTex(str(k), font_size=48, color=CYAN).move_to((SAFE_X, STAGE_Y - span / 2 - 0.35, 0)),
+            bold(MathTex(str(k), font_size=48, color=CYAN)).move_to((SAFE_X - span / 2 - 0.3, STAGE_Y, 0)),
+            bold(MathTex(str(k), font_size=48, color=CYAN)).move_to((SAFE_X, STAGE_Y - span / 2 - 0.35, 0)),
         )
         self.play(
             TransformMatchingTex(eq, self.eq),
@@ -313,34 +297,33 @@ class Ep01Recurrence(ShortScene):
             pattern = line(
                 ("1", CYAN), ("{}+3", CYAN), ("{}+5", CYAN), ("{}+7", AMBER), (r"{}+\dots", AMBER), (r"{}=\;?^2", CYAN)
             )
-            self.play(FadeOut(self.sides), TransformMatchingTex(self.eq, pattern), run_time=0.5)
-            for k in range(4, 9):
-                self._grow(k, run_time=min(max(self.time_to("Mais comment") / (9 - k) * 0.8, 0.4), 0.7))
-
-            self.until("Mais comment", lead=0.1)
-            grid = VGroup(*self.tiles.values())
+            self._grow(4, 0.45, FadeOut(self.sides), TransformMatchingTex(self.eq, pattern))
+            self._grow(5, 0.4)
+            self._grow(6, 0.4)
+            self.until("Mais cette formule", lead=0.1)
+            badge = next(m for m in self.mobjects if isinstance(m, Badge))
             question = Badge("Vrai pour toujours ?", AMBER).move_to(TITLE_POS)
-            old = [m for m in self.mobjects if isinstance(m, Badge)]
-            self.play(
-                FadeOut(*old, shift=0.3 * UP),
-                FadeIn(question, shift=0.3 * UP),
-                grid.animate.set_fill(CYAN),
-                run_time=0.5,
+            self._grow(
+                7,
+                0.5,
+                FadeOut(badge, shift=0.3 * UP, rate_func=EARLY),
+                FadeIn(question, shift=0.3 * UP, rate_func=LATE),
             )
-            self.until("vrai pour toujours", lead=0.1)
-            self.play(pulse(question, 1.06), pulse(pattern[-1], 1.35), run_time=0.7)
+            self._grow(8, 0.4)
+            grid = VGroup(*self.tiles.values())
+            self.play(grid.animate.set_fill(CYAN), pulse(question, 1.06), pulse(pattern[-1], 1.35), run_time=0.6)
 
             # Le compteur : des milliards de cas vérifiés ne prouvent toujours rien.
-            self.until("Même si", lead=0.15)
+            self.until("Même après", lead=0.15)
             power, size = ValueTracker(log10(4)), ValueTracker(0.5)
             counter = always_redraw(
                 lambda: self._counter(round(10 ** power.get_value()), TEXT, check_mark(size=size.get_value()))
             )
             caption = label("cas vérifiés", color=MUTED, font_size=30).move_to((SAFE_X, 1.55, 0))
             self.sfx("tick")
-            self.play(FadeOut(pattern), FadeIn(counter, caption), run_time=0.4)
+            self.play(FadeOut(pattern, rate_func=EARLY), FadeIn(counter, caption, rate_func=LATE), run_time=0.4)
             for target, stop in ((2, 0.33), (6, 0.5), (10, 1.0)):  # 100, un million, dix milliards
-                run_time = self.rt_to("une seule exception", stop * 0.75, high=0.9)
+                run_time = self.rt_to("une seule exception", stop * 0.8, high=0.7)
                 for i in range(target):
                     self.sfx("tick", time_offset=run_time * (i / target) ** 0.7, gain=-17)
                 self.play(
@@ -348,7 +331,6 @@ class Ep01Recurrence(ShortScene):
                     size.animate(rate_func=there_and_back).set_value(0.75),
                     run_time=run_time,
                 )
-                self.wait(0.1)
 
             self.until("une seule exception", lead=0.1)
             counter.clear_updaters()
@@ -356,24 +338,24 @@ class Ep01Recurrence(ShortScene):
                 Transform(counter, self._counter(10_000_000_001, CORAL, cross_mark(size=0.5))),
                 ReplacementTransform(caption, label("une exception !", CORAL, 30, "BOLD").move_to(caption)),
                 grid.animate(rate_func=rate_functions.wiggle).shift(0.08 * RIGHT),
-                run_time=0.5,
+                run_time=0.4,
             )
-            for _ in range(2):
-                self.play(counter.animate(rate_func=there_and_back).set_opacity(0.2), run_time=0.4)
-            self.until("suffirait", lead=0.05)
+            self.play(counter.animate(rate_func=there_and_back).set_opacity(0.2), run_time=0.4)
+            self.until("tout casser", lead=0.1)
             self._crack(grid)
 
-    def _grow(self, k: int, run_time: float) -> None:
+    def _grow(self, k: int, run_time: float, *extra: Animation) -> None:
+        """Ajoute l'équerre suivante ; le carré garde la même taille à l'écran."""
         span = 3.24
         new = {
             ij: tile(*ij, k, AMBER, span) for ij in [(k - 1, j) for j in range(k)] + [(i, k - 1) for i in range(k - 1)]
         }
         self.sfx("tick", gain=-18)
         self.play(
-            *(Transform(t, tile(i, j, k, CYAN, span)) for (i, j), t in self.tiles.items()),
-            FadeIn(VGroup(*new.values()), shift=0.35 * (DOWN + LEFT)),
+            *(Transform(t, tile(i, j, k, CYAN, span), rate_func=EASE_OUT) for (i, j), t in self.tiles.items()),
+            FadeIn(VGroup(*new.values()), shift=0.35 * (DOWN + LEFT), rate_func=EASE_OUT),
+            *extra,
             run_time=run_time,
-            rate_func=EASE_OUT,
         )
         self.tiles |= new
 
@@ -404,9 +386,6 @@ class Ep01Recurrence(ShortScene):
 
     # ========================= ACTE 2 : les dominos =========================
 
-    def _new_row(self) -> DominoRow:
-        return DominoRow(5, first_x=-2.65, floor=STAGE_Y - 1.0, pitch=0.95, width=0.5, height=2.0)
-
     def _setup_row(self) -> None:
         """File de dominos commune aux actes 2 et 3, recréée si l'acte 3 est rendu seul."""
         self.row = DominoRow(5, first_x=-2.65, floor=STAGE_Y - 1.25, pitch=0.95, width=0.5, height=2.4)
@@ -416,6 +395,9 @@ class Ep01Recurrence(ShortScene):
     def _recolor(self, colors: dict[int, str], default: str) -> Tilt:
         """Redresse toute la file et la colore."""
         return Tilt(*((d, 0, colors.get(i, default)) for i, d in enumerate(self.row)))
+
+    def _wave(self) -> LaggedStart:
+        return LaggedStart(*(Tilt((d, 0.11, None), rate_func=there_and_back) for d in self.row), lag_ratio=0.2)
 
     def beat_04_file(self) -> None:
         self._setup_row()
@@ -428,9 +410,9 @@ class Ep01Recurrence(ShortScene):
 
         with self.say(VOIX[4]):
             endless = infinity(2.4, TEXT).move_to(EQUATION_POS).set_z_index(2)
-            self.play(*self.exits(*self.broken, shift=0.3 * UP), Create(endless, rate_func=LATE), run_time=1.2)
-
-            self.until("une idée toute simple", lead=0.2)
+            self.play(*self.exits(*self.broken, shift=0.3 * UP), Create(endless, rate_func=LATE), run_time=1.0)
+            self.play(pulse(endless, 1.18), run_time=0.5)
+            self.until("imagine une file", lead=0.15)
             title = Badge("L'idée des dominos", CYAN).move_to(TITLE_POS)
             tiles = sorted((t for part in self.broken for t in part), key=lambda t: t.get_x())
             chunks = [VGroup(*tiles[i * len(tiles) // 5 : (i + 1) * len(tiles) // 5]) for i in range(5)]
@@ -439,41 +421,32 @@ class Ep01Recurrence(ShortScene):
                 FadeIn(title, scale=0.8),
                 FadeIn(self.floor_line),
                 LaggedStart(*(ReplacementTransform(c, d) for c, d in zip(chunks, row, strict=True)), lag_ratio=0.12),
-                run_time=1.1,
+                run_time=0.9,
             )
-            self.until("Imagine une file", lead=0.1)
-            self.play(
-                ReplacementTransform(endless, self.loop),
-                LaggedStart(*(Tilt((d, 0.1, None), rate_func=there_and_back) for d in row), lag_ratio=0.2),
-                run_time=1.1,
-            )
-            for domino, words in zip(row, ("un, deux", "deux, trois", "trois, quatre", "quatre"), strict=False):
-                self.until(words, lead=0.15)
-                self.play(domino.face.animate.set_opacity(1), run_time=0.4)
-            self.play(row[4].face.animate.set_opacity(1), run_time=0.4)
+            self.play(ReplacementTransform(endless, self.loop), self._wave(), run_time=0.9)
 
             self.until("Chaque domino", lead=0.1)
-            self.play(LaggedStart(*(pulse(d.face, 1.6) for d in row), lag_ratio=0.25), run_time=1.2)
+            self.play(LaggedStart(*(d.face.animate.set_opacity(1) for d in row), lag_ratio=0.3), run_time=0.8)
+            self.play(LaggedStart(*(pulse(d.face, 1.7) for d in row), lag_ratio=0.2), run_time=0.7)
 
-            self.until("Quand il tombe", lead=0.1)
+            self.until("S'il tombe", lead=0.1)
             self.sfx("clack", time_offset=0.45)
             others = [(d, 0, MUTED) for d in row if d is not row[2]]
-            self.play(Tilt((row[2], row.touch, EMERALD), *others), run_time=0.6, rate_func=rate_functions.ease_in_quad)
+            self.play(Tilt((row[2], row.touch, EMERALD), *others), run_time=0.5, rate_func=rate_functions.ease_in_quad)
             true = Badge("✓ Vrai", EMERALD, font_size=36).move_to((row[2].pivot[0] + 0.1, row.floor + row.h + 0.75, 0))
-            self.until("ta formule marche", lead=0.2)
-            self.play(FadeIn(true, shift=0.3 * UP, scale=0.7), run_time=0.4, rate_func=rate_functions.ease_out_back)
-            self.play(pulse(true, 1.1), run_time=0.7)
+            self.until("la formule marche", lead=0.2)
+            self.play(FadeIn(true, shift=0.3 * UP, scale=0.7, rate_func=rate_functions.ease_out_back), run_time=0.4)
+            self.play(pulse(true, 1.12), self._burst(true, EMERALD, 0.95), run_time=0.6)
+            self.until("ce nombre", lead=0.05)
+            self.play(pulse(row[2].face, 1.9), run_time=0.6)
 
     def _pair_frame(self, i: int) -> RoundedRectangle:
         a, b = self.row[i], self.row[i + 1]
         x = (a.pivot[0] + b.pivot[0]) / 2 - self.row.w / 2 + 0.07
-        return (
-            RoundedRectangle(
-                width=1.95, height=self.row.h + 0.75, corner_radius=0.25, stroke_color=TEXT, stroke_width=4
-            )
-            .move_to((x, self.row.floor + self.row.h / 2 + 0.1, 0))
-            .set_z_index(-1)
+        frame = RoundedRectangle(
+            width=1.95, height=self.row.h + 0.75, corner_radius=0.25, stroke_color=TEXT, stroke_width=4
         )
+        return frame.move_to((x, self.row.floor + self.row.h / 2 + 0.1, 0)).set_z_index(-1)
 
     def _knock(self, i: int) -> None:
         """Le domino i tombe sur i + 1, qui bascule à son tour."""
@@ -490,20 +463,16 @@ class Ep01Recurrence(ShortScene):
     def beat_05_deux_regles(self) -> None:
         row = self.row
         with self.say(VOIX[5]):
-            self.play(*self.exits(row, self.floor_line, self.loop), self._recolor({}, CYAN), run_time=0.5)
-            self.play(
-                LaggedStart(*(Tilt((d, 0.1, None), rate_func=there_and_back) for d in row), lag_ratio=0.2), run_time=1.0
-            )
-            self.until("de deux règles", lead=0.4)
             two = Badge("2 règles", TEXT).move_to(TITLE_POS)
-            self.play(FadeIn(two, scale=0.7), run_time=0.4, rate_func=EASE_OUT)
+            self.play(*self.exits(row, self.floor_line, self.loop), self._recolor({}, CYAN), run_time=0.4)
+            self.play(self._wave(), run_time=0.8)
+            self.until("deux règles", lead=0.2)
+            self.play(FadeIn(two, scale=0.6, rate_func=rate_functions.ease_out_back), run_time=0.4)
 
             # Règle 1
             self.until("Un :", lead=0.2)
             first = Badge("1. Pousser le premier", AMBER).move_to(TITLE_POS)
             halo = always_redraw(lambda: glow(row[0].front, AMBER))
-            self.sfx("pop")
-            self.play(ReplacementTransform(two, first), self._recolor({0: AMBER}, CYAN), FadeIn(halo), run_time=0.5)
             hand = row.floor + 0.8 * row.h
             arrow = Arrow(
                 (-3.48, hand, 0),
@@ -515,13 +484,20 @@ class Ep01Recurrence(ShortScene):
                 max_stroke_width_to_length_ratio=100,
                 max_tip_length_to_length_ratio=1,
             )
-            self.until("pousser", lead=0.15)
-            self.play(GrowArrow(arrow), run_time=0.4, rate_func=EASE_OUT)
-            self.sfx("clack", time_offset=0.55)
+            self.sfx("pop")
             self.play(
-                arrow.animate.shift(0.38 * RIGHT),
+                FadeOut(two, shift=0.3 * UP, rate_func=EARLY),
+                FadeIn(first, shift=0.3 * UP, rate_func=LATE),
+                self._recolor({0: AMBER}, CYAN),
+                FadeIn(halo, arrow),
+                run_time=0.5,
+            )
+            self.until("pousser", lead=0.0)
+            self.sfx("clack", time_offset=0.45)
+            self.play(
+                arrow.animate.shift(0.4 * RIGHT),
                 Tilt((row[0], row.touch, None)),
-                run_time=0.6,
+                run_time=0.5,
                 rate_func=rate_functions.ease_in_quad,
             )
 
@@ -529,19 +505,27 @@ class Ep01Recurrence(ShortScene):
             self.until("Deux :", lead=0.2)
             second = Badge("2. Chacun entraîne le suivant", CYAN).move_to(TITLE_POS)
             halo.clear_updaters()
+            frame = self._pair_frame(0)
             self.sfx("pop")
-            self.play(ReplacementTransform(first, second), FadeOut(arrow, halo), self._recolor({}, CYAN), run_time=0.5)
-            self.until("si n'importe quel", lead=0.15)
-            frame = self._pair_frame(1)
-            self.play(Create(frame), run_time=0.4)
-            self.play(Transform(frame, self._pair_frame(3)), run_time=0.45, rate_func=EASE_OUT)
+            self.play(
+                FadeOut(first, shift=0.3 * UP, rate_func=EARLY),
+                FadeIn(second, shift=0.3 * UP, rate_func=LATE),
+                FadeOut(arrow, halo),
+                self._recolor({}, CYAN),
+                Create(frame),
+                run_time=0.5,
+            )
+            for i in (1, 3):  # n'importe quelle paire de voisins
+                if self.time_to("entraîne le suivant") < 1.0:
+                    break
+                self.play(Transform(frame, self._pair_frame(i)), run_time=0.4, rate_func=EASE_OUT)
             self.play(
                 Transform(frame, self._pair_frame(2)),
                 self._recolor({2: CYAN, 3: CYAN}, MUTED),
-                run_time=0.45,
+                run_time=0.4,
                 rate_func=EASE_OUT,
             )
-            self.until("il fait forcément", lead=0.1)
+            self.until("entraîne le suivant", lead=0.3)
             top = row.floor + row.h + 0.6
             arc = CurvedArrow(
                 (row[2].pivot[0] - 0.2, top, 0),
@@ -562,27 +546,25 @@ class Ep01Recurrence(ShortScene):
             self.add(self.floor_line, self.loop, self.row)
         row = self.row
         with self.say(VOIX[6]):
-            self.play(*self.exits(row, self.floor_line, self.loop), self._recolor({}, CYAN), run_time=0.5)
-            ask = Badge("Et en maths ?", TEXT, 36).move_to(TITLE_POS)
-            self.play(FadeIn(ask, scale=0.7), run_time=0.4, rate_func=EASE_OUT)
-            self.until("le raisonnement", lead=0.1)
-            self.play(
-                LaggedStart(*(Tilt((d, 0.1, None), rate_func=there_and_back) for d in row), lag_ratio=0.2),
-                run_time=self.rt_to("traduit exactement", 0.55),
-            )
-            self.until("traduit exactement", lead=0.6)
-            self.play(FadeOut(ask, shift=0.3 * UP), run_time=0.4)
-            rule1 = Badge("1. Pousser le premier", AMBER).move_to((SAFE_X, 4.45, 0))
-            rule2 = Badge("2. Chacun entraîne le suivant", CYAN).move_to((SAFE_X, 3.5, 0))
-            self.play(LaggedStart(*(FadeIn(r, shift=0.3 * DOWN) for r in (rule1, rule2)), lag_ratio=0.4), run_time=1.0)
+            rank = Badge("Rang = numéro du domino", CYAN, 34).move_to(TITLE_POS)
+            self.play(*self.exits(row, self.floor_line, self.loop), self._recolor({}, CYAN), run_time=0.4)
+            self.until("le numéro", lead=0.1)
+            self.play(LaggedStart(*(pulse(d.face, 1.9) for d in row), lag_ratio=0.25), run_time=0.9)
+            self.until("s'appelle le rang", lead=0.2)
+            self.play(FadeIn(rank, scale=0.6, rate_func=rate_functions.ease_out_back), run_time=0.4)
 
-            self.until("Pousser le premier", lead=0.1)
-            self.play(pulse(rule1, 1.05), rule2.animate.set_opacity(0.3), self._recolor({0: AMBER}, CYAN), run_time=0.6)
+            self.until("Pousser le premier", lead=0.15)
+            halo = glow(row[0].front, AMBER)
+            self.play(self._recolor({0: AMBER}, CYAN), FadeIn(halo), run_time=0.5)
             self.until("c'est l'initialisation", lead=0.35)
             words = VGroup(label("1. Initialisation", AMBER, 40, "BOLD"), label("Vérifier au 1er rang", TEXT, 32))
             box = card(words.arrange(DOWN, buff=0.22), border=AMBER, padding=0.32).move_to((SAFE_X, 4.05, 0))
             self.sfx("pop")
-            self.play(ReplacementTransform(rule1, box), FadeOut(rule2), run_time=0.6)
+            self.play(
+                FadeOut(rank, shift=0.3 * UP, rate_func=EARLY),
+                FadeIn(box, shift=0.3 * UP, rate_func=LATE),
+                run_time=0.5,
+            )
 
             x = row[0].pivot[0] - row.w / 2
             seal = VGroup(
@@ -590,18 +572,18 @@ class Ep01Recurrence(ShortScene):
                 check_mark(size=0.32),
             ).move_to((x, row.floor + row.h + 0.6, 0))
             link = Line((x, box.get_bottom()[1], 0), seal.get_top(), stroke_color=AMBER, stroke_width=3)
-            halo = glow(row[0].front, AMBER)
+            self.play(pulse(words[0], 1.1), run_time=0.5)
             self.until("tu vérifies", lead=0.1)
-            self.play(Create(link), FadeIn(halo), run_time=0.6)
-            self.until("au tout premier", lead=0.2)
+            self.play(Create(link), run_time=0.4)
+            self.until("au premier rang", lead=0.2)
             self.play(
                 self._recolor({0: EMERALD}, CYAN),
                 halo.animate.set_stroke(EMERALD),
                 link.animate.set_stroke(EMERALD),
                 FadeIn(seal, scale=0.3, rate_func=rate_functions.ease_out_back),
-                run_time=0.5,
+                run_time=0.4,
             )
-            self.play(pulse(seal, 1.2), run_time=0.6)
+            self.play(pulse(seal, 1.2), self._burst(seal, EMERALD, 0.5), run_time=0.5)
 
     def beat_07_heredite(self) -> None:
         row = self.row
@@ -611,19 +593,18 @@ class Ep01Recurrence(ShortScene):
                 *self.exits(row, self.floor_line, self.loop),
                 self._recolor({2: CYAN, 3: CYAN}, MUTED),
                 Create(frame),
-                run_time=0.5,
+                run_time=0.4,
             )
-            self.until("fait tomber le suivant", lead=0.1)
             self._knock(2)
 
-            self.until("l'hérédité", lead=0.35)
+            self.until("c'est l'hérédité", lead=0.15)
             name = label("2. Hérédité", TEXT, 40, "BOLD").set_color_by_gradient(CYAN, EMERALD)
             box = card(name, border=CYAN, padding=0.36).move_to((SAFE_X, 4.3, 0))
             self.sfx("whoosh_soft")
-            self.play(FadeIn(box, shift=0.3 * DOWN), run_time=0.5, rate_func=EASE_OUT)
+            self.play(FadeIn(box, shift=0.3 * DOWN), run_time=0.4, rate_func=EASE_OUT)
 
             # Zoom sur deux dominos voisins : n'importe lesquels.
-            self.until("une chose très", lead=0.1)
+            self.until("si la formule", lead=0.4)
             panel = RoundedRectangle(
                 width=5.9,
                 height=5.0,
@@ -634,129 +615,158 @@ class Ep01Recurrence(ShortScene):
                 fill_opacity=0.55,
             ).move_to((SAFE_X, -0.6, 0))
             floor = -2.15
-            self.left = left = Domino(-1.95, floor, 1.2, 2.7, CYAN, MathTex("n", font_size=60))
-            self.right = right = Domino(1.05, floor, 1.2, 2.7, MUTED, MathTex("n+1", font_size=52))
+            self.left = left = Domino(-1.95, floor, 1.2, 2.7, CYAN, bold(MathTex("n", font_size=60)))
+            self.right = right = Domino(1.05, floor, 1.2, 2.7, MUTED, bold(MathTex("n+1", font_size=52)))
             left.face.set_opacity(0)
             right.face.set_opacity(0)
+            top, below = 1.3, floor - 0.42
+            self.si = Badge("SI vrai", CYAN, 28).move_to((-1.95, top, 0))
             self.play(
                 ReplacementTransform(frame, panel),
                 ReplacementTransform(row[2], left),
                 ReplacementTransform(row[3], right),
                 FadeOut(row[0], row[1], row[4], self.floor_line, self.loop),
-                run_time=0.8,
+                FadeIn(self.si, scale=0.6, rate_func=LATE),
+                run_time=0.7,
             )
-            top, below = 1.3, floor - 0.42
-            self.until("si ta formule", lead=0.15)
-            self.si = Badge("SI vrai", CYAN, 28).move_to((-1.95, top, 0))
-            self.play(FadeIn(self.si, scale=0.6), run_time=0.4, rate_func=EASE_OUT)
-            self.until("qu'on note", lead=0.25)
+            self.until("à un rang n", lead=0.15)
             name_left = with_math("Rang", "n", CYAN).move_to((-1.95, below, 0))
             self.play(left.face.animate.set_opacity(1), FadeIn(name_left, shift=0.2 * UP), run_time=0.4)
+            self.until("n'importe lequel", lead=0.05)
+            self.play(Tilt((left, 0.12, None), rate_func=there_and_back), pulse(name_left, 1.15), run_time=0.7)
 
             self.until("alors elle est", lead=0.1)
-            self.implies = MathTex(r"\Rightarrow", font_size=60, color=AMBER).scale_to_fit_width(1.05)
+            self.implies = bold(MathTex(r"\Rightarrow", font_size=60, color=AMBER)).scale_to_fit_width(1.05)
             self.implies.move_to((-0.33, STAGE_Y - 0.15, 0))
-            self.play(FadeIn(self.implies, shift=0.5 * RIGHT), run_time=0.4, rate_func=EASE_OUT)
             self.alors = Badge("ALORS vrai", EMERALD, 28).move_to((1.05, top, 0))
-            self.play(Tilt((right, 0, EMERALD)), FadeIn(self.alors, scale=0.6), run_time=0.5)
+            self.play(
+                FadeIn(self.implies, shift=0.6 * RIGHT, rate_func=EASE_OUT),
+                Tilt((right, 0, EMERALD), rate_func=LATE),
+                FadeIn(self.alors, scale=0.6, rate_func=LATE),
+                run_time=0.7,
+            )
             self.until("au rang suivant", lead=0.1)
             name_right = with_math("Rang", "n+1", EMERALD).move_to((1.05, below, 0))
             self.play(right.face.animate.set_opacity(1), FadeIn(name_right, shift=0.2 * UP), run_time=0.4)
-            self.play(pulse(self.implies, 1.25), run_time=0.7)
+            self.play(pulse(self.implies, 1.25), run_time=0.6)
 
     def beat_08_on_triche(self) -> None:
         left, right = self.left, self.right
         slot = (SAFE_X, 2.75, 0)
         with self.say(VOIX[8]):
-            self.until("on a l'impression", lead=0.2)
-            doubt = Badge("On triche ?", CORAL, 38).move_to(slot)
             halo = glow(left.front.copy(), CORAL)
+            self.play(FadeIn(halo), pulse(self.si, 1.15), run_time=0.7)
+            self.play(pulse(left.face, 1.5), run_time=0.5)
+            self.until("ce n'est pas tricher", lead=0.2)
+            doubt = Badge("On triche ?", CORAL, 38).move_to(slot)
             self.sfx("pop")
-            self.play(FadeIn(doubt, scale=0.6), FadeIn(halo), run_time=0.4, rate_func=rate_functions.ease_out_back)
-            self.until("en supposant", lead=0.1)
-            self.play(pulse(self.si, 1.15), pulse(doubt, 1.08), run_time=0.8)
+            self.play(FadeIn(doubt, scale=0.5), run_time=0.4, rate_func=rate_functions.ease_out_back)
 
-            self.until("Pas du tout", lead=0.05)
+            self.until("Non", lead=0.1)
             strike = Line(
                 doubt.get_left() + 0.2 * LEFT, doubt.get_right() + 0.2 * RIGHT, stroke_color=TEXT, stroke_width=8
             )
             self.play(Create(strike), run_time=0.4, rate_func=EASE_OUT)
-            self.play(VGroup(doubt, strike).animate.set_opacity(0.35), halo.animate.set_stroke(CYAN), run_time=0.4)
-            self.until("Tu n'affirmes pas", lead=0.05)
-            self.play(pulse(self.si, 1.2), run_time=0.8)
+            self.until("Tu ne dis pas", lead=0.1)
+            self.play(
+                VGroup(doubt, strike).animate.set_opacity(0.35),
+                halo.animate.set_stroke(CYAN),
+                pulse(self.si, 1.2),
+                run_time=0.8,
+            )
 
             # Le halo quitte le domino pour le lien : c'est lui qu'on prouve.
-            self.until("Tu testes juste", lead=0.1)
+            self.until("Tu prouves le lien", lead=0.15)
             around = RoundedRectangle(width=1.35, height=0.95, corner_radius=0.3).move_to(self.implies)
             proof = Badge("On prouve le lien", AMBER, 36).move_to(slot)
-            self.sfx("pop", time_offset=0.5)
+            self.sfx("pop", time_offset=0.4)
             self.play(
                 Transform(halo, glow(around, AMBER)),
-                FadeOut(doubt, strike, shift=0.3 * UP),
-                FadeIn(proof, shift=0.3 * UP),
-                run_time=0.9,
+                FadeOut(doubt, strike, shift=0.3 * UP, rate_func=EARLY),
+                FadeIn(proof, shift=0.3 * UP, rate_func=LATE),
+                run_time=0.7,
             )
-            self.until("si celle-là", lead=0.05)
+            self.until("si ça marche ici", lead=0.05)
             self.play(Tilt((left, 0.13, None), rate_func=there_and_back), pulse(self.si, 1.15), run_time=0.7)
-            self.until("est-ce que la prochaine", lead=0.05)
-            self.play(pulse(VGroup(halo, self.implies), 1.15), run_time=0.5)
-            self.play(Tilt((right, 0.13, None), rate_func=there_and_back), pulse(self.alors, 1.1), run_time=0.7)
+            self.until("alors ça marche", lead=0.15)
+            self.play(pulse(VGroup(halo, self.implies), 1.15), run_time=0.4)
+            self.play(Tilt((right, 0.13, None), rate_func=there_and_back), pulse(self.alors, 1.1), run_time=0.6)
 
     # ========================= ACTE 4 : application sur l'exemple =========================
 
     def beat_09_init_exemple(self) -> None:
         with self.say(VOIX[9]):
             badge = Badge("Notre exemple", CYAN).move_to(TITLE_POS)
-            self.play(*self.exits(), FadeIn(badge, scale=0.8, rate_func=LATE), run_time=0.6)
             grid = VGroup(*(tile(i, j, 3, CYAN, 3.24) for i in range(3) for j in range(3)))
             recall = line(("1", CYAN), ("{}+3", CYAN), ("{}+5", CYAN), ("{}=3^2", CYAN), font_size=56)
-
+            self.sfx("swish")
             self.play(
-                LaggedStart(*(GrowFromCenter(t) for t in grid), lag_ratio=0.08),
-                FadeIn(recall, shift=0.2 * UP),
-                run_time=0.9,
+                *self.exits(shift=1.2 * LEFT),
+                *(FadeIn(m, shift=1.2 * LEFT, rate_func=LATE) for m in (badge, recall, grid)),
+                run_time=0.8,
             )
 
-            self.until("D'abord", lead=0.1)
+            self.until("Initialisation", lead=0.25)
             head = card(with_math("Initialisation", "(n=1)", AMBER, 34), border=AMBER, padding=0.36)
             head.move_to((SAFE_X, 4.3, 0))
             self.unit = unit = tile(0, 0, 1, AMBER, 1.5)
             self.play(
-                ReplacementTransform(badge, head),
-                FadeOut(recall),
-                FadeOut(*grid[1:]),
-                ReplacementTransform(grid[0], unit),
+                FadeOut(badge, recall, shift=0.3 * UP, rate_func=EARLY),
+                FadeIn(head, shift=0.3 * UP, rate_func=LATE),
+                *(ReplacementTransform(t, unit if i == 0 else unit.copy().set_opacity(0)) for i, t in enumerate(grid)),
                 run_time=0.6,
             )
-            self.until("pour le premier", lead=0.1)
+            self.until("un égale", lead=0.15)
             eq = line(("1", AMBER), ("{}=1^2", CYAN), font_size=60)
             self.sfx("pop")
-            self.play(ReplacementTransform(unit.copy(), eq[0]), pulse(unit, 1.12), run_time=0.6)
-            self.until("un égale", lead=0.1)
+            self.play(FadeIn(eq[0], shift=0.4 * UP), pulse(unit, 1.12), run_time=0.4)
             self.play(FadeIn(eq[1], shift=0.3 * LEFT), run_time=0.4, rate_func=EASE_OUT)
 
-            self.until("Le départ", lead=0.1)
+            self.until("C'est validé", lead=0.15)
             check = check_mark(size=0.55).next_to(eq, RIGHT, buff=0.35)
-            halo = glow(unit, EMERALD)
             self.sfx("chime_warm", gain=-15)
             self.play(
                 eq.animate.set_color(EMERALD),
                 FadeIn(check, scale=1.8),
-                FadeIn(halo),
-                run_time=0.5,
+                FadeIn(glow(unit, EMERALD)),
+                self._burst(unit, EMERALD, 1.15),
+                run_time=0.6,
             )
 
     # Figure des beats 10 à 12 : carré de côté n, bandes et coin d'épaisseur 1.
-    SIDE, UNIT, GAP = 2.4, 0.6, 0.2
+    # Elle est dessinée avec n = 4 carreaux, mais n'est étiquetée qu'avec la lettre n.
+    CELLS, UNIT, GAP = 4, 0.6, 0.2
+    SIDE = CELLS * UNIT
     CORNER = np.array([-1.71, -2.22, 0.0])  # coin inférieur gauche du carré, beats 11 et 12
     SUM = r"1 + 3 + \dots + (2n{-}1)"
 
     def _block(self, x: float, y: float, w: float, h: float, color: str, tex: str, font_size: float = 48) -> VGroup:
-        """Rectangle de la figure, placé par son coin inférieur gauche et étiqueté en son centre."""
+        """Rectangle quadrillé de la figure, placé par son coin inférieur gauche, étiqueté en son centre."""
         shape = RoundedRectangle(
             width=w - 0.05, height=h - 0.05, corner_radius=0.09, stroke_width=0, fill_color=color, fill_opacity=1
         ).move_to(self.CORNER + [x + w / 2, y + h / 2, 0])
-        return VGroup(shape, bold(MathTex(tex, font_size=font_size, color=BG)).move_to(shape).set_z_index(1))
+        origin = self.CORNER + [x, y, 0]
+        joints = VGroup(
+            *(
+                Line(origin + [i * self.UNIT, 0.03, 0], origin + [i * self.UNIT, h - 0.03, 0])
+                for i in range(1, round(w / self.UNIT))
+            ),
+            *(
+                Line(origin + [0.03, j * self.UNIT, 0], origin + [w - 0.03, j * self.UNIT, 0])
+                for j in range(1, round(h / self.UNIT))
+            ),
+        ).set_stroke(shade(color), width=3)
+        name = bold(MathTex(tex, font_size=font_size, color=BG)).move_to(shape).set_z_index(1)
+        # Efface le quadrillage derrière l'étiquette pour qu'elle reste lisible.
+        patch = RoundedRectangle(
+            width=name.width + 0.2,
+            height=min(name.height + 0.2, h - 0.08),
+            corner_radius=0.06,
+            stroke_width=0,
+            fill_color=color,
+            fill_opacity=1,
+        ).move_to(shape)
+        return VGroup(shape, joints, VGroup(patch, name))
 
     @staticmethod
     def _sides(shape: VMobject, tex: str, color: str) -> VGroup:
@@ -771,55 +781,53 @@ class Ep01Recurrence(ShortScene):
         with self.say(VOIX[10]):
             name = Badge("Hérédité", EMERALD, 36).move_to(TITLE_POS)
             name[1].set_color_by_gradient(CYAN, EMERALD)
-            self.play(*self.exits(self.unit), FadeIn(name, scale=0.8, rate_func=LATE), run_time=0.6)
+            self.play(*self.exits(self.unit), FadeIn(name, scale=0.8, rate_func=LATE), run_time=0.5)
 
             tag = label("Hypothèse :", CYAN, 32, "BOLD")
             self.claim = claim = bold(MathTex(self.SUM, "{}= n^2", font_size=44, color=CYAN))
             self.banner = card(VGroup(tag, claim).arrange(DOWN, buff=0.2), border=CYAN, padding=0.26)
             self.banner.move_to((SAFE_X, 4.17, 0))
             box = self.banner[0]
-            self.until("On suppose", lead=0.1)
+            supposed = with_math("Vrai au rang", "n", CYAN, 36).move_to(claim)
+            self.until("on suppose", lead=0.15)
             self.sfx("whoosh_soft")
-            self.play(ReplacementTransform(name, VGroup(box, tag)), self.unit.animate.set_fill(CYAN), run_time=0.6)
-            self.until("est vraie à un rang", lead=0.1)
-            supposed = with_math("Vrai au rang", "n", CYAN, 40).move_to(EQUATION_POS)
-            self.play(FadeIn(supposed, shift=0.2 * UP), run_time=0.5, rate_func=EASE_OUT)
-            self.play(pulse(supposed, 1.08), run_time=0.7)
+            self.play(
+                ReplacementTransform(name[0], box),
+                FadeOut(name[1], rate_func=EARLY),
+                FadeIn(tag, rate_func=LATE),
+                self.unit.animate.set_fill(CYAN),
+                run_time=0.5,
+            )
+            self.until("vrai au rang", lead=0.15)
+            self.play(FadeIn(supposed, scale=0.8), run_time=0.4, rate_func=EASE_OUT)
 
-            # Les équerres de l'Acte 1 s'empilent : 1, puis 3, puis 5…
-            count, side = 6, self.SIDE
+            # Les équerres de l'Acte 1 s'empilent : 1, puis 3, puis 5… et forment le carré de côté n.
+            count = self.CELLS
             layers = [
-                VGroup(*(tile(i, j, count, CYAN, side) for i in range(k + 1) for j in range(k + 1) if max(i, j) == k))
+                VGroup(
+                    *(tile(i, j, count, CYAN, self.SIDE) for i in range(k + 1) for j in range(k + 1) if max(i, j) == k)
+                )
                 for k in range(count)
             ]
-            self.until("la somme des", lead=0.15)
+            self.until("Les n premiers", lead=0.15)
             self.play(
-                ReplacementTransform(supposed, claim[0]),
-                ReplacementTransform(self.unit, layers[0]),
-                LaggedStart(*(FadeIn(m, shift=0.25 * (DOWN + LEFT)) for m in layers[1:]), lag_ratio=0.35),
-                run_time=self.rt_to("vaut donc", 0.9),
+                ReplacementTransform(self.unit, layers[0], rate_func=EARLY),
+                LaggedStart(*(FadeIn(m, shift=0.4 * (DOWN + LEFT)) for m in layers[1:]), lag_ratio=0.45),
+                run_time=self.rt_to("un carré de côté", 0.9),
             )
-            self.until("vaut donc", lead=0.05)
-            self.play(FadeIn(claim[1], shift=0.2 * LEFT), run_time=0.4)
-
-            self.until("elle forme un carré", lead=0.2)
+            self.until("un carré de côté", lead=0.15)
             self.square = self._block(0, 0, self.SIDE, self.SIDE, CYAN, "n^2", 60)
-            shift = np.array([SAFE_X, STAGE_Y, 0]) - self.square[0].get_center()
-            self.square.shift(shift)
-            self.play(
-                FadeIn(self.square[0]),
-                FadeOut(*layers),
-                ReplacementTransform(claim[1].copy(), self.square[1]),
-                run_time=0.7,
-                rate_func=EASE_OUT,
-            )
-            self.until("de côté n", lead=0.15)
+            self.square.shift(np.array([SAFE_X, STAGE_Y, 0]) - self.square[0].get_center())
             self.cotes = self._sides(self.square[0], "n", CYAN)
-            self.play(FadeIn(self.cotes, scale=1.1), run_time=0.4)
-            self.until("l'hypothèse de", lead=0.2)
-            halo = glow(box, CYAN)
-            self.play(FadeIn(halo), pulse(tag, 1.12), run_time=0.7)
-            self.play(FadeOut(halo), run_time=0.6)
+            self.play(FadeIn(self.square[:2]), FadeOut(*layers), FadeIn(self.cotes, scale=1.1), run_time=0.5)
+
+            self.until("leur somme", lead=0.15)
+            self.play(
+                FadeOut(supposed, rate_func=EARLY), FadeIn(claim[0], shift=0.2 * UP, rate_func=LATE), run_time=0.5
+            )
+            self.until("n au carré", lead=0.15)
+            self.play(FadeIn(claim[1], shift=0.2 * LEFT), FadeIn(self.square[2], scale=1.6), run_time=0.4)
+            self.play(pulse(claim[1], 1.2), pulse(self.square[2], 1.2), run_time=0.5)
 
     def beat_11_substitution(self) -> None:
         s, u, gap = self.SIDE, self.UNIT, self.GAP
@@ -829,89 +837,67 @@ class Ep01Recurrence(ShortScene):
             self.goal = goal
             home = self.CORNER + [s / 2, s / 2, 0] - self.square[0].get_center()
             full = line((self.SUM, CYAN), ("{}+ (2n{+}1)", AMBER), font_size=44)
-            self.play(VGroup(self.square, self.cotes).animate.shift(home), run_time=0.5)
-            self.until("n plus un, en", lead=0.3)
-            self.play(FadeIn(goal, shift=0.2 * LEFT), run_time=0.4)
-            self.play(ReplacementTransform(self.claim[0].copy(), full[0]), run_time=0.6)
+            self.play(
+                VGroup(self.square, self.cotes[:2]).animate.shift(home),
+                FadeOut(self.cotes[2:], rate_func=EARLY),
+                ReplacementTransform(self.claim[0].copy(), full[0]),
+                FadeIn(goal, shift=0.2 * LEFT),
+                run_time=0.7,
+            )
 
-            self.until("en ajoutant", lead=0.1)
+            # Un morceau à la fois, avec son décompte : n, puis n, puis 1.
+            self.tally = bold(MathTex("n", "{}+n", "{}+1", "{}=2n+1", font_size=48, color=AMBER))
+            self.tally.move_to((SAFE_X, -2.76, 0))
             self.right = self._block(s, 0, u, s, AMBER, "n").shift((gap, 0, 0))
             self.top = self._block(0, s, s, u, AMBER, "n").shift((0, gap, 0))
             self.coin = self._block(s, s, u, u, AMBER, "1").shift((gap, gap, 0))
-            self.sfx("swish")
-            self.play(
-                FadeIn(full[1], shift=0.3 * LEFT),
-                FadeIn(self.right, shift=0.7 * LEFT),
-                FadeIn(self.top, shift=0.5 * DOWN),
-                FadeIn(self.coin, shift=0.5 * (DOWN + LEFT)),
-                FadeOut(self.cotes[2:]),  # libère la place du décompte n + n + 1
-                run_time=0.8,
-                rate_func=EASE_OUT,
+            arrivals = (
+                ("n carreaux à droite", self.right, 0.8 * LEFT, "swish"),
+                ("n carreaux en haut", self.top, 0.5 * DOWN, "swish"),
+                ("un dans le coin", self.coin, 0.5 * (DOWN + LEFT), "pop"),
             )
-            self.until("qui vaut", lead=0.15)
-            self.tally = bold(MathTex("n", "{}+n", "{}+1", "{}=2n+1", font_size=48, color=AMBER))
-            self.tally.move_to((SAFE_X, -2.74, 0))
-            pieces = (self.right, self.top, self.coin)
-            self.play(
-                LaggedStart(
-                    *(
-                        AnimationGroup(pulse(piece, 1.08), FadeIn(part, shift=0.15 * UP))
-                        for piece, part in zip(pieces, self.tally, strict=False)
-                    ),
-                    FadeIn(self.tally[3], shift=0.15 * UP),
-                    lag_ratio=0.35,
-                ),
-                run_time=1.2,
-            )
+            for (words, piece, shift, sound), part in zip(arrivals, self.tally, strict=False):
+                self.until(words, lead=0.15)
+                self.sfx(sound, gain=-14)
+                self.play(FadeIn(piece, shift=shift, rate_func=EASE_OUT), FadeIn(part, shift=0.15 * UP), run_time=0.5)
+            self.until("deux n plus un", lead=0.2)
+            self.play(FadeIn(self.tally[3], shift=0.2 * LEFT), run_time=0.4)
+            self.play(ReplacementTransform(self.tally[3].copy(), full[1]), run_time=0.6)
 
             # La substitution : l'hypothèse remplace tout le début de la somme par n².
-            self.until("Grâce à notre", lead=0.1)
+            self.until("Par hypothèse", lead=0.1)
             brace = Brace(full[0], DOWN, buff=0.08, color=CYAN, sharpness=1.2)
+            x = full[0].get_x()
             down = DashedLine(
-                (full[0].get_x(), self.banner.get_bottom()[1] - 0.05, 0),
-                (full[0].get_x(), full.get_top()[1] + 0.12, 0),
+                (x, self.banner.get_bottom()[1] - 0.05, 0),
+                (x, full.get_top()[1] + 0.12, 0),
                 color=CYAN,
                 stroke_width=5,
                 dash_length=0.1,
             ).add_tip(tip_length=0.18, tip_width=0.18)
             halo = glow(self.banner[0], CYAN)
-            self.play(FadeIn(halo), GrowFromCenter(brace), run_time=0.5)
-            self.play(Create(down), FadeOut(halo), run_time=0.5)
-            self.until("vaut déjà", lead=0.1)
+            self.play(FadeIn(halo), Create(down), GrowFromCenter(brace), run_time=0.6)
+            self.until("vaut", lead=0.1)
             value = bold(MathTex("n^2", font_size=46, color=CYAN)).next_to(brace, DOWN, buff=0.06)
-            self.play(pulse(self.claim[1], 1.3), FadeIn(value, shift=0.2 * DOWN), run_time=0.6)
+            self.play(pulse(self.claim[1], 1.3), FadeIn(value, shift=0.2 * DOWN), FadeOut(halo), run_time=0.5)
             self.until("on le remplace", lead=0.05)
-            swapped = line(("n^2", CYAN), ("{}+ (2n{+}1)", AMBER), font_size=56)
-            self.sfx("pop", time_offset=0.55, gain=-7)
+            self.eq = line(("n^2", CYAN), ("{}+2n", AMBER), ("{}+1", AMBER), font_size=60)
+            self.sfx("pop", time_offset=0.5, gain=-7)
             self.play(
-                TransformMatchingTex(full, swapped, transform_mismatches=True),
+                ReplacementTransform(full[0], self.eq[0]),
+                ReplacementTransform(full[1], self.eq[1:]),
                 FadeOut(brace, scale=0.3),
-                FadeOut(value, target_position=swapped[0]),
+                FadeOut(value, target_position=self.eq[0]),
                 FadeOut(down),
                 run_time=0.7,
             )
-            self.until("Il reste donc", lead=0.05)
-            self.eq = line(("n^2", CYAN), ("{}+2n", AMBER), ("{}+1", AMBER), font_size=60)
-            self.play(TransformMatchingTex(swapped, self.eq, transform_mismatches=True), run_time=0.5)
-            for part, words in zip(self.eq, ("n au carré, plus deux", "plus deux", "plus un"), strict=True):
-                self.until(words, lead=0.05)
-                self.play(pulse(part, 1.25), run_time=0.4)
 
     def beat_12_declic(self) -> None:
         s, u, gap = self.SIDE, self.UNIT, self.GAP
         with self.say(VOIX[12]):
-            steps = (
-                ("un carré de côté", (self.square,)),
-                ("deux bandes", (self.right, self.top)),
-                ("un petit coin", (self.coin,)),
-            )
-            for (words, shapes), part in zip(steps, self.eq, strict=True):
-                self.until(words, lead=0.1)
-                self.sfx("tick", gain=-10)
-                self.play(*(pulse(m, 1.07) for m in shapes), pulse(part, 1.35), run_time=0.7)
-
-            # Le déclic : tout s'emboîte.
-            self.until("ça forme", lead=0.05)
+            shapes = (self.square, VGroup(self.right, self.top), self.coin)
+            self.play(*(pulse(m, 1.05) for m in shapes), *(pulse(part, 1.2) for part in self.eq), run_time=0.4)
+            self.until("tout s'emboîte", lead=0.05)
             self.play(
                 self.right.animate.shift((-gap, 0, 0)),
                 self.top.animate.shift((0, -gap, 0)),
@@ -921,45 +907,46 @@ class Ep01Recurrence(ShortScene):
                 rate_func=rate_functions.ease_in_quad,
             )
             whole = self._block(0, 0, s + u, s + u, EMERALD, "(n+1)^2", 60)
-            pieces = VGroup(self.square, self.right, self.top, self.coin)
             sides = self._sides(whole[0], "n{+}1", EMERALD)
             halo = glow(whole[0], EMERALD)
-            self.sfx("chime_warm", gain=-9)
-            self.play(FadeIn(whole, scale=1.06), FadeOut(pieces), FadeIn(halo), FadeIn(sides), run_time=0.5)
-            self.wait(0.25)
-
-            self.until("Et en calcul", lead=0.05)
             identity = line(("n^2", CYAN), ("{}+2n", AMBER), ("{}+1", AMBER), ("{}=(n+1)^2", EMERALD), font_size=54)
-            self.play(TransformMatchingTex(self.eq, identity), FadeOut(halo), run_time=0.6)
-            self.until("n plus un, le tout", lead=0.05)
+            self.sfx("chime_warm", gain=-9)
+            self.play(
+                FadeIn(whole, scale=1.08),
+                FadeOut(self.square, self.right, self.top, self.coin),
+                FadeIn(halo),
+                self._burst(whole, EMERALD, 2.0),
+                run_time=0.5,
+            )
+            self.until("le carré d'après", lead=0.2)
+            self.play(FadeIn(sides, scale=1.1), TransformMatchingTex(self.eq, identity), FadeOut(halo), run_time=0.6)
+            self.until("n plus un, au carré", lead=0.05)
             result = line(("(n+1)^2", EMERALD), font_size=60)
             check = check_mark(size=0.55).next_to(result, RIGHT, buff=0.35)
-            self.play(TransformMatchingTex(identity, result, transform_mismatches=True), run_time=0.7)
+            self.play(
+                FadeOut(identity[:3], target_position=result, scale=0.4),
+                ReplacementTransform(identity[3], result[0]),
+                run_time=0.6,
+            )
             self.play(FadeIn(check, scale=1.8), self.goal.animate.set_color(EMERALD), run_time=0.4)
 
             # Le bandeau devient la conclusion : le lien n ⇒ n + 1 est prouvé.
-            self.until("On vient donc", lead=0.1)
+            self.until("Le lien est", lead=0.2)
             here, there = with_math("Rang", "n", CYAN), with_math("Rang", "n+1", EMERALD)
-            implies = MathTex(r"\Rightarrow", font_size=60, color=AMBER)
+            implies = bold(MathTex(r"\Rightarrow", font_size=60, color=AMBER))
             link = card(VGroup(here, implies, there).arrange(RIGHT, buff=0.3), border=EMERALD, padding=0.36)
             link.move_to((SAFE_X, 4.2, 0))
-            proved = label("Le lien est prouvé", EMERALD, 38, "BOLD").move_to(link)
             self.play(
                 ReplacementTransform(self.banner[0], link[0]),
                 FadeOut(self.banner[1], self.goal, rate_func=EARLY),
-                FadeIn(proved, scale=0.8, rate_func=LATE),
-                run_time=0.7,
+                LaggedStart(*(FadeIn(m, shift=0.3 * RIGHT) for m in (here, implies, there)), lag_ratio=0.3),
+                run_time=0.8,
             )
-            self.until("si la formule", lead=0.1)
-            self.play(FadeOut(proved, rate_func=EARLY), FadeIn(here, shift=0.2 * RIGHT, rate_func=LATE), run_time=0.6)
-            self.until("elle est forcément", lead=0.1)
-            self.play(FadeIn(implies, shift=0.3 * RIGHT), run_time=0.4)
-            self.play(FadeIn(there, shift=0.3 * RIGHT), run_time=0.4)
-            self.play(pulse(VGroup(*link), 1.04), run_time=0.7)
+            self.play(pulse(VGroup(*link), 1.04), run_time=0.5)
 
     def beat_13_reaction(self) -> None:
         count, reach = 46, 0.55
-        row = DominoRow(count, first_x=-2.75, floor=STAGE_Y - 1.0, pitch=0.8, width=0.42, height=1.7)
+        row = DominoRow(count, first_x=-2.75, floor=STAGE_Y - 1.0, pitch=0.8, width=0.42, height=1.9)
         row[0].paint(AMBER)
         starts = [AMBER] + [CYAN] * (count - 1)
         home = [d.pivot[0] for d in row]
@@ -987,36 +974,27 @@ class Ep01Recurrence(ShortScene):
         with self.say(VOIX[13]):
             title = Badge("Réaction en chaîne", EMERALD).move_to(TITLE_POS)
             floor_line = ground(row.floor)
+            self.sfx("swish")
             self.play(
-                *self.exits(),
-                FadeIn(title, scale=0.8, rate_func=LATE),
-                FadeIn(floor_line, rate_func=LATE),
-                FadeIn(row, shift=0.4 * UP, rate_func=LATE),
-                run_time=0.8,
+                *self.exits(shift=1.2 * LEFT),
+                *(FadeIn(m, shift=0.9 * LEFT, rate_func=LATE) for m in (title, floor_line, row)),
+                run_time=0.45,
             )
 
             steps = ("1", r"\to 2", r"\to 3", r"\to 4", r"\to \cdots", r"\to \infty")
-
             # Les trois premières chutes suivent la voix, puis la cascade s'emballe.
-            onsets += [self.time_to(w) for w in ("vrai pour un", "vrai pour deux", "pour trois", "et la réaction")]
-            interval = 0.42
+            cues = ("vrai pour un", "pour deux", "pour trois", "et la réaction", "en chaîne", "jusqu'à l'infini")
+            onsets += [max(self.time_to(w), 0.01 * i) for i, w in enumerate(cues[:4])]
+            interval = 0.4
             while len(onsets) < count:
                 onsets.append(onsets[-1] + interval)
-                interval = max(interval * 0.86, 0.13)
+                interval = max(interval * 0.84, 0.12)
             end = self.time_to("jusqu'à l'infini") + 1.0
             for i, t in enumerate(onsets[1:]):
                 if t < end:
                     self.sfx("clack", time_offset=t, gain=-13 if i < 4 else -19)
             row.add_updater(advance)
 
-            cues = (
-                "vrai pour un",
-                "vrai pour deux",
-                "pour trois",
-                "et la réaction",
-                "prouve la formule",
-                "jusqu'à l'infini",
-            )
             chain = None
             for k, words in enumerate(cues, start=1):
                 self.until(words, lead=0.05)
@@ -1043,23 +1021,22 @@ class Ep01Recurrence(ShortScene):
 
         with self.say(VOIX[14]):
             self.play(
-                *self.exits(),
-                FadeIn(shut, shut_title, no_start, rate_func=LATE),
-                FadeIn(lock, shift=0.4 * DOWN, rate_func=LATE),
-                run_time=0.7,
+                *self.exits(shift=1.2 * LEFT),
+                FadeIn(shut, shut_title, no_start, cut, cut_title, no_link, beyond, shift=0.9 * LEFT, rate_func=LATE),
+                FadeIn(lock, shift=0.5 * DOWN, rate_func=LATE),
+                run_time=0.6,
             )
             self.until("rien ne démarre", lead=0.15)
             self.sfx("lock_click")
             self.play(
                 lock.animate(rate_func=rate_functions.wiggle).shift(0.1 * RIGHT),
                 Tilt(*((d, 0, MUTED) for d in no_start)),
-                run_time=0.6,
+                run_time=0.5,
             )
 
-            self.until("Sans l'hérédité", lead=0.35)
-            self.play(FadeIn(cut, cut_title, no_link, beyond), run_time=0.4)
+            self.until("Sans hérédité", lead=0.1)
             clock = ValueTracker(0)
-            onsets = [0.0, 0.3, 0.52]
+            onsets = [0.0, 0.22, 0.4]
 
             def topple(row: DominoRow) -> None:
                 row.chain(onsets, clock.get_value(), last_angle=PI / 2)
@@ -1069,43 +1046,36 @@ class Ep01Recurrence(ShortScene):
             no_link.add_updater(topple)
             for t in onsets[1:]:
                 self.sfx("clack", time_offset=t)
-            self.sfx("thud", time_offset=1.08)
-            self.play(clock.animate(rate_func=rate_functions.linear).set_value(1.2), run_time=1.2)
+            self.sfx("thud", time_offset=0.88)
+            self.play(clock.animate(rate_func=rate_functions.linear).set_value(1.0), run_time=1.0)
             no_link.clear_updaters()
             hole = DashedVMobject(
                 RoundedRectangle(width=0.7, height=1.55, corner_radius=0.12, stroke_color=CORAL, stroke_width=5),
                 num_dashes=22,
             ).move_to((0.7, -1.55, 0))
             cross = cross_mark(size=0.5).move_to(hole)
-            self.until("s'arrête net", lead=0.1)
-            self.play(
-                Create(hole),
-                FadeIn(cross, scale=1.8),
-                Tilt(*((d, 0, MUTED) for d in beyond)),
-                run_time=0.4,
-            )
+            self.play(Create(hole), FadeIn(cross, scale=1.8), Tilt(*((d, 0, MUTED) for d in beyond)), run_time=0.4)
 
             # Clôture : les deux vérifications forment l'infini.
-            self.until("Mais ensemble", lead=0.1)
-            init = Badge("Initialisation", AMBER, 40).move_to((SAFE_X, 2.6, 0))
-            here = Badge("Hérédité", CYAN, 40).move_to((SAFE_X, 1.4, 0))
+            self.until("Avec les deux", lead=0.2)
+            init = Badge("Initialisation", AMBER, 42).move_to((SAFE_X, 1.55, 0))
+            here = Badge("Hérédité", CYAN, 42).move_to((SAFE_X, 0.3, 0))
             self.play(
                 *self.exits(scale=0.9),
-                FadeIn(init, shift=0.8 * RIGHT, rate_func=LATE),
-                FadeIn(here, shift=0.8 * LEFT, rate_func=LATE),
-                run_time=0.8,
+                FadeIn(init, shift=1.0 * RIGHT, rate_func=LATE),
+                FadeIn(here, shift=1.0 * LEFT, rate_func=LATE),
+                run_time=0.7,
             )
-            self.until("suffisent", lead=0.3)
-            center = (SAFE_X, 0.9, 0)
+            self.until("tu prouves", lead=0.0)
+            center = np.array([SAFE_X, 0.9, 0])
             halves = [infinity(4.4, color, 26, lobe) for color, lobe in ((AMBER, "left"), (CYAN, "right"))]
             VGroup(*halves).move_to(center)
             self.play(
                 FadeOut(init, target_position=center, scale=0.3, rate_func=EARLY),
                 FadeOut(here, target_position=center, scale=0.3, rate_func=EARLY),
                 *(Create(half, rate_func=LATE) for half in halves),
-                run_time=1.1,
+                run_time=0.9,
             )
-            self.until("une infinité", lead=0.25)
             loop = infinity(4.4, EMERALD, 26).move_to(center)
             words = VGroup(
                 label("2 vérifications,", TEXT, 42, "BOLD"), label("une infinité de cas", EMERALD, 42, "BOLD")
@@ -1115,7 +1085,7 @@ class Ep01Recurrence(ShortScene):
             self.play(
                 *(h.animate.set_stroke(EMERALD) for h in halves),
                 FadeIn(glow(loop, EMERALD)),
-                FadeIn(words),
+                FadeIn(words, shift=0.2 * UP),
                 run_time=0.6,
             )
             self.play(pulse(VGroup(*halves), 1.06), run_time=0.9)
