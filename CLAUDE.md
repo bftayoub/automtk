@@ -7,11 +7,11 @@ Vidéos verticales 9:16 en Manim Community et ElevenLabs. Ces règles sont perma
 | Chemin | Rôle |
 |---|---|
 | `core/theme.py` | Palette, positions fixes, `Badge`, `card`, `label`, `equation`, `fit_safe` |
-| `core/short_scene.py` | `ShortScene` : mode audio, identité vocale, SFX, safe zone |
+| `core/short_scene.py` | `ShortScene` : mode audio, identité vocale, calage sur la voix, titres, SFX, safe zone |
 | `core/elevenlabs_v4.py` | `ElevenLabsV4Service` : appel payant et cache de la voix |
 | `core/sync.py` | `SpeechClock` : retrouve l'instant où chaque mot est prononcé ; `WithPauses` : respirations |
 | `config/manim_dev.cfg`, `config/manim_prod.cfg` | Rendus 540×960 à 30 fps et 1080×1920 à 60 fps |
-| `scripts/controle.py` | Contrôle automatique d'un script ou d'un rendu dev, avec planches d'images |
+| `scripts/controle.py` | Contrôle automatique d'un script (durée mesurée) ou d'un rendu dev, avec planches d'images |
 | `scripts/export_final.py` | Fichiers à publier : volume sonore, sous-titres, archive de la voix |
 | `assets/sfx/` | SFX, régénérables avec `python scripts/generate_sfx.py` |
 | `episodes/epXX_<nom>/` | `script.md`, `scene.py`, `debug_frames/` (non commité) |
@@ -20,20 +20,42 @@ Vidéos verticales 9:16 en Manim Community et ElevenLabs. Ces règles sont perma
 
 ## 0. Retours déjà reçus : les appliquer dès la première version
 
-Ces défauts ont coûté plusieurs allers-retours sur l'épisode 1. Un nouvel épisode ne doit en reproduire aucun. Chaque nouveau retour de l'utilisateur s'ajoute à ce tableau.
+Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 et 2. Un nouvel épisode ne doit en reproduire aucun. Chaque nouveau retour de l'utilisateur s'ajoute ici. En cas de contradiction, ce bloc prime sur les suivants.
+
+### Écriture
 
 | Défaut signalé | Règle | Vérifié par |
 |---|---|---|
-| Vidéo beaucoup trop longue (2 min 48) | **Moins de 2 minutes, toujours.** Viser 1 700 caractères de voix, maximum 1 850. Couper les redites, jamais une étape du raisonnement | `controle.py` |
+| Exemples multipliés (un pion d'échecs, puis un cours de danse) pour dire la même chose | **Un seul support visuel du début à la fin.** Pas de second univers : l'idée se montre avec l'objet de l'accroche. Si l'objet mathématique se dessine directement (une flèche), il se passe d'analogie | relecture |
+| Trop de temps sur des exemples avant de parler maths | **L'idée du cours en une phrase dans les 10 premières secondes** (relecture), et l'Acte 3 avant 30 s | `controle.py` |
+| Règle montrée dans un cas particulier (dimension 2) et présentée comme générale | Dire le cadre au moment de la règle (« Sur un plan, deux nombres suffisent »). Dire « ici » pour ce qui ne vaut que dans l'exemple (« un nombre de plus, ici la profondeur »). Puis **généraliser en une ou deux phrases** avant l'image finale (la 3D, puis cent ou mille nombres) | relecture |
+| Chute qui annonce le prochain épisode | **La fin reste sur le cours du jour** : généralisation, puis image finale. Pas d'annonce ni de lien vers un autre sujet | `controle.py` |
+| Vidéo beaucoup trop longue (2 min 48) | **Moins de 2 minutes, toujours.** Couper les redites, jamais une étape du raisonnement | `controle.py` |
+| Passage de l'explication à l'exemple trop brusque | **Annoncer chaque changement de sujet** par une courte phrase (« Maintenant, additionnons deux vecteurs. ») et par un objet qui passe d'une scène à l'autre | relecture |
+| Faux suspense (« un petit mystère ») | Dire simplement ce qu'on fait. Pas de « mystère » ni de « secret » quand il n'y a rien de mystérieux | `controle.py` les liste |
+
+### Image et voix
+
+| Défaut signalé | Règle | Vérifié par |
+|---|---|---|
 | Pas assez dynamique | Aucun moment figé de plus de 1,5 s. Une image qui bouge à chaque groupe de mots | `controle.py` |
-| Passage de l'explication à l'exemple trop brusque | **Annoncer chaque changement de sujet** par une courte phrase (« Mais d'abord, prenons un exemple. ») et par un objet qui passe d'une scène à l'autre | relecture |
-| Faux suspense (« un petit mystère ») | Dire simplement ce qu'on fait. Pas de « mystère » ni de « secret » quand il n'y a rien de mystérieux | relecture |
 | Phrases qui s'enchaînent sans respirer | Arrêt marqué après chaque question, chaque longue phrase et chaque fin de beat | automatique (`core/sync.py`) |
-| Exemples multipliés (un pion, puis un cours de danse) pour dire la même chose | **Un seul support visuel du début à la fin.** Pas de second univers : l'analogie se fait avec l'objet de l'accroche. Si l'objet mathématique se montre directement (une flèche), il se passe d'analogie | relecture |
-| Trop de temps sur des exemples avant de parler maths | **L'Acte 3 commence avant 30 s**, et l'idée du cours est dite dans les 10 premières secondes. L'épisode 1, écrit avant cette règle, la dépasse : ne pas imiter sa mise en route | `controle.py` |
-| Règle montrée dans un cas particulier (vecteurs en dimension 2) et présentée comme générale | Dire le cadre au moment de la règle (« Sur un plan, deux nombres suffisent »), puis **généraliser en une courte phrase à la fin** (« En trois dimensions, tout marche pareil ») | relecture |
-| Chute qui annonce le prochain épisode | **La fin reste sur le cours du jour** : généralisation, puis image finale. Pas d'annonce ni de lien vers un autre sujet | relecture |
 | « tout les faire tomber » au lieu de « touSS » | Imposer la prononciation des mots ambigus : `tous{tousse} les faire tomber` | `controle.py` les liste |
+
+### Ce qui a plu, à refaire
+
+L'épisode 2 a été jugé parfait. Ce qui le distingue du premier script, refusé :
+
+- **L'accroche est une question à laquelle le spectateur peut répondre** (« Combien de vecteurs vois-tu ? »), et la réponse surprend.
+- **L'idée du cours arrive à 5 secondes**, en une phrase (« C'est un déplacement. »).
+- **Le blocage classique est posé avec les mots d'un élève**, puis démonté par un « Non ! » que l'image montre (une punaise qui saute).
+- **La dernière phrase reprend la question du début** et la dernière image revient à la première : la vidéo boucle.
+
+### Façon de travailler
+
+- **Une modification demandée = cette modification seulement.** Ne toucher à rien d'autre, et ne montrer que les lignes qui changent.
+- **Aller à l'essentiel** : le script une seule fois, dans un tableau, sans le répéter sous une autre forme.
+- **Un feu vert conditionnel suffit** (« si aucun défaut, génère la voix, puis le rendu final et l'export ») : dès que la condition est remplie, enchaîner toutes les étapes citées sans redemander. Si elle ne l'est pas, s'arrêter avant toute dépense.
 
 ---
 
@@ -68,24 +90,25 @@ Chaque script doit être 100 % fluide et compréhensible, même pour un élève 
 
 ### Référence de qualité
 
-Avant d'écrire tout nouveau script, relire `episodes/ep01_recurrence/script.md` comme modèle de référence (étalon de clarté, de rythme, de séparation des 4 actes et d'accessibilité).
+Avant d'écrire tout nouveau script, relire `episodes/ep02_vecteurs/script.md` : c'est le modèle de référence (clarté, rythme, séparation des 4 actes, accessibilité). `episodes/ep01_recurrence/script.md` reste utile pour une démonstration pas à pas, mais sa mise en route est trop longue (43 s avant l'Acte 3) et il utilise deux supports visuels : ne pas l'imiter sur ces deux points.
 
 ### Structure obligatoire en 4 actes étanches (ne jamais mélanger les couches)
 
-1. **Acte 1 — Hook et mystère concret.** Accroche immédiate dès la 1re seconde, jamais de « Bonjour à tous ». Exemple visuel ultra-simple, sans aucun jargon.
+1. **Acte 1 — Accroche concrète.** Immédiate, dès la 1re seconde, jamais de « Bonjour à tous ». Un visuel ultra-simple, sans aucun jargon, et si possible une question à laquelle le spectateur peut répondre.
 2. **Acte 2 — Idée intuitive, en quelques secondes.** Faire comprendre l'idée globale avec l'objet déjà à l'écran, sans aucune lettre mathématique ni formule. Une image du quotidien seulement si cet objet ne suffit pas, et jamais en plus d'un autre exemple.
 3. **Acte 3 — Traduction en règle mathématique générale.** Énoncer clairement ce que l'idée signifie *en général* en maths, avant de revenir à l'exemple. Désamorcer explicitement le blocage mental classique des élèves sur ce concept.
-4. **Acte 4 — Application pas à pas sur l'exemple, puis conclusion.** Montrer le pont exact entre le visuel et la formule, puis conclure par une image mémorable (par exemple un split-screen des cas d'échec ou une boucle finale).
+4. **Acte 4 — Application pas à pas, généralisation, conclusion.** Montrer le pont exact entre le visuel et la formule, dire en une ou deux phrases jusqu'où la règle s'étend, puis conclure par une image mémorable, de préférence celle de l'accroche.
 
 ### Longueur et rythme
 
-- **Budget** : 1 700 caractères de voix au total, 1 850 au maximum (débit réel mesuré : 15,6 caractères par seconde, respirations et transitions comprises).
+- **Durée** : viser 1 min 45 à 1 min 55. `controle.py --script` la mesure avec la voix gratuite, respirations comprises : c'est cette mesure qui fait foi, pas le nombre de caractères. Les questions et les phrases courtes ajoutent des pauses, et 1 806 caractères ont déjà donné 122 s.
+- **Repère de départ** : 1 600 à 1 700 caractères de voix, 1 850 au maximum.
 - **Un beat = une idée** : 180 caractères au maximum. Une phrase, ou un groupe avant deux-points, tient en 105 caractères.
 - **Pas de rappel** de ce qui vient d'être montré quelques secondes plus tôt.
 
 ### Transitions
 
-- Entre l'accroche et l'exemple, entre l'analogie et les maths, entre la règle et son application : une phrase courte dit où l'on va.
+- Entre l'accroche et l'idée, entre deux notions, entre la règle et son application : une phrase courte dit où l'on va.
 - Lire bout à bout la dernière phrase d'un beat et la première du suivant. Si le lien ne s'entend pas, il manque une transition.
 - La promesse de l'accroche et la phrase qui la suit doivent parler de la même chose.
 
@@ -97,7 +120,8 @@ Avant d'écrire tout nouveau script, relire `episodes/ep01_recurrence/script.md`
 - **Oral 100 % humain, formalisme à l'écran** : ne jamais dicter de notations intimidantes (« pour tout n appartenant à N », « P de n »…). L'oral reste conversationnel pendant que les notations propres s'affichent.
 - **Préparation silencieuse** : tout ingrédient mathématique utilisé dans la preuve finale (par exemple `2n+1`) est visuellement semé dès l'exemple de l'Acte 1. Rien ne sort de nulle part.
 - **Formatage ElevenLabs** : dans `audio_text`, écrire tous les nombres et toutes les formules en toutes lettres (par exemple `deux ènne plus un` si la lettre isolée `n` pose souci à la prononciation). Phrases courtes et bien ponctuées.
-- **Prononciation des mots ambigus** : `mot{prononciation}` impose ce que dit la voix, et les sous-titres gardent le mot normal. « tous » seul se dit « touSS » : `tous{tousse} les faire tomber`, `ils tombent tous{tousse}` ; devant un nom, il reste « tou » : `tous les dominos`. Vérifier aussi « plus » (`plus{plusse}`), « fils », « sens » et « os ».
+- **Prononciation des mots ambigus** : `mot{prononciation}` impose ce que dit la voix, et les sous-titres gardent le mot normal. « tous » seul se dit « touSS » : `tous{tousse} les faire tomber`, `ils tombent tous{tousse}` ; devant un nom, il reste « tou » : `tous les dominos`. Vérifier aussi « fils » et « os ».
+- **Prononciations déjà utilisées dans l'épisode 2**, à reprendre telles quelles : `sens{sanse}`, `plus{plusse}` (addition, « un nombre de plus »), `AB{a-bé}`, `BC{bé-cé}`, `AC{a-cé}`, `MN{emme-ènne}`, `M{emme}`, `N{ènne}`.
 
 ### Auto-critique obligatoire « œil d'élève en difficulté »
 
@@ -108,10 +132,12 @@ Avant de soumettre un script, relis chaque phrase en te mettant strictement à l
 3. Chaque blocage mental classique des élèves est nommé et démonté explicitement.
 4. Tout ingrédient qui apparaît dans une preuve finale a été semé visuellement dès l'exemple du début.
 5. Zéro jargon ou notation intimidante prononcée à l'oral avant d'avoir été vue à l'écran.
+6. Chaque « le », « il » ou « les trois » désigne une chose évidente. Sinon, répéter le nom (« Pour décrire un vecteur », pas « Pour le décrire »).
+7. Chaque opération faite sur l'exemple a été annoncée dans la règle générale (« on ajoute les coordonnées » avant « trois plus un »).
 
 Si une seule phrase peut perdre un débutant, réécris-la avant de me présenter le script.
 
-Relis ensuite le tableau du bloc 0 ligne par ligne, puis lance `python scripts/controle.py episodes/<ep> --script`. Tant qu'il n'est pas enregistré, le script peut être contrôlé depuis un dossier temporaire.
+Relis ensuite les tableaux du bloc 0 ligne par ligne, puis lance `python scripts/controle.py episodes/<ep> --script`. Tant qu'il n'est pas enregistré, le script peut être contrôlé depuis un dossier temporaire.
 
 ---
 
@@ -162,6 +188,19 @@ manim -c config/manim_prod.cfg episodes/<ep>/scene.py <SceneName>
 - Chaque beat a son titre court en haut, et jamais d'écran vide plus d'une demi-seconde.
 - Une étiquette posée sur un dessin quadrillé a besoin d'un fond uni pour rester lisible.
 
+### Pièges déjà rencontrés
+
+Le contrôle automatique ne les voit pas : les chercher sur les planches.
+
+- **Objet qui reste à l'écran** : un groupe dont les morceaux sont entrés un par un se retire avec `self.remove(*groupe)`, pas `self.remove(groupe)`.
+- **Objet qui apparaît au mauvais endroit** : créer un `always_redraw` juste avant de le montrer. Créé plus tôt, il apparaît dans son ancienne position.
+- **Écran vide entre deux tableaux** : garder au moins un objet qui passe de l'un à l'autre, plutôt que tout sortir puis tout entrer.
+- **Étage de l'équation vide** pendant plusieurs secondes : y écrire une forme simple de ce que dit la voix (« 3 à droite, 1 vers le haut », `A → B → C`), qui devient ensuite la formule.
+- **Dessin qui dit autre chose que la voix** : des copies qui se touchent ressemblent à une addition. Les espacer.
+- **Équation décentrée** parce qu'elle attend sa suite : centrer ce qui est visible, puis glisser quand la suite arrive.
+- **3D** : la profondeur sort vers le spectateur, avec un sol quadrillé et une boîte autour de l'objet. Vérifier que l'objet ne cache aucune de ses dimensions.
+- **Phrase trop courte pour ses animations** : le contrôle avec une voix 20 % plus rapide le signale (`RETARD`). Regrouper deux animations plutôt que les accélérer.
+
 ### Squelette d'un épisode
 
 La ligne `sys.path.insert` est indispensable : sans elle, Manim ne trouve pas `core`. Donner à chaque épisode un nom de classe unique : tous les rendus vont dans `media/videos/scene/`.
@@ -186,13 +225,14 @@ class NomEpisode(ShortScene):
         self.clear_stage()  # vide l'écran sans effacer le calque de safe zone
 
     def beat_01_hook(self):
-        titre = Badge("Le mystère", color=AMBER).move_to(TITLE_POS)
         carre = Square(color=CYAN).move_to(STAGE_POS)
-        with self.say("Un titre apparaît, puis un carré de côté n."):
+        self.add(carre)  # quelque chose à l'écran dès la première image
+        with self.say("Voici un carré de côté n. Ses quatre côtés sont égaux."):
             self.sfx("pop")
-            self.play(FadeIn(titre, scale=0.8), run_time=0.4, rate_func=EASE_OUT)
-            self.until("un carré", lead=0.1)  # attend que la voix arrive à ces mots
-            self.play(Create(carre), run_time=self.rt_to("de côté"))
+            self.play(*self.swap_title(Badge("Un carré", CYAN)), carre.animate.scale(1.2), run_time=0.4)
+            self.keep_alive("Ses quatre", carre)  # fait battre le carré jusqu'à ces mots
+            self.until("Ses quatre", lead=0.1)  # attend que la voix y arrive
+            self.play(*self.swap_title(Badge("4 côtés égaux", EMERALD)), run_time=self.rt_to("égaux"))
 ```
 
 ### Caler l'image sur la voix
@@ -200,10 +240,18 @@ class NomEpisode(ShortScene):
 - `self.say(texte)` : comme `voiceover`, mais un `n` isolé est lu `ènne` tandis que les sous-titres gardent `n`.
 - `self.until("mots", lead=0.1)` : attend que la voix atteigne ces mots. Les repères se suivent dans l'ordre du texte. Fonctionne avec gTTS comme avec ElevenLabs, sans régler les temps à la main. Un `RETARD` dans le terminal signale des animations trop longues pour la phrase.
 - `self.rt_to("mots", part)` : `run_time` qui remplit cette part du temps restant avant ces mots, borné entre 0.4 et 1.2 s.
+- `self.swap_title(Badge(...))` : animations qui remplacent le titre du beat, sans que les deux se superposent.
+- `self.keep_alive("mots", objet…)` : fait battre ces objets jusqu'à l'approche de ces mots. À utiliser dès qu'un trou dépasse une seconde.
 - `self.add_ambience()`, au début de `construct` : fond très discret qui dérive, pour que l'image ne soit jamais figée.
 - `self.exits(*a_garder)` : animations de sortie de tout l'écran, à combiner avec les entrées suivantes pour éviter un écran vide.
 - Un arrêt plus marqué suit automatiquement chaque question (0,8 s), chaque longue phrase (0,65 s à partir de 45 caractères) et chaque fin de texte (0,6 s). Il est ajouté dans une copie de l'audio : le régler dans `core/sync.py` ne refacture rien.
 - Faire apparaître un mot savant ou une notation à l'écran juste avant qu'il soit prononcé (`lead` de 0.2 à 0.4 s).
+
+### Mettre au point plus vite
+
+- Découper `construct` en parties avec la variable `ACTES`, comme `episodes/ep02_vecteurs/scene.py` : `ACTES=3 manim …` ne rend que la partie 3.
+- Rendre plusieurs parties en même temps, chacune avec son `--media_dir`. Si l'une échoue sur `JSONDecodeError`, la relancer : deux rendus ont touché le cache de la voix gratuite au même instant.
+- `episodes/ep02_vecteurs/fleches.py` contient des pièces réutilisables pour la géométrie : quadrillage, flèche redessinable, colonne de coordonnées, lettre sur pastille, vue 3D.
 
 ### SFX
 
@@ -217,7 +265,7 @@ Sons disponibles : `whoosh_soft` et `swish` (déplacements), `pop` (apparition),
 
 > **RÈGLE IMPÉRATIVE. Tu as strictement interdiction de lancer un rendu avec `AUDIO_MODE=prod` ou d'appeler l'API ElevenLabs sans mon feu vert explicite dans le chat.** Tous tes tests, rendus dev et extractions `debug_frames/` doivent tourner exclusivement en mode `dev` (gTTS).
 >
-> Un feu vert vaut pour le rendu demandé, pas pour les suivants. Valider un script ou une mise en page n'est pas un feu vert pour la prod.
+> Un feu vert vaut pour le rendu demandé, pas pour les suivants. Valider un script ou une mise en page n'est pas un feu vert pour la prod. Un feu vert conditionnel est valable dès que sa condition est remplie.
 
 ### Les deux modes
 
@@ -258,7 +306,7 @@ Constantes dans `core/short_scene.py`, à ne pas modifier sans demande explicite
 
 ## 5. Workflow obligatoire pour chaque épisode
 
-1. **Script.** Écrire le script découpé en beats (voix et tableau visuel/SFX) dans `episodes/epXX_<nom>/script.md` et **attendre la validation utilisateur** avant de coder. Avec `/video`, la proposition se fait d'abord dans la conversation et `script.md` est créé après validation.
+1. **Script.** Écrire le script découpé en beats (voix et tableau visuel/SFX), le mesurer avec `controle.py --script`, et **attendre la validation utilisateur** avant de coder. Avec `/video`, la proposition se fait d'abord dans la conversation et `script.md` est créé après validation.
 2. **Code.** Découper la scène en méthodes propres (`beat_01_...`, `beat_02_...`).
 3. **Contrôle automatique.** `python scripts/controle.py episodes/<ep>` lance le rendu dev gratuit (`SHOW_SAFE_ZONE = True`), puis signale : durée de plus de 2 minutes, `HORS SAFE ZONE`, `CHEVAUCHEMENT`, `RETARD` sur la voix, moments figés, écart entre le code et `script.md`. Il rejoue aussi l'épisode avec une voix 20 % plus rapide. Corriger et relancer jusqu'à « Aucun défaut détecté ».
 4. **Contrôle visuel.** Le script crée dans `debug_frames/` des planches de toute la vidéo, à 2 images par seconde. Les **ouvrir et les regarder toutes**, surtout les passages d'un beat à l'autre : objet qui reste, qui clignote ou qui disparaît, écran vide, textes superposés. Le contrôle automatique ne voit pas ces défauts.
@@ -269,14 +317,14 @@ Constantes dans `core/short_scene.py`, à ne pas modifier sans demande explicite
 AUDIO_MODE=prod manim -c config/manim_dev.cfg episodes/<ep>/scene.py <SceneName>
 ```
 
-   Puis `python scripts/controle.py episodes/<ep> --vraie-voix`, qui relit la voix en cache sans pouvoir rien facturer. Vérifier la durée, les retards et les respirations avant le rendu final.
+   Copier aussitôt la voix payée hors de `media/`. Puis `python scripts/controle.py episodes/<ep> --vraie-voix`, qui relit la voix en cache sans pouvoir rien facturer. Vérifier la durée, les retards et les respirations avant le rendu final.
 7. **Rendu final.** La voix est en cache : lancer sans clé, pour qu'aucun appel payant ne soit possible.
 
 ```bash
 ELEVEN_API_KEY= AUDIO_MODE=prod manim -c config/manim_prod.cfg episodes/<ep>/scene.py <SceneName>
 ```
 
-8. **Export.** `python scripts/export_final.py episodes/<ep>` règle le volume à -14 LUFS et prépare la vidéo, les sous-titres et l'archive de la voix. Remettre les trois à l'utilisateur, et lui signaler les mots dont la prononciation est à écouter.
+8. **Export.** `python scripts/export_final.py episodes/<ep>` règle le volume à -14 LUFS et prépare la vidéo, les sous-titres et l'archive de la voix. Remettre les trois à l'utilisateur, et lui donner l'instant de chaque mot dont la prononciation est à écouter : Claude ne peut pas entendre la voix.
 
 ---
 

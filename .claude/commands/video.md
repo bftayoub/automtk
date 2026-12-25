@@ -13,26 +13,27 @@ Suis ce protocole dans l'ordre, sans sauter d'étape.
 
 Relis `CLAUDE.md` en entier avant toute chose, en commençant par le bloc 0 (retours déjà reçus). Ses règles priment sur tes habitudes.
 
-Avant d'écrire tout nouveau script, relire `episodes/ep01_recurrence/script.md` comme modèle de référence (étalon de clarté, de rythme, de séparation des 4 actes et d'accessibilité).
+Avant d'écrire tout nouveau script, relire `episodes/ep02_vecteurs/script.md`, le modèle de référence.
 
 ## 2. Proposer le plan et le script (dans la conversation, sans créer de fichier)
 
 Applique toutes les règles d'accessibilité du bloc 2 de `CLAUDE.md` et présente :
 
 1. **Le plan en 4 actes**, une phrase par acte :
-   - Acte 1, hook et mystère concret ;
+   - Acte 1, accroche concrète, si possible une question ;
    - Acte 2, idée intuitive avec l'objet déjà à l'écran (un seul support visuel dans tout l'épisode) ;
    - Acte 3, règle mathématique générale, avec le blocage mental classique que tu désamorces ;
-   - Acte 4, application pas à pas sur l'exemple et image finale.
-2. **Les ingrédients semés** : chaque élément utilisé dans la preuve finale, et l'endroit de l'Acte 1 où il apparaît déjà à l'écran.
-3. **Le script complet prêt pour ElevenLabs** : le texte exact de chaque `audio_text`, nombres et formules en toutes lettres, phrases courtes et bien ponctuées. Indique le total de caractères (viser 1 700, maximum 1 850) et la durée estimée. Impose la prononciation des mots ambigus : `tous{tousse} les faire tomber`.
-4. **Les transitions** : pour chaque changement de sujet, la dernière phrase avant et la première après, mises côte à côte. Le lien doit s'entendre à la lecture, sans l'image.
-5. **Le tableau beat par beat** :
+   - Acte 4, application pas à pas sur l'exemple, généralisation et image finale.
+2. **Le script, une seule fois, dans un tableau** : la voix y est le texte exact envoyé à ElevenLabs, nombres et formules en toutes lettres, avec les prononciations imposées (`tous{tousse}`). Le début de chaque beat vient de `controle.py --script`. Indique au-dessus la durée mesurée et le nombre de caractères.
 
-   | Beat | Acte | Voix (`audio_text`) | Visuel Manim (objets, couleurs, mouvement) | Équation à l'écran | SFX |
-   |---|---|---|---|---|---|
+   | Début | Voix (`audio_text`) | À l'écran (objets, couleurs, mouvement) | Équation | SFX |
+   |---|---|---|---|---|
 
    N'utilise que les SFX présents dans `assets/sfx/`. S'il en faut un autre, signale-le.
+3. **Les ingrédients semés** : chaque élément utilisé dans la preuve finale, et l'endroit du début où il apparaît déjà à l'écran.
+4. **La phrase la plus fragile**, et pourquoi elle tient.
+
+Si je demande une correction, ne remontre que les lignes qui changent.
 
 ## 3. Passe critique « œil d'élève en difficulté »
 
@@ -43,14 +44,16 @@ Avant de soumettre un script, relis chaque phrase en te mettant strictement à l
 3. Chaque blocage mental classique des élèves est nommé et démonté explicitement.
 4. Tout ingrédient qui apparaît dans une preuve finale a été semé visuellement dès l'exemple du début.
 5. Zéro jargon ou notation intimidante prononcée à l'oral avant d'avoir été vue à l'écran.
+6. Chaque « le », « il » ou « les trois » désigne une chose évidente.
+7. Chaque opération faite sur l'exemple a été annoncée dans la règle générale.
 
 Si une seule phrase peut perdre un débutant, réécris-la avant de me présenter le script.
 
-Vérifie aussi que chaque phrase tient en une seule respiration, et relis le tableau du bloc 0 de `CLAUDE.md` ligne par ligne. Montre le résultat beat par beat pour les points qui posent problème.
+Vérifie aussi que chaque phrase tient en une seule respiration, et que le lien entre deux beats s'entend à la lecture, sans l'image. Relis les tableaux du bloc 0 de `CLAUDE.md` ligne par ligne.
 
-Lance ensuite le contrôle automatique du texte. Écris le script au format de `episodes/ep01_recurrence/script.md` (voix sur les lignes `> …`) dans un dossier temporaire, puis `python scripts/controle.py <dossier> --script`. Corrige jusqu'à « Aucun défaut détecté », et vérifie chaque prononciation signalée.
+Lance ensuite le contrôle automatique du texte. Écris le script au format de `episodes/ep02_vecteurs/script.md` (titres `## ACTE 1` à `## ACTE 4`, voix sur les lignes `> …`) dans un dossier temporaire, puis `python scripts/controle.py <dossier> --script`, qui mesure aussi la durée. Corrige jusqu'à « Aucun défaut détecté », et vérifie chaque prononciation signalée.
 
-Corrige le script, puis montre la version corrigée. Ne te contente pas d'écrire « tout est bon » : cite au moins la phrase la plus fragile et explique pourquoi elle tient ou ce que tu as changé.
+Fais cette passe avant de me montrer quoi que ce soit : je ne veux voir que la version corrigée.
 
 **Demande ensuite ma validation et arrête-toi.** Ne crée aucun fichier dans `episodes/` avant mon accord.
 
@@ -62,7 +65,7 @@ Corrige le script, puis montre la version corrigée. Ne te contente pas d'écrir
 4. **Ouvre toutes les planches** de `debug_frames/` et regarde-les, surtout les passages d'un beat à l'autre. Corrige ce que le contrôle automatique ne voit pas : objet qui reste ou qui clignote, écran vide, textes superposés, texte trop petit.
 5. Montre-moi la vidéo dev et les planches, avec la liste de ce que tu as corrigé.
 
-**Demande mon feu vert explicite avant toute génération de voix, et arrête-toi.** C'est la seule étape qui dépense des crédits ElevenLabs. Indique le nombre de caractères à facturer, affiché à la fin du rendu dev.
+**Demande mon feu vert explicite avant toute génération de voix, et arrête-toi.** C'est la seule étape qui dépense des crédits ElevenLabs. Indique le nombre de caractères à facturer, affiché à la fin du rendu dev. Si je t'ai déjà donné un feu vert conditionnel et que sa condition est remplie, continue sans redemander.
 
 Après mon feu vert, suis les étapes 6 à 8 du bloc 5 de `CLAUDE.md` : vraie voix d'abord en petit format, contrôle avec `--vraie-voix`, rendu final sans clé, puis `python scripts/export_final.py`.
 

@@ -5,6 +5,18 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 
 **Un seul support visuel** : la même flèche `(3 ; 1)` sur un quadrillage, du début à la fin. Pas d'histoire, pas de second exemple.
 
+**Ce qui a changé entre la première version et celle-ci** (à imiter dès le premier jet)
+
+| Première version, refusée | Version finale, jugée parfaite |
+|---|---|
+| un pion sur un quadrillage, puis un cours de danse | la même flèche du début à la fin |
+| « un vecteur, c'est un déplacement » après 45 s | la même phrase à 5 s |
+| « deux nombres suffisent », comme si c'était toujours vrai | « Sur un plan, deux nombres suffisent » |
+| rien au-delà de la dimension 2 | la 3D, puis « quatre nombres, cent, mille » |
+| « un nombre de plus : la profondeur » | « un nombre de plus, ici la profondeur » |
+| une chute qui annonce le prochain épisode | la question du début, reprise mot pour mot |
+| 130 s de voix au premier jet | 1 min 47 |
+
 **Couleurs**
 - `CYAN` : le premier vecteur et toutes ses copies
 - `AMBER` : le deuxième vecteur, celui qu'on ajoute, et le nombre ajouté en 3D
@@ -34,7 +46,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 ### Beat 03 — D'ici ou de là
 > Celui-ci dit : trois cases à droite, une vers le haut. Pars d'ici ou de là, c'est le même déplacement, donc le même vecteur.
 
-- **Visuel :** le quadrillage apparaît, les cases s'allument et se comptent (1, 2, 3, puis 1). **Préparation silencieuse :** ce sont les futures coordonnées. La flèche se copie à d'autres départs, puis toutes fusionnent.
+- **Visuel :** le quadrillage apparaît, les cases s'allument et se comptent (1, 2, 3, puis 1). **Préparation silencieuse :** ce sont les futures coordonnées. En haut, la consigne s'écrit : « 3 à droite, 1 vers le haut ». La flèche se copie à d'autres départs, puis toutes fusionnent.
 - **SFX :** `tick`, `pop`, `clack`
 
 ---
@@ -90,7 +102,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 ### Beat 11 — La relation de Chasles
 > De A à B, puis de B à C : au final, tu vas de A à C. On écrit AB{a-bé} plus{plusse} BC{bé-cé} égale AC{a-cé} : c'est la relation de Chasles.
 
-- **Visuel :** A, B et C se posent sur le même dessin, un point fait le trajet. Équation : `AB + BC = AC`, les deux B s'illuminent.
+- **Visuel :** A, B et C se posent sur le même dessin, un point fait le trajet pendant que `A → B → C` s'écrit, puis devient `A → C`. Équation : `AB + BC = AC`, les deux B s'illuminent.
 - **SFX :** `pop`, `swish`, `lock_click`
 
 ### Beat 12 — En trois dimensions

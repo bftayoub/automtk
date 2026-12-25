@@ -10,8 +10,12 @@ from pathlib import Path
 import numpy as np
 from dotenv import load_dotenv
 from manim import (
+    UP,
+    Animation,
     DashedVMobject,
+    FadeIn,
     FadeOut,
+    LaggedStart,
     MarkupText,
     Mobject,
     Rectangle,
@@ -21,6 +25,7 @@ from manim import (
     VGroup,
     config,
     logger,
+    there_and_back,
 )
 from manim_voiceover import VoiceoverScene
 from manim_voiceover.services.base import SpeechService
@@ -35,6 +40,7 @@ from core.theme import (
     EARLY,
     EASE_OUT,
     EMERALD,
+    LATE,
     MAX_RUN_TIME,
     MIN_RUN_TIME,
     SAFE_BOTTOM,
@@ -42,6 +48,7 @@ from core.theme import (
     SAFE_RIGHT,
     SAFE_TOP,
     SURFACE,
+    TITLE_POS,
     Badge,
 )
 
@@ -91,6 +98,7 @@ class ShortScene(VoiceoverScene):
         self._safe_overlay: VGroup | None = None
         self._spoken: set[str] = set()
         self._ambience: VGroup | None = None
+        self.title: Mobject | None = None
         self.set_speech_service(_build_speech_service(AUDIO_MODE))
         if self.SHOW_SAFE_ZONE:
             self._safe_overlay = _build_safe_overlay()
@@ -197,6 +205,21 @@ class ShortScene(VoiceoverScene):
         prennent la même place.
         """
         return [FadeOut(m, **{"rate_func": EARLY, **kwargs}) for m in self.stage(*keep)]
+
+    def swap_title(self, new: Mobject) -> list[Animation]:
+        """Animations qui remplacent le titre du beat, à combiner dans un `play` : l'ancien sort, puis le nouveau entre.
+
+        Avec `exits`, garder l'ancien titre (`self.exits(self.title)`) : il a déjà sa sortie ici.
+        """
+        old, self.title = self.title, new.move_to(TITLE_POS)
+        enter = FadeIn(new, shift=0.3 * UP, rate_func=LATE)
+        return [FadeOut(old, shift=0.3 * UP, rate_func=EARLY), enter] if old else [enter]
+
+    def keep_alive(self, words: str, *mobs: Mobject, scale: float = 1.07) -> None:
+        """Fait battre `mobs` l'un après l'autre jusqu'à l'approche de `words` : pas de temps mort."""
+        while (left := self.time_to(words)) > 0.75:
+            beats = (m.animate(rate_func=there_and_back).scale(scale) for m in mobs)
+            self.play(LaggedStart(*beats, lag_ratio=0.35), run_time=min(left - 0.1, MAX_RUN_TIME))
 
     def clear_stage(self, run_time: float = 0.4) -> None:
         """Vide l'écran entre deux actes sans effacer le calque de safe zone."""

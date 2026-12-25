@@ -1,6 +1,6 @@
 """Contrôle un épisode avant de le montrer : texte, durée, alertes, moments figés, planches d'images.
 
-    python scripts/controle.py episodes/ep02_nom --script       # le texte seul, avant de coder
+    python scripts/controle.py episodes/ep02_nom --script       # le texte seul, avec sa durée mesurée
     python scripts/controle.py episodes/ep02_nom                # rendu dev gratuit, puis contrôle complet
     python scripts/controle.py episodes/ep02_nom --vraie-voix   # voix payée déjà en cache, après feu vert
 
@@ -8,11 +8,14 @@ Aucun mode n'appelle ElevenLabs. `--vraie-voix` échoue si une phrase manque dan
 """
 
 import argparse
+import hashlib
+import logging
 import os
 import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -32,24 +35,39 @@ AMBIGUOUS = {
     "sens": "« sanSS »",
     "os": "« oSS » au singulier, « o » au pluriel",
 }
+AMBIGUOUS_WORD = re.compile(
+    rf"\b({'|'.join(AMBIGUOUS)})\b(?!\{{)" r"(?! (?:un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|cent|mille)\b)",
+    re.IGNORECASE,
+)
+LETTERS = re.compile(r"\b(?!IA\b)(?:[A-Z]{2,3}|[D-Z])\b(?![{'’])")  # noms de points et de vecteurs : AB, M…
+TEASER = re.compile(r"prochain(?:e)? (?:épisode|vidéo)|(?:épisode|vidéo) suivante?|abonne", re.IGNORECASE)
+SUSPENSE = re.compile(r"myst[èé]r\w*|\bsecrets?\b", re.IGNORECASE)
 
 
-def check_script(episode: Path) -> tuple[list[str], str]:
+def check_script(episode: Path, measure: bool = False) -> tuple[list[str], str]:
     """Contrôle la voix écrite dans script.md (les lignes citées `> ...`)."""
-    lines = (episode / "script.md").read_text().split("\n")
-    beats = re.findall(r"^> (?!\*\*)(.+)$", "\n".join(lines), re.MULTILINE)
+    text = (episode / "script.md").read_text()
+    beats = _spoken_lines(text)
     readable = [re.sub(r"\{[^{}]*\}", "", b) for b in beats]
-    total = sum(map(len, readable))
-    seconds = total / CHARS_PER_SECOND
+    lengths = measured_lengths(beats) if measure else None
+    kind = "mesurée avec la voix gratuite" if lengths else "estimée"
+    lengths = lengths or [len(b) / CHARS_PER_SECOND for b in readable]
+    if kind != "estimée":
+        for k, beat in enumerate(readable):
+            start = round(sum(lengths[:k]))
+            print(f"  {start // 60}:{start % 60:02d}  {lengths[k]:4.1f} s  {len(beat):3d} car  {beat[:70]}")
+    seconds = sum(lengths)
     problems = []
-    print(f"Voix : {len(beats)} textes, {total} caractères, durée estimée {seconds:.0f} s (maximum {MAX_DURATION} s)")
+    print(
+        f"Voix : {len(beats)} textes, {sum(map(len, readable))} caractères, "
+        f"durée {kind} {seconds:.0f} s (maximum {MAX_DURATION} s)"
+    )
     if seconds > MAX_DURATION:
-        excess = total - MAX_DURATION * CHARS_PER_SECOND
+        excess = (seconds - MAX_DURATION) * CHARS_PER_SECOND
         problems.append(f"TROP LONG : couper environ {excess:.0f} caractères")
-    before, *maths = re.split(r"^## ACTE 3\b", "\n".join(lines), flags=re.MULTILINE)
+    before, *maths = re.split(r"^## ACTE 3\b", text, flags=re.MULTILINE)
     if maths:
-        spoken = [re.sub(r"\{[^{}]*\}", "", b) for b in re.findall(r"^> (?!\*\*)(.+)$", before, re.MULTILINE)]
-        intro = sum(map(len, spoken)) / CHARS_PER_SECOND
+        intro = sum(lengths[: len(_spoken_lines(before))])
         print(f"Début des maths (acte 3) : {intro:.0f} s (maximum {MAX_INTRO} s)")
         if intro > MAX_INTRO:
             problems.append(f"MATHS TROP TARD : l'acte 3 commence à {intro:.0f} s pour {MAX_INTRO} s maximum")
@@ -61,17 +79,49 @@ def check_script(episode: Path) -> tuple[list[str], str]:
         for sentence in re.findall(r"[^.!?…:]+[.!?…:]+", beat):
             if len(sentence.strip()) > MAX_SENTENCE:
                 problems.append(f"PHRASE TROP LONGUE ({len(sentence.strip())}) : « {sentence.strip()[:70]}… »")
+        if TEASER.search(beat):
+            problems.append(f"ANNONCE D'UN AUTRE ÉPISODE : « {beat[:60]}… » (la fin reste sur le cours du jour)")
+        if match := SUSPENSE.search(beat):
+            print(f"  ton à vérifier : « {match.group()} » dans « {beat[:60]}… » : pas de faux suspense")
     for beat in beats:
-        for match in re.finditer(
-            r"\b("
-            + "|".join(AMBIGUOUS)
-            + r")\b(?!\{)(?! (?:un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|cent|mille)\b)",
-            beat,
-            re.IGNORECASE,
-        ):
+        for match in AMBIGUOUS_WORD.finditer(beat):
             around = beat[max(match.start() - 18, 0) : match.end() + 22]
             print(f"  prononciation à vérifier : « …{around}… » : {AMBIGUOUS[match.group().lower()]}")
+        if names := sorted(set(LETTERS.findall(beat))):
+            print(f"  prononciation à vérifier : {', '.join(names)} : imposer la lecture lettre à lettre, AB{{a-bé}}")
     return problems, " ".join(readable)
+
+
+def _spoken_lines(text: str) -> list[str]:
+    return re.findall(r"^> (?!\*\*)(.+)$", text, re.MULTILINE)
+
+
+def measured_lengths(beats: list[str]) -> list[float] | None:
+    """Durée de chaque texte dit par la voix gratuite, respirations comprises. None sans connexion.
+
+    Le nombre de caractères ne suffit pas : les questions et les phrases courtes ajoutent des pauses.
+    """
+    sys.path.insert(0, str(ROOT))
+    from pydub import AudioSegment
+
+    from core.short_scene import GTTS_SPEED, VOICE_CACHE_DIR, FreeVoice, _spoken
+
+    logging.getLogger("manim").setLevel(logging.ERROR)
+
+    def length(beat: str) -> float:
+        text = _spoken(beat)
+        # Un dossier par phrase : l'index du cache ne supporte pas les écritures simultanées.
+        folder = VOICE_CACHE_DIR / "mesure" / hashlib.sha1(f"{GTTS_SPEED} {text}".encode()).hexdigest()[:16]
+        folder.mkdir(parents=True, exist_ok=True)
+        voice = FreeVoice(lang="fr", global_speed=GTTS_SPEED, cache_dir=folder)
+        return AudioSegment.from_file(folder / voice._wrap_generate_from_text(text)["final_audio"]).duration_seconds
+
+    try:
+        with ThreadPoolExecutor(6) as pool:
+            return list(pool.map(length, beats))
+    except Exception as error:  # sans réseau, l'estimation suffit pour continuer
+        print(f"  voix gratuite indisponible ({type(error).__name__}) : durée estimée seulement")
+        return None
 
 
 def render(episode: Path, scene: str, media_dir: Path, *options: str, **env: str) -> subprocess.Popen:
@@ -163,7 +213,7 @@ def main() -> None:
     args = parser.parse_args()
     episode = args.episode.resolve()
 
-    problems, script = check_script(episode)
+    problems, script = check_script(episode, measure=args.script)
     if not args.script:
         problems += check_render(episode, script, args.vraie_voix)
     print("\nÀ CORRIGER :" if problems else "\nAucun défaut détecté automatiquement.")
