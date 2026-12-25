@@ -228,6 +228,8 @@ class Ep01Recurrence(ShortScene):
         self.sfx("clack")
         with self.say(PASSERELLE):
             self._show_example()
+        # Respiration avant la consigne, pour ne pas enchaîner les deux phrases.
+        self.play(pulse(self.sample, 1.12), run_time=0.45)
 
     def _show_example(self) -> None:
         self.teaser = Badge("Prenons un exemple", AMBER).move_to(TITLE_POS)
