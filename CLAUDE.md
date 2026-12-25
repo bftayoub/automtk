@@ -11,8 +11,25 @@ Vidéos verticales 9:16 en Manim Community et ElevenLabs. Ces règles sont perma
 | `core/elevenlabs_v4.py` | `ElevenLabsV4Service` : appel payant et cache de la voix |
 | `core/sync.py` | `SpeechClock` : retrouve l'instant où chaque mot est prononcé ; `WithPauses` : respirations |
 | `config/manim_dev.cfg`, `config/manim_prod.cfg` | Rendus 540×960 à 30 fps et 1080×1920 à 60 fps |
+| `scripts/controle.py` | Contrôle automatique d'un script ou d'un rendu dev, avec planches d'images |
+| `scripts/export_final.py` | Fichiers à publier : volume sonore, sous-titres, archive de la voix |
 | `assets/sfx/` | SFX, régénérables avec `python scripts/generate_sfx.py` |
 | `episodes/epXX_<nom>/` | `script.md`, `scene.py`, `debug_frames/` (non commité) |
+
+---
+
+## 0. Retours déjà reçus : les appliquer dès la première version
+
+Ces défauts ont coûté plusieurs allers-retours sur l'épisode 1. Un nouvel épisode ne doit en reproduire aucun. Chaque nouveau retour de l'utilisateur s'ajoute à ce tableau.
+
+| Défaut signalé | Règle | Vérifié par |
+|---|---|---|
+| Vidéo beaucoup trop longue (2 min 48) | **Moins de 2 minutes, toujours.** Viser 1 700 caractères de voix, maximum 1 850. Couper les redites, jamais une étape du raisonnement | `controle.py` |
+| Pas assez dynamique | Aucun moment figé de plus de 1,5 s. Une image qui bouge à chaque groupe de mots | `controle.py` |
+| Passage de l'explication à l'exemple trop brusque | **Annoncer chaque changement de sujet** par une courte phrase (« Mais d'abord, prenons un exemple. ») et par un objet qui passe d'une scène à l'autre | relecture |
+| Faux suspense (« un petit mystère ») | Dire simplement ce qu'on fait. Pas de « mystère » ni de « secret » quand il n'y a rien de mystérieux | relecture |
+| Phrases qui s'enchaînent sans respirer | Arrêt marqué après chaque question, chaque longue phrase et chaque fin de beat | automatique (`core/sync.py`) |
+| « tout les faire tomber » au lieu de « touSS » | Imposer la prononciation des mots ambigus : `tous{tousse} les faire tomber` | `controle.py` les liste |
 
 ---
 
@@ -56,12 +73,27 @@ Avant d'écrire tout nouveau script, relire `episodes/ep01_recurrence/script.md`
 3. **Acte 3 — Traduction en règle mathématique générale.** Énoncer clairement ce que l'analogie signifie *en général* en maths, avant de revenir à l'exemple. Désamorcer explicitement le blocage mental classique des élèves sur ce concept.
 4. **Acte 4 — Application pas à pas sur l'exemple, puis conclusion.** Montrer le pont exact entre le visuel et la formule, puis conclure par une image mémorable (par exemple un split-screen des cas d'échec ou une boucle finale).
 
+### Longueur et rythme
+
+- **Budget** : 1 700 caractères de voix au total, 1 850 au maximum (débit réel mesuré : 15,6 caractères par seconde, respirations et transitions comprises).
+- **Un beat = une idée** : 180 caractères au maximum. Une phrase, ou un groupe avant deux-points, tient en 105 caractères.
+- **Pas de rappel** de ce qui vient d'être montré quelques secondes plus tôt.
+
+### Transitions
+
+- Entre l'accroche et l'exemple, entre l'analogie et les maths, entre la règle et son application : une phrase courte dit où l'on va.
+- Lire bout à bout la dernière phrase d'un beat et la première du suivant. Si le lien ne s'entend pas, il manque une transition.
+- La promesse de l'accroche et la phrase qui la suit doivent parler de la même chose.
+
 ### Règles d'écriture
 
+- **Définir avant d'utiliser** : tout mot du cours est expliqué en une phrase avant de servir (« le numéro d'un domino s'appelle le rang »).
+- **L'image, puis la formule** : décrire d'abord ce qu'on voit (« n carreaux à droite, n en haut, et un dans le coin »), puis donner l'écriture (« ça fait deux n plus un »).
 - **Concret avant le jargon** : on montre l'action visuellement *avant* de prononcer le mot savant.
 - **Oral 100 % humain, formalisme à l'écran** : ne jamais dicter de notations intimidantes (« pour tout n appartenant à N », « P de n »…). L'oral reste conversationnel pendant que les notations propres s'affichent.
 - **Préparation silencieuse** : tout ingrédient mathématique utilisé dans la preuve finale (par exemple `2n+1`) est visuellement semé dès l'exemple de l'Acte 1. Rien ne sort de nulle part.
 - **Formatage ElevenLabs** : dans `audio_text`, écrire tous les nombres et toutes les formules en toutes lettres (par exemple `deux ènne plus un` si la lettre isolée `n` pose souci à la prononciation). Phrases courtes et bien ponctuées.
+- **Prononciation des mots ambigus** : `mot{prononciation}` impose ce que dit la voix, et les sous-titres gardent le mot normal. « tous » seul se dit « touSS » : `tous{tousse} les faire tomber`, `ils tombent tous{tousse}` ; devant un nom, il reste « tou » : `tous les dominos`. Vérifier aussi « plus » (`plus{plusse}`), « fils », « sens » et « os ».
 
 ### Auto-critique obligatoire « œil d'élève en difficulté »
 
@@ -74,6 +106,8 @@ Avant de soumettre un script, relis chaque phrase en te mettant strictement à l
 5. Zéro jargon ou notation intimidante prononcée à l'oral avant d'avoir été vue à l'écran.
 
 Si une seule phrase peut perdre un débutant, réécris-la avant de me présenter le script.
+
+Relis ensuite le tableau du bloc 0 ligne par ligne, puis lance `python scripts/controle.py episodes/<ep> --script`. Tant qu'il n'est pas enregistré, le script peut être contrôlé depuis un dossier temporaire.
 
 ---
 
@@ -118,7 +152,11 @@ manim -c config/manim_prod.cfg episodes/<ep>/scene.py <SceneName>
 - `run_time` entre `0.4` s et `1.2` s, avec `rate_functions.ease_out_cubic` (`EASE_OUT`) ou `smooth` (`SMOOTH`).
 - `self.wait()` de `0.1` s à `0.25` s maximum, `0.4` s sur le déclic.
 - Toujours caler les animations sur `tracker.duration` dans chaque bloc `with self.voiceover(...) as tracker:`. `self.rt(tracker, 0.3)` donne 30 % de la durée de la voix, borné entre 0.4 et 1.2 s.
-- À la sortie du bloc, Manim attend en silence la fin de la voix. Si cette attente figée dépasse 0.4 s, ajouter une animation ou découper le beat.
+- À la sortie du bloc, Manim attend en silence la fin de la voix. Pendant cette respiration, prévoir un petit mouvement qui a du sens (l'élément nommé s'agrandit, un domino penche).
+- **Jamais deux animations sur le même objet dans un même `play`** (le faire tomber et le faire sortir, par exemple) : l'une annule l'autre et l'objet reste à l'écran. Enchaîner deux `play`.
+- Quand un texte en remplace un autre au même endroit : `EARLY` pour la sortie, `LATE` pour l'entrée, sinon les deux se superposent.
+- Chaque beat a son titre court en haut, et jamais d'écran vide plus d'une demi-seconde.
+- Une étiquette posée sur un dessin quadrillé a besoin d'un fond uni pour rester lisible.
 
 ### Squelette d'un épisode
 
@@ -160,7 +198,7 @@ class NomEpisode(ShortScene):
 - `self.rt_to("mots", part)` : `run_time` qui remplit cette part du temps restant avant ces mots, borné entre 0.4 et 1.2 s.
 - `self.add_ambience()`, au début de `construct` : fond très discret qui dérive, pour que l'image ne soit jamais figée.
 - `self.exits(*a_garder)` : animations de sortie de tout l'écran, à combiner avec les entrées suivantes pour éviter un écran vide.
-- Un arrêt plus marqué suit automatiquement chaque question (0,8 s) et chaque longue phrase (0,65 s à partir de 45 caractères). Il est ajouté dans une copie de l'audio : le régler dans `core/sync.py` ne refacture rien.
+- Un arrêt plus marqué suit automatiquement chaque question (0,8 s), chaque longue phrase (0,65 s à partir de 45 caractères) et chaque fin de texte (0,6 s). Il est ajouté dans une copie de l'audio : le régler dans `core/sync.py` ne refacture rien.
 - Faire apparaître un mot savant ou une notation à l'écran juste avant qu'il soit prononcé (`lead` de 0.2 à 0.4 s).
 
 ### SFX
@@ -181,7 +219,7 @@ Sons disponibles : `whoosh_soft` et `swish` (déplacements), `pop` (apparition),
 
 Le mode vient de la variable d'environnement `AUDIO_MODE`, lue dans `core/short_scene.py`. Ne JAMAIS y mettre `"prod"` par défaut, ni l'enregistrer dans `.env`, un script ou la configuration d'un environnement.
 
-- **`dev`, par défaut** : `GTTSService(lang="fr")`, 0 crédit, accéléré de 28 % pour avoir le même débit que la voix « prof ». À la fin de chaque rendu dev, le terminal affiche le nombre de caractères qui seraient facturés en prod.
+- **`dev`, par défaut** : `GTTSService(lang="fr")`, 0 crédit, accéléré de 23 % pour avoir le même débit que la voix « prof ». À la fin de chaque rendu dev, le terminal affiche le nombre de caractères qui seraient facturés en prod.
 - **`prod`** : ElevenLabs, payant. Seulement une fois le script ET la mise en page validés, et le feu vert donné :
 
 ```bash
@@ -218,19 +256,23 @@ Constantes dans `core/short_scene.py`, à ne pas modifier sans demande explicite
 
 1. **Script.** Écrire le script découpé en beats (voix et tableau visuel/SFX) dans `episodes/epXX_<nom>/script.md` et **attendre la validation utilisateur** avant de coder. Avec `/video`, la proposition se fait d'abord dans la conversation et `script.md` est créé après validation.
 2. **Code.** Découper la scène en méthodes propres (`beat_01_...`, `beat_02_...`).
-3. **Rendu dev.** `config/manim_dev.cfg`, `SHOW_SAFE_ZONE = True`, sans définir `AUDIO_MODE` (donc `dev`). `ShortScene` signale dans le terminal les textes `HORS SAFE ZONE` et les `CHEVAUCHEMENT` après chaque animation.
-4. **Contrôle visuel.** Extraire automatiquement 8 à 12 frames clés dans `episodes/epXX_<nom>/debug_frames/`, les **ouvrir et les inspecter une par une**, et corriger immédiatement tout débordement ou chevauchement. Les avertissements du terminal ne remplacent pas ce contrôle : ils ne voient ni les dessins ni ce qui se passe pendant une animation.
-5. **Rendu final.** Seulement après validation visuelle **et feu vert explicite de l'utilisateur dans le chat**, passer `SHOW_SAFE_ZONE = False`, puis lancer le rendu 1080×1920 à 60 fps avec `AUDIO_MODE=prod`.
-
-Extraction de 12 images réparties sur toute la vidéo (adapter les deux premières lignes à l'épisode) :
+3. **Contrôle automatique.** `python scripts/controle.py episodes/<ep>` lance le rendu dev gratuit (`SHOW_SAFE_ZONE = True`), puis signale : durée de plus de 2 minutes, `HORS SAFE ZONE`, `CHEVAUCHEMENT`, `RETARD` sur la voix, moments figés, écart entre le code et `script.md`. Il rejoue aussi l'épisode avec une voix 20 % plus rapide. Corriger et relancer jusqu'à « Aucun défaut détecté ».
+4. **Contrôle visuel.** Le script crée dans `debug_frames/` des planches de toute la vidéo, à 2 images par seconde. Les **ouvrir et les regarder toutes**, surtout les passages d'un beat à l'autre : objet qui reste, qui clignote ou qui disparaît, écran vide, textes superposés. Le contrôle automatique ne voit pas ces défauts.
+5. **Validation de l'utilisateur** sur la vidéo dev, avec la liste de ce qui a été corrigé et le nombre de caractères à facturer. Puis **attendre son feu vert explicite**.
+6. **Vraie voix, d'abord en petit.** Après le feu vert, passer `SHOW_SAFE_ZONE = False` et générer la voix avec la config dev, plus rapide :
 
 ```bash
-EP=episodes/ep01_nom
-VIDEO=media/videos/scene/960p30/NomEpisode.mp4
-mkdir -p "$EP/debug_frames" && rm -f "$EP"/debug_frames/frame_*.png
-D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$VIDEO")
-ffmpeg -v error -i "$VIDEO" -vf "fps=12/$D" -frames:v 12 "$EP/debug_frames/frame_%02d.png"
+AUDIO_MODE=prod manim -c config/manim_dev.cfg episodes/<ep>/scene.py <SceneName>
 ```
+
+   Puis `python scripts/controle.py episodes/<ep> --vraie-voix`, qui relit la voix en cache sans pouvoir rien facturer. Vérifier la durée, les retards et les respirations avant le rendu final.
+7. **Rendu final.** La voix est en cache : lancer sans clé, pour qu'aucun appel payant ne soit possible.
+
+```bash
+ELEVEN_API_KEY= AUDIO_MODE=prod manim -c config/manim_prod.cfg episodes/<ep>/scene.py <SceneName>
+```
+
+8. **Export.** `python scripts/export_final.py episodes/<ep>` règle le volume à -14 LUFS et prépare la vidéo, les sous-titres et l'archive de la voix. Remettre les trois à l'utilisateur, et lui signaler les mots dont la prononciation est à écouter.
 
 ---
 

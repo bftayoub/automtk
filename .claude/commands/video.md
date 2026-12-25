@@ -11,7 +11,7 @@ Suis ce protocole dans l'ordre, sans sauter d'étape.
 
 ## 1. Relire les règles
 
-Relis `CLAUDE.md` en entier avant toute chose. Ses règles priment sur tes habitudes.
+Relis `CLAUDE.md` en entier avant toute chose, en commençant par le bloc 0 (retours déjà reçus). Ses règles priment sur tes habitudes.
 
 Avant d'écrire tout nouveau script, relire `episodes/ep01_recurrence/script.md` comme modèle de référence (étalon de clarté, de rythme, de séparation des 4 actes et d'accessibilité).
 
@@ -25,8 +25,9 @@ Applique toutes les règles d'accessibilité du bloc 2 de `CLAUDE.md` et présen
    - Acte 3, règle mathématique générale, avec le blocage mental classique que tu désamorces ;
    - Acte 4, application pas à pas sur l'exemple et image finale.
 2. **Les ingrédients semés** : chaque élément utilisé dans la preuve finale, et l'endroit de l'Acte 1 où il apparaît déjà à l'écran.
-3. **Le script complet prêt pour ElevenLabs** : le texte exact de chaque `audio_text`, nombres et formules en toutes lettres, phrases courtes et bien ponctuées.
-4. **Le tableau beat par beat** :
+3. **Le script complet prêt pour ElevenLabs** : le texte exact de chaque `audio_text`, nombres et formules en toutes lettres, phrases courtes et bien ponctuées. Indique le total de caractères (viser 1 700, maximum 1 850) et la durée estimée. Impose la prononciation des mots ambigus : `tous{tousse} les faire tomber`.
+4. **Les transitions** : pour chaque changement de sujet, la dernière phrase avant et la première après, mises côte à côte. Le lien doit s'entendre à la lecture, sans l'image.
+5. **Le tableau beat par beat** :
 
    | Beat | Acte | Voix (`audio_text`) | Visuel Manim (objets, couleurs, mouvement) | Équation à l'écran | SFX |
    |---|---|---|---|---|---|
@@ -45,7 +46,9 @@ Avant de soumettre un script, relis chaque phrase en te mettant strictement à l
 
 Si une seule phrase peut perdre un débutant, réécris-la avant de me présenter le script.
 
-Vérifie aussi que chaque phrase tient en une seule respiration. Montre le résultat beat par beat pour les points qui posent problème.
+Vérifie aussi que chaque phrase tient en une seule respiration, et relis le tableau du bloc 0 de `CLAUDE.md` ligne par ligne. Montre le résultat beat par beat pour les points qui posent problème.
+
+Lance ensuite le contrôle automatique du texte. Écris le script au format de `episodes/ep01_recurrence/script.md` (voix sur les lignes `> …`) dans un dossier temporaire, puis `python scripts/controle.py <dossier> --script`. Corrige jusqu'à « Aucun défaut détecté », et vérifie chaque prononciation signalée.
 
 Corrige le script, puis montre la version corrigée. Ne te contente pas d'écrire « tout est bon » : cite au moins la phrase la plus fragile et explique pourquoi elle tient ou ce que tu as changé.
 
@@ -55,11 +58,14 @@ Corrige le script, puis montre la version corrigée. Ne te contente pas d'écrir
 
 1. Regarde les dossiers de `episodes/`, prends le numéro suivant et crée `episodes/epXX_<nom>/script.md` avec le script validé, sans le réécrire.
 2. Code `episodes/epXX_<nom>/scene.py` : une classe qui hérite de `ShortScene`, une méthode par beat (`beat_01_...`, `beat_02_...`), avec `SHOW_SAFE_ZONE = True`. Pars du squelette donné dans `CLAUDE.md`.
-3. Lance le rendu dev sans définir `AUDIO_MODE` (gTTS, 0 crédit), puis lis les avertissements `HORS SAFE ZONE` et `CHEVAUCHEMENT` du terminal.
-4. Extrais 8 à 12 images dans `debug_frames/` avec la commande de `CLAUDE.md`, et **ouvre chaque image** pour la regarder.
-5. Corrige tout débordement, chevauchement ou texte trop petit, puis relance le rendu et l'extraction jusqu'à ce que tout soit propre.
-6. Montre-moi la vidéo dev et les images clés, avec la liste de ce que tu as corrigé.
+3. Lance `python scripts/controle.py episodes/epXX_<nom>` (rendu dev gratuit). Corrige et relance jusqu'à « Aucun défaut détecté ».
+4. **Ouvre toutes les planches** de `debug_frames/` et regarde-les, surtout les passages d'un beat à l'autre. Corrige ce que le contrôle automatique ne voit pas : objet qui reste ou qui clignote, écran vide, textes superposés, texte trop petit.
+5. Montre-moi la vidéo dev et les planches, avec la liste de ce que tu as corrigé.
 
-**Demande mon feu vert explicite avant l'export prod, et arrête-toi.** C'est la seule étape qui dépense des crédits ElevenLabs. Indique le nombre de caractères à facturer, affiché à la fin du rendu dev.
+**Demande mon feu vert explicite avant toute génération de voix, et arrête-toi.** C'est la seule étape qui dépense des crédits ElevenLabs. Indique le nombre de caractères à facturer, affiché à la fin du rendu dev.
 
-Après mon feu vert : `SHOW_SAFE_ZONE = False`, puis rendu avec `AUDIO_MODE=prod` et `config/manim_prod.cfg`.
+Après mon feu vert, suis les étapes 6 à 8 du bloc 5 de `CLAUDE.md` : vraie voix d'abord en petit format, contrôle avec `--vraie-voix`, rendu final sans clé, puis `python scripts/export_final.py`.
+
+## 5. Retenir mes retours
+
+Quand je signale un défaut, corrige-le, puis ajoute la règle qui l'aurait évité au bloc 0 de `CLAUDE.md`. Si le défaut peut être détecté automatiquement, ajoute-le aussi à `scripts/controle.py`.

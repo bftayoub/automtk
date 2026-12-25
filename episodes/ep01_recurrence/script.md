@@ -1,7 +1,18 @@
 # Épisode 1 — Le raisonnement par récurrence
 
 Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**.
-Un `n` isolé est lu `ènne` ; à l'écran et dans les sous-titres, il reste `n`.
+Un `n` isolé est lu `ènne`, et `mot{prononciation}` impose une prononciation ; à l'écran et dans les sous-titres, le texte reste normal.
+
+**Ce qui a changé entre la première version et celle-ci** (à imiter dès le premier jet)
+
+| Première version | Version finale |
+|---|---|
+| 3 070 caractères, 2 min 48 | 1 837 caractères, 1 min 58 |
+| « cette image va tout débloquer. » puis « Regarde cette curiosité… » | une passerelle : « Mais d'abord, prenons un exemple. » |
+| « tu vérifies que ta formule marche au tout premier rang », sans dire ce qu'est un rang | « le numéro d'un domino s'appelle le rang », puis on s'en sert |
+| « le nombre impair suivant, qui vaut deux n plus un » | « n carreaux à droite, n carreaux en haut, et un dans le coin. Ça fait deux n plus un. » |
+| « C'est souvent là qu'on bloque : on a l'impression de tricher en supposant… » | « Mais supposer que c'est vrai au rang n, ce n'est pas tricher ? Non ! » |
+| « tous » lu « tout » par la voix | `tous{tousse}` |
 
 **Couleurs**
 - `CYAN` : rang `n`, hypothèse de récurrence, carré de départ `n × n`
@@ -49,7 +60,7 @@ Un `n` isolé est lu `ènne` ; à l'écran et dans les sous-titres, il reste `n`
 - **SFX :** `swish`, `clack`
 
 ### Beat 05 — Les deux règles
-> Pour tous les faire tomber, deux règles suffisent. Un : pousser le premier. Deux : s'assurer que chaque domino entraîne le suivant.
+> Pour tous{tousse} les faire tomber, deux règles suffisent. Un : pousser le premier. Deux : s'assurer que chaque domino entraîne le suivant.
 
 - **Visuel :** badge **1. Pousser le premier** : halo et flèche `AMBER`. Badge **2. Chacun entraîne le suivant** : un cadre saute d'une paire à l'autre, puis un domino renverse son voisin.
 - **SFX :** `pop`, `clack`

@@ -1,7 +1,7 @@
 """Synthétise les SFX de base de la chaîne dans assets/sfx/ (WAV mono 44,1 kHz, 16 bits).
 
-    python scripts/generate_sfx.py            # crée seulement les fichiers absents
-    python scripts/generate_sfx.py --force    # régénère tout (écrase les sons remplacés à la main)
+python scripts/generate_sfx.py            # crée seulement les fichiers absents
+python scripts/generate_sfx.py --force    # régénère tout (écrase les sons remplacés à la main)
 """
 
 import argparse

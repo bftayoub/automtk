@@ -87,7 +87,7 @@ VOIX = {
     2: "Additionne les nombres impairs. Un, c'est un au carré. Un plus trois, quatre : deux au carré. Un plus trois plus cinq, neuf : trois au carré.",
     3: "À chaque fois, un carré. Mais cette formule marche-t-elle toujours ? Même après dix milliards de vérifications, une seule exception pourrait tout casser.",
     4: "Pour prouver une infinité de cas d'un coup, imagine une file infinie de dominos. Chaque domino, c'est un nombre. S'il tombe, la formule marche pour ce nombre.",
-    5: "Pour tous les faire tomber, deux règles suffisent. Un : pousser le premier. Deux : s'assurer que chaque domino entraîne le suivant.",
+    5: "Pour tous{tousse} les faire tomber, deux règles suffisent. Un : pousser le premier. Deux : s'assurer que chaque domino entraîne le suivant.",
     6: "En maths, le numéro d'un domino s'appelle le rang. Pousser le premier, c'est l'initialisation : tu vérifies la formule au premier rang.",
     7: "Entraîner le suivant, c'est l'hérédité : si la formule est vraie à un rang n, n'importe lequel, alors elle est vraie au rang suivant, n plus un.",
     8: "Mais supposer que c'est vrai au rang n, ce n'est pas tricher ? Non ! Tu ne dis pas que c'est vrai partout. Tu prouves le lien : si ça marche ici, alors ça marche juste après.",
@@ -228,8 +228,6 @@ class Ep01Recurrence(ShortScene):
         self.sfx("clack")
         with self.say(PASSERELLE):
             self._show_example()
-        # Respiration avant la consigne, pour ne pas enchaîner les deux phrases.
-        self.play(pulse(self.sample, 1.12), run_time=0.45)
 
     def _show_example(self) -> None:
         self.teaser = Badge("Prenons un exemple", AMBER).move_to(TITLE_POS)
@@ -244,6 +242,7 @@ class Ep01Recurrence(ShortScene):
             run_time=0.6,
         )
         self.play(self.sample.animate(rate_func=rate_functions.wiggle).rotate(10 * DEGREES), run_time=0.8)
+        self.play(pulse(self.sample, 1.12), run_time=0.5)
 
     def beat_02_impairs(self) -> None:
         self._exemple()

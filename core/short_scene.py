@@ -64,9 +64,10 @@ ELEVENLABS_VOICE_SETTINGS = {
     "speed": 1.0,  # valeur neutre : eleven_v4 ne gère pas la vitesse
 }
 
-# gTTS parle environ 28 % plus lentement que la voix « prof » (mesuré sur une même
-# phrase) : on l'accélère pour que le rythme validé en dev soit celui du rendu prod.
-GTTS_SPEED = 1.28
+# gTTS parle plus lentement que la voix « prof » : on l'accélère pour que le rythme validé en
+# dev soit celui du rendu prod. Rapport mesuré sur les 14 beats de l'épisode 1.
+# La variable d'environnement sert à `scripts/controle.py` pour simuler une voix plus rapide.
+GTTS_SPEED = float(os.getenv("GTTS_SPEED", "1.23"))
 
 SFX_GAIN_DB = -12.0  # les SFX restent sous la voix
 
@@ -97,8 +98,7 @@ class ShortScene(VoiceoverScene):
 
     def play(self, *args, **kwargs) -> None:
         super().play(*args, **kwargs)
-        if self.SHOW_SAFE_ZONE:
-            self._check_layout()
+        self._check_layout()
 
     @contextmanager
     def voiceover(self, text: str | None = None, **kwargs) -> Iterator[VoiceoverTracker]:
@@ -120,8 +120,12 @@ class ShortScene(VoiceoverScene):
 
     # --- Voix et synchronisation --------------------------------------------
     def say(self, text: str):
-        """`voiceover` pour un texte lisible : un « n » isolé est lu « ènne », les sous-titres le gardent."""
-        return self.voiceover(text=_spoken(text), subcaption=text)
+        """`voiceover` pour un texte lisible, dont les sous-titres gardent l'orthographe normale.
+
+        Un « n » isolé est lu « ènne ». `mot{prononciation}` impose une prononciation :
+        `tous{tousse} les faire tomber`.
+        """
+        return self.voiceover(text=_spoken(text), subcaption=_PRONOUNCED.sub(r"\1", text))
 
     def time_to(self, words: str) -> float:
         """Secondes avant que la voix n'atteigne `words` (0 si c'est passé)."""
@@ -137,7 +141,7 @@ class ShortScene(VoiceoverScene):
         delay = time - lead - self.renderer.time
         if delay > 1 / config.frame_rate:
             self.wait(delay)
-        elif delay < -0.3 and self.SHOW_SAFE_ZONE:
+        elif delay < -0.3:
             logger.warning(f"RETARD de {-delay:.1f}s sur la voix à « {words} »")
 
     def rt_to(self, words: str, share: float = 1.0, low: float = MIN_RUN_TIME, high: float = MAX_RUN_TIME) -> float:
@@ -246,9 +250,12 @@ def _describe(mob: Mobject) -> str:
     return f"« {content} » (x={mob.get_x():.1f}, y={mob.get_y():.1f})"
 
 
+_PRONOUNCED = re.compile(r"([\w'’-]+)\{([^{}]+)\}")  # mot{prononciation}
+
+
 def _spoken(text: str) -> str:
-    """Remplace un « n » isolé par « ènne », sans toucher à « n'importe »."""
-    return re.sub(r"\bn\b(?!['’])", "ènne", text)
+    """Texte envoyé à la voix : prononciations imposées, et « n » isolé lu « ènne » (pas « n'importe »)."""
+    return re.sub(r"\bn\b(?!['’])", "ènne", _PRONOUNCED.sub(r"\2", text))
 
 
 def _build_ambience() -> VGroup:
@@ -305,7 +312,7 @@ class FreeVoice(WithPauses, GTTSService):
 
 def _build_speech_service(mode: str) -> SpeechService:
     if mode == "dev":
-        return FreeVoice(lang="fr", global_speed=GTTS_SPEED, cache_dir=VOICE_CACHE_DIR / "gtts")
+        return FreeVoice(lang="fr", global_speed=GTTS_SPEED, cache_dir=VOICE_CACHE_DIR / f"gtts_x{GTTS_SPEED:g}")
     if mode == "prod":
         load_dotenv(ROOT / ".env")
         return _build_elevenlabs_service()

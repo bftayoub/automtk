@@ -19,6 +19,7 @@ MIN_SILENCE = 0.08
 # Respirations : silence minimal, en secondes, après une question ou une longue phrase.
 QUESTION_PAUSE = 0.8
 LONG_SENTENCE_PAUSE = 0.65
+END_PAUSE = 0.6  # à la fin de chaque texte : deux beats ne s'enchaînent jamais sans respirer
 LONG_SENTENCE = 45  # nombre de caractères à partir duquel une phrase est longue
 
 
@@ -78,6 +79,7 @@ def _extend_pauses(text: str, source: Path, target: Path) -> None:
         last = sentence.end() - 1
         if last >= len(text) - 1:
             begin, finish = clock.end, len(audio) / 1000
+            wanted = max(wanted, END_PAUSE)
         elif last in clock.pauses:
             begin, finish = clock.pauses[last]
         else:
