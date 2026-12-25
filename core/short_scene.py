@@ -41,7 +41,7 @@ SFX_DIR = ROOT / "assets" / "sfx"
 VOICE_CACHE_DIR = ROOT / "media" / "voiceovers"
 
 # --- Voix ElevenLabs (AUDIO_MODE = "prod") ----------------------------------
-ELEVEN_VOICE_ID = ""  # à renseigner : identifiant de la voix de la chaîne
+ELEVEN_VOICE_ID = "v4MWqmSgTVvXDLvVS3s7"  # voix « prof »
 ELEVEN_MODEL = "eleven_multilingual_v2"
 # Changer un de ces réglages invalide le cache : toute la voix est refacturée.
 ELEVEN_VOICE_SETTINGS = {
