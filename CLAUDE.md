@@ -9,7 +9,7 @@ Vidéos verticales 9:16 en Manim Community et ElevenLabs. Ces règles sont perma
 | `core/theme.py` | Palette, positions fixes, `Badge`, `card`, `label`, `equation`, `fit_safe` |
 | `core/short_scene.py` | `ShortScene` : mode audio, identité vocale, SFX, safe zone |
 | `core/elevenlabs_v4.py` | `ElevenLabsV4Service` : appel payant et cache de la voix |
-| `core/sync.py` | `SpeechClock` : retrouve l'instant où chaque mot est prononcé |
+| `core/sync.py` | `SpeechClock` : retrouve l'instant où chaque mot est prononcé ; `WithPauses` : respirations |
 | `config/manim_dev.cfg`, `config/manim_prod.cfg` | Rendus 540×960 à 30 fps et 1080×1920 à 60 fps |
 | `assets/sfx/` | SFX, régénérables avec `python scripts/generate_sfx.py` |
 | `episodes/epXX_<nom>/` | `script.md`, `scene.py`, `debug_frames/` (non commité) |
@@ -160,6 +160,7 @@ class NomEpisode(ShortScene):
 - `self.rt_to("mots", part)` : `run_time` qui remplit cette part du temps restant avant ces mots, borné entre 0.4 et 1.2 s.
 - `self.add_ambience()`, au début de `construct` : fond très discret qui dérive, pour que l'image ne soit jamais figée.
 - `self.exits(*a_garder)` : animations de sortie de tout l'écran, à combiner avec les entrées suivantes pour éviter un écran vide.
+- Un arrêt plus marqué suit automatiquement chaque question (0,8 s) et chaque longue phrase (0,65 s à partir de 45 caractères). Il est ajouté dans une copie de l'audio : le régler dans `core/sync.py` ne refacture rien.
 - Faire apparaître un mot savant ou une notation à l'écran juste avant qu'il soit prononcé (`lead` de 0.2 à 0.4 s).
 
 ### SFX

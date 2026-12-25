@@ -4,6 +4,7 @@ Principe : les silences de l'audio sont associés aux signes de ponctuation du t
 Entre deux repères, la position avance proportionnellement au nombre de lettres.
 """
 
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -14,6 +15,11 @@ STRONG_PAUSES = ".!?…:"
 PAUSES = STRONG_PAUSES + ",;—"
 FRAME = 0.01  # résolution de l'analyse, en secondes
 MIN_SILENCE = 0.08
+
+# Respirations : silence minimal, en secondes, après une question ou une longue phrase.
+QUESTION_PAUSE = 0.8
+LONG_SENTENCE_PAUSE = 0.65
+LONG_SENTENCE = 45  # nombre de caractères à partir duquel une phrase est longue
 
 
 class SpeechClock:
@@ -32,8 +38,11 @@ class SpeechClock:
             elapsed.append(a - start - removed)
             removed += b - a
 
+        self.end = end
+        self.pauses: dict[int, tuple[float, float]] = {}  # signe de ponctuation -> silence qui le suit
         xs, ts = [0.0], [start]
         for mark, silence in _match(marks, expected, silences, elapsed, text):
+            self.pauses[mark] = silences[silence]
             xs += [self._position[mark], self._position[mark + 1]]
             ts += list(silences[silence])
         self._xs, self._ts = xs + [self._position[-1]], ts + [end]
@@ -41,6 +50,50 @@ class SpeechClock:
     def time_at(self, index: int) -> float:
         """Instant, en secondes depuis le début de l'audio, du caractère `index`."""
         return float(np.interp(self._position[index], self._xs, self._ts))
+
+
+class WithPauses:
+    """À combiner avec un service de voix : marque un arrêt après les questions et les longues phrases.
+
+    Le silence est ajouté dans une copie de l'audio. L'original en cache n'est pas modifié, et
+    changer la durée des pauses ne redemande jamais la voix à l'API.
+    """
+
+    def _wrap_generate_from_text(self, text: str, **kwargs: object) -> dict:
+        data = super()._wrap_generate_from_text(text, **kwargs)
+        source = Path(self.cache_dir) / data["final_audio"]
+        target = source.with_name(f"{source.stem}_pauses.wav")
+        _extend_pauses(data["input_text"], source, target)
+        data["final_audio"] = target.name
+        return data
+
+
+def _extend_pauses(text: str, source: Path, target: Path) -> None:
+    audio = AudioSegment.from_file(source)
+    clock = SpeechClock(text, source)
+    result, position = AudioSegment.empty(), 0
+    # Une phrase finit devant une majuscule ou à la fin du texte : « pour trois... et » continue.
+    for sentence in re.finditer(r".+?[.!?…]+(?=\s+[A-ZÀ-Ý«]|\s*$)", text):
+        wanted = _pause_after(sentence.group().strip())
+        last = sentence.end() - 1
+        if last >= len(text) - 1:
+            begin, finish = clock.end, len(audio) / 1000
+        elif last in clock.pauses:
+            begin, finish = clock.pauses[last]
+        else:
+            continue  # aucune respiration à cet endroit : on ne coupe jamais dans la parole
+        missing = round(1000 * (wanted - (finish - begin)))
+        if missing > 0:
+            cut = round(1000 * (begin + finish) / 2)
+            result += audio[position:cut] + AudioSegment.silent(missing, frame_rate=audio.frame_rate)
+            position = cut
+    (result + audio[position:]).export(target, format="wav")
+
+
+def _pause_after(sentence: str) -> float:
+    if sentence.endswith("?"):
+        return QUESTION_PAUSE
+    return LONG_SENTENCE_PAUSE if len(sentence) >= LONG_SENTENCE else 0.0
 
 
 def _match(marks, expected, silences, elapsed, text) -> list[tuple[int, int]]:

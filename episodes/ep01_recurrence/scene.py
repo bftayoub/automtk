@@ -172,7 +172,7 @@ ACTES = {
 
 
 class Ep01Recurrence(ShortScene):
-    SHOW_SAFE_ZONE = True
+    SHOW_SAFE_ZONE = False
 
     def construct(self) -> None:
         self.add_ambience()
@@ -448,16 +448,20 @@ class Ep01Recurrence(ShortScene):
         )
         return frame.move_to((x, self.row.floor + self.row.h / 2 + 0.1, 0)).set_z_index(-1)
 
-    def _knock(self, i: int) -> None:
-        """Le domino i tombe sur i + 1, qui bascule à son tour."""
+    def _knock(self, i: int, *extra: Animation) -> None:
+        """Le domino i tombe sur i + 1, qui bascule à son tour, en même temps que `extra`."""
         row = self.row
         self.sfx("clack", time_offset=0.38)
         self.play(Tilt((row[i], row.touch, EMERALD)), run_time=0.4, rate_func=rate_functions.ease_in_quad)
         self.sfx("clack", time_offset=0.38, gain=-16)
         self.play(
-            Tilt((row[i], row.lean_limit(row.touch), None), (row[i + 1], row.touch, EMERALD)),
+            Tilt(
+                (row[i], row.lean_limit(row.touch), None),
+                (row[i + 1], row.touch, EMERALD),
+                rate_func=rate_functions.ease_in_quad,
+            ),
+            *extra,
             run_time=0.4,
-            rate_func=rate_functions.ease_in_quad,
         )
 
     def beat_05_deux_regles(self) -> None:
@@ -595,13 +599,10 @@ class Ep01Recurrence(ShortScene):
                 Create(frame),
                 run_time=0.4,
             )
-            self._knock(2)
-
-            self.until("c'est l'hérédité", lead=0.15)
             name = label("2. Hérédité", TEXT, 40, "BOLD").set_color_by_gradient(CYAN, EMERALD)
             box = card(name, border=CYAN, padding=0.36).move_to((SAFE_X, 4.3, 0))
             self.sfx("whoosh_soft")
-            self.play(FadeIn(box, shift=0.3 * DOWN), run_time=0.4, rate_func=EASE_OUT)
+            self._knock(2, FadeIn(box, shift=0.3 * DOWN))
 
             # Zoom sur deux dominos voisins : n'importe lesquels.
             self.until("si la formule", lead=0.4)

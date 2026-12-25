@@ -28,7 +28,7 @@ from manim_voiceover.services.gtts import GTTSService
 from manim_voiceover.tracker import VoiceoverTracker
 
 from core.elevenlabs_v4 import ElevenLabsV4Service
-from core.sync import SpeechClock
+from core.sync import SpeechClock, WithPauses
 from core.theme import (
     BG,
     CORAL,
@@ -299,9 +299,13 @@ def _build_safe_overlay() -> VGroup:
     return overlay.set_z_index(1000)
 
 
+class FreeVoice(WithPauses, GTTSService):
+    """gTTS, avec les mêmes respirations que la voix de production."""
+
+
 def _build_speech_service(mode: str) -> SpeechService:
     if mode == "dev":
-        return GTTSService(lang="fr", global_speed=GTTS_SPEED, cache_dir=VOICE_CACHE_DIR / "gtts")
+        return FreeVoice(lang="fr", global_speed=GTTS_SPEED, cache_dir=VOICE_CACHE_DIR / "gtts")
     if mode == "prod":
         load_dotenv(ROOT / ".env")
         return _build_elevenlabs_service()

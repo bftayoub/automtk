@@ -13,11 +13,13 @@ from manim_voiceover._typing import VoiceoverData
 from manim_voiceover.helper import remove_bookmarks
 from manim_voiceover.services.base import PathLike, SpeechService
 
+from core.sync import WithPauses
+
 API_URL = "https://api.elevenlabs.io/v1/text-to-speech"
 OUTPUT_FORMAT = "mp3_44100_128"
 
 
-class ElevenLabsV4Service(SpeechService):
+class ElevenLabsV4Service(WithPauses, SpeechService):
     """Une phrase déjà générée avec les mêmes réglages n'est jamais redemandée à l'API."""
 
     def __init__(self, voice_id: str, model_id: str, voice_settings: dict[str, float], cache_dir: PathLike) -> None:
