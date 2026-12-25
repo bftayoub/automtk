@@ -32,6 +32,7 @@ Ces défauts ont coûté plusieurs allers-retours sur l'épisode 1. Un nouvel é
 | Exemples multipliés (un pion, puis un cours de danse) pour dire la même chose | **Un seul support visuel du début à la fin.** Pas de second univers : l'analogie se fait avec l'objet de l'accroche. Si l'objet mathématique se montre directement (une flèche), il se passe d'analogie | relecture |
 | Trop de temps sur des exemples avant de parler maths | **L'Acte 3 commence avant 30 s**, et l'idée du cours est dite dans les 10 premières secondes. L'épisode 1, écrit avant cette règle, la dépasse : ne pas imiter sa mise en route | `controle.py` |
 | Règle montrée dans un cas particulier (vecteurs en dimension 2) et présentée comme générale | Dire le cadre au moment de la règle (« Sur un plan, deux nombres suffisent »), puis **généraliser en une courte phrase à la fin** (« En trois dimensions, tout marche pareil ») | relecture |
+| Chute qui annonce le prochain épisode | **La fin reste sur le cours du jour** : généralisation, puis image finale. Pas d'annonce ni de lien vers un autre sujet | relecture |
 | « tout les faire tomber » au lieu de « touSS » | Imposer la prononciation des mots ambigus : `tous{tousse} les faire tomber` | `controle.py` les liste |
 
 ---
