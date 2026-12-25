@@ -2,6 +2,7 @@
 
 import os
 from collections.abc import Iterator
+from contextlib import AbstractContextManager
 from itertools import combinations
 from pathlib import Path
 
@@ -20,8 +21,10 @@ from manim import (
 )
 from manim_voiceover import VoiceoverScene
 from manim_voiceover.services.base import SpeechService
+from manim_voiceover.services.gtts import GTTSService
 from manim_voiceover.tracker import VoiceoverTracker
 
+from core.elevenlabs_v4 import ElevenLabsV4Service
 from core.theme import (
     BG,
     CORAL,
@@ -40,25 +43,28 @@ ROOT = Path(__file__).resolve().parents[1]
 SFX_DIR = ROOT / "assets" / "sfx"
 VOICE_CACHE_DIR = ROOT / "media" / "voiceovers"
 
-# --- Voix ElevenLabs (AUDIO_MODE = "prod") ----------------------------------
-ELEVEN_VOICE_ID = "v4MWqmSgTVvXDLvVS3s7"  # voix « prof »
-ELEVEN_MODEL = "eleven_multilingual_v2"
-# Changer un de ces réglages invalide le cache : toute la voix est refacturée.
-ELEVEN_VOICE_SETTINGS = {
-    "stability": 0.5,
+# --- Mode audio -------------------------------------------------------------
+# "dev" : gTTS, gratuit. "prod" : ElevenLabs, PAYANT, seulement avec l'accord de
+# l'utilisateur. Le défaut reste "dev" : prod ne s'active que sur la ligne de commande.
+AUDIO_MODE = os.getenv("AUDIO_MODE", "dev")
+
+# --- Identité vocale (mode prod) --------------------------------------------
+# Changer une seule de ces valeurs invalide le cache : toute la voix est refacturée.
+ELEVENLABS_VOICE_ID = "v4MWqmSgTVvXDLvVS3s7"  # voix « prof »
+ELEVENLABS_MODEL_ID = "eleven_v4"
+ELEVENLABS_VOICE_SETTINGS = {
+    "stability": 0.50,
     "similarity_boost": 0.75,
-    "style": 0.0,
-    "use_speaker_boost": True,
+    "speed": 1.0,  # valeur neutre : eleven_v4 ne gère pas la vitesse
 }
 
 SFX_GAIN_DB = -12.0  # les SFX restent sous la voix
 
 
 class ShortScene(VoiceoverScene):
-    """Scène 9:16. Les deux réglages se surchargent dans chaque épisode."""
+    """Scène 9:16. Le mode audio se choisit avec la variable d'environnement AUDIO_MODE."""
 
     SHOW_SAFE_ZONE = True  # False pour le rendu final
-    AUDIO_MODE = "dev"  # "dev" : gTTS gratuit ; "prod" : ElevenLabs payant
 
     def setup(self) -> None:
         super().setup()
@@ -72,7 +78,8 @@ class ShortScene(VoiceoverScene):
         self._missing_sfx: set[str] = set()
         self._reported: set[tuple[int, ...]] = set()
         self._safe_overlay: VGroup | None = None
-        self.set_speech_service(_build_speech_service(self.AUDIO_MODE))
+        self._spoken: set[str] = set()
+        self.set_speech_service(_build_speech_service(AUDIO_MODE))
         if self.SHOW_SAFE_ZONE:
             self._safe_overlay = _build_safe_overlay()
             self.add_foreground_mobject(self._safe_overlay)
@@ -81,6 +88,19 @@ class ShortScene(VoiceoverScene):
         super().play(*args, **kwargs)
         if self.SHOW_SAFE_ZONE:
             self._check_layout()
+
+    def voiceover(self, text: str | None = None, **kwargs) -> AbstractContextManager[VoiceoverTracker]:
+        if text is not None:
+            self._spoken.add(text)
+        return super().voiceover(text=text, **kwargs)
+
+    def tear_down(self) -> None:
+        """En dev, annonce ce que coûterait le passage en prod, sans appeler l'API."""
+        super().tear_down()
+        if AUDIO_MODE == "dev":
+            service = _build_elevenlabs_service()
+            chars = sum(service.billable_chars(text) for text in self._spoken)
+            logger.info(f"Passage en prod : {chars} caractères ElevenLabs à facturer (hors cache).")
 
     # --- Outils pour les épisodes -------------------------------------------
     def sfx(self, name: str, time_offset: float = 0.0, gain: float = SFX_GAIN_DB) -> None:
@@ -168,31 +188,17 @@ def _build_safe_overlay() -> VGroup:
 
 def _build_speech_service(mode: str) -> SpeechService:
     if mode == "dev":
-        from manim_voiceover.services.gtts import GTTSService
-
         return GTTSService(lang="fr", cache_dir=VOICE_CACHE_DIR / "gtts")
     if mode == "prod":
+        load_dotenv(ROOT / ".env")
         return _build_elevenlabs_service()
     raise ValueError(f'AUDIO_MODE doit valoir "dev" ou "prod", pas {mode!r}.')
 
 
-def _build_elevenlabs_service() -> SpeechService:
-    if not ELEVEN_VOICE_ID:
-        raise RuntimeError("Renseigner ELEVEN_VOICE_ID dans core/short_scene.py avant le mode prod.")
-    load_dotenv(ROOT / ".env")
-    if not os.environ.get("ELEVEN_API_KEY"):
-        raise RuntimeError("ELEVEN_API_KEY manquante : copier .env.example en .env et y mettre la clé.")
-
-    from manim_voiceover.services.elevenlabs import ElevenLabsService
-
-    service = ElevenLabsService(
-        voice_id=ELEVEN_VOICE_ID,
-        model=ELEVEN_MODEL,
-        voice_settings=ELEVEN_VOICE_SETTINGS,
-        transcription_model=None,  # sinon manim-voiceover exige Whisper
+def _build_elevenlabs_service() -> ElevenLabsV4Service:
+    return ElevenLabsV4Service(
+        voice_id=ELEVENLABS_VOICE_ID,
+        model_id=ELEVENLABS_MODEL_ID,
+        voice_settings=ELEVENLABS_VOICE_SETTINGS,
         cache_dir=VOICE_CACHE_DIR / "elevenlabs",
     )
-    # Voix inconnue : manim-voiceover en prend une autre sans erreur, et la facture.
-    if service.voice.voice_id != ELEVEN_VOICE_ID:
-        raise RuntimeError(f"Voix {ELEVEN_VOICE_ID} introuvable sur ce compte ElevenLabs.")
-    return service

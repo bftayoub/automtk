@@ -2,10 +2,9 @@
 .venv/
 __pycache__/
 
-# Rendus Manim : tout est régénérable, sauf la voix ElevenLabs, qui est payante.
-media/*
-!media/voiceovers/
-media/voiceovers/*
-!media/voiceovers/elevenlabs/
+# Rendus Manim, régénérables.
+media/
+# Cache de la voix, dont l'audio ElevenLabs PAYÉ : ignoré par git, mais à ne JAMAIS supprimer.
+media/voiceovers/
 
 episodes/*/debug_frames/

@@ -7,7 +7,8 @@ Vidéos verticales 9:16 en Manim Community et ElevenLabs. Ces règles sont perma
 | Chemin | Rôle |
 |---|---|
 | `core/theme.py` | Palette, positions fixes, `Badge`, `card`, `label`, `equation`, `fit_safe` |
-| `core/short_scene.py` | `ShortScene` : voix, SFX, safe zone, `ELEVEN_VOICE_ID` |
+| `core/short_scene.py` | `ShortScene` : mode audio, identité vocale, SFX, safe zone |
+| `core/elevenlabs_v4.py` | `ElevenLabsV4Service` : appel payant et cache de la voix |
 | `config/manim_dev.cfg`, `config/manim_prod.cfg` | Rendus 540×960 à 30 fps et 1080×1920 à 60 fps |
 | `assets/sfx/` | SFX, régénérables avec `python scripts/generate_sfx.py` |
 | `episodes/epXX_<nom>/` | `script.md`, `scene.py`, `debug_frames/` (non commité) |
@@ -121,7 +122,6 @@ from core.theme import *
 
 class NomEpisode(ShortScene):
     SHOW_SAFE_ZONE = True
-    AUDIO_MODE = "dev"
 
     def construct(self):
         self.beat_01_hook()
@@ -145,12 +145,44 @@ Sons disponibles : `whoosh_soft` et `swish` (déplacements), `pop` (apparition),
 
 ## 4. Gestion audio et économie de crédits ElevenLabs
 
-- **`AUDIO_MODE = "dev"`** pendant toute la mise au point spatiale et les itérations de code : `GTTSService(lang="fr")`, 0 crédit ElevenLabs.
-- **`AUDIO_MODE = "prod"`** seulement une fois le script ET la mise en page validés : `ElevenLabsService`, clé `ELEVEN_API_KEY` dans `.env`, voix `ELEVEN_VOICE_ID` dans `core/short_scene.py`.
-- Le cache local est dans `media/voiceovers/` : une phrase déjà générée n'est jamais refacturée. Modifier un seul caractère d'un `audio_text`, le modèle ou les réglages de voix la refacture.
-- `media/voiceovers/elevenlabs/` est la seule partie de `media/` suivie par git. La commiter après chaque rendu prod, sinon la voix payée est perdue avec la machine.
+> **RÈGLE IMPÉRATIVE. Tu as strictement interdiction de lancer un rendu avec `AUDIO_MODE=prod` ou d'appeler l'API ElevenLabs sans mon feu vert explicite dans le chat.** Tous tes tests, rendus dev et extractions `debug_frames/` doivent tourner exclusivement en mode `dev` (gTTS).
+>
+> Un feu vert vaut pour le rendu demandé, pas pour les suivants. Valider un script ou une mise en page n'est pas un feu vert pour la prod.
+
+### Les deux modes
+
+Le mode vient de la variable d'environnement `AUDIO_MODE`, lue dans `core/short_scene.py`. Ne JAMAIS y mettre `"prod"` par défaut, ni l'enregistrer dans `.env`, un script ou la configuration d'un environnement.
+
+- **`dev`, par défaut** : `GTTSService(lang="fr")`, 0 crédit. À la fin de chaque rendu dev, le terminal affiche le nombre de caractères qui seraient facturés en prod.
+- **`prod`** : ElevenLabs, payant. Seulement une fois le script ET la mise en page validés, et le feu vert donné :
+
+```bash
+AUDIO_MODE=prod manim -c config/manim_prod.cfg episodes/<ep>/scene.py <SceneName>
+```
+
+Avant chaque appel payant, le terminal affiche le nombre de caractères absents du cache. Un appel en échec n'est jamais relancé automatiquement : s'arrêter et prévenir l'utilisateur.
+
+### Identité vocale verrouillée
+
+Constantes dans `core/short_scene.py`, à ne pas modifier sans demande explicite : en changer une seule fait refacturer toute la voix.
+
+| Constante | Valeur |
+|---|---|
+| `ELEVENLABS_VOICE_ID` | `v4MWqmSgTVvXDLvVS3s7` (voix « prof ») |
+| `ELEVENLABS_MODEL_ID` | `eleven_v4` |
+| `ELEVENLABS_VOICE_SETTINGS` | `stability = 0.50`, `similarity_boost = 0.75`, `speed = 1.0` |
+
+- `eleven_v4` ne gère que la stabilité et la similarité : la vitesse reste à `1.0`.
+- `eleven_v4` n'accepte pas les balises SSML (`<break>`…) : créer les pauses avec la ponctuation, par exemple `…`.
+- La voix passe par `ElevenLabsV4Service` (`core/elevenlabs_v4.py`), jamais par `ElevenLabsService` de `manim-voiceover`, incompatible avec le SDK actuel.
+- Clé `ELEVEN_API_KEY` dans `.env`. En session cloud, le proxy ajoute la vraie clé : mettre une valeur factice devant la commande, `ELEVEN_API_KEY=proxy AUDIO_MODE=prod manim …`.
+
+### Cache de la voix : ne JAMAIS le supprimer
+
+- `media/voiceovers/` contient l'audio déjà payé. Une phrase en cache n'est jamais refacturée ; modifier un seul caractère d'un `audio_text` la refacture.
+- Ne jamais lancer `rm -r media`, `git clean -x` ou `git clean -X`. Pour faire de la place, supprimer seulement `media/videos/`, `media/images/`, `media/Tex/` et `media/texts/`.
+- Ce dossier est ignoré par git. En session cloud, il disparaît donc avec la machine : après un rendu prod, prévenir l'utilisateur pour qu'il puisse récupérer l'audio payé.
 - Les sous-titres `.srt` reprennent `audio_text`. Si celui-ci contient une écriture phonétique (`ènne`), passer la version lisible : `self.voiceover(text=audio_text, subcaption="…")`.
-- En session cloud, la vraie clé est ajoutée par le proxy : mettre une valeur factice devant la commande, `ELEVEN_API_KEY=proxy manim -c config/manim_prod.cfg …`.
 
 ---
 
@@ -158,9 +190,9 @@ Sons disponibles : `whoosh_soft` et `swish` (déplacements), `pop` (apparition),
 
 1. **Script.** Écrire le script découpé en beats (voix et tableau visuel/SFX) dans `episodes/epXX_<nom>/script.md` et **attendre la validation utilisateur** avant de coder. Avec `/video`, la proposition se fait d'abord dans la conversation et `script.md` est créé après validation.
 2. **Code.** Découper la scène en méthodes propres (`beat_01_...`, `beat_02_...`).
-3. **Rendu dev.** `config/manim_dev.cfg`, `SHOW_SAFE_ZONE = True`, `AUDIO_MODE = "dev"`. `ShortScene` signale dans le terminal les textes `HORS SAFE ZONE` et les `CHEVAUCHEMENT` après chaque animation.
+3. **Rendu dev.** `config/manim_dev.cfg`, `SHOW_SAFE_ZONE = True`, sans définir `AUDIO_MODE` (donc `dev`). `ShortScene` signale dans le terminal les textes `HORS SAFE ZONE` et les `CHEVAUCHEMENT` après chaque animation.
 4. **Contrôle visuel.** Extraire automatiquement 8 à 12 frames clés dans `episodes/epXX_<nom>/debug_frames/`, les **ouvrir et les inspecter une par une**, et corriger immédiatement tout débordement ou chevauchement. Les avertissements du terminal ne remplacent pas ce contrôle : ils ne voient ni les dessins ni ce qui se passe pendant une animation.
-5. **Rendu final.** Seulement après validation visuelle, passer `SHOW_SAFE_ZONE = False` et `AUDIO_MODE = "prod"`, puis lancer le rendu 1080×1920 à 60 fps.
+5. **Rendu final.** Seulement après validation visuelle **et feu vert explicite de l'utilisateur dans le chat**, passer `SHOW_SAFE_ZONE = False`, puis lancer le rendu 1080×1920 à 60 fps avec `AUDIO_MODE=prod`.
 
 Extraction de 12 images réparties sur toute la vidéo (adapter les deux premières lignes à l'épisode) :
 

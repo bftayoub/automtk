@@ -49,12 +49,12 @@ Corrige le script, puis montre la version corrigée. Ne te contente pas d'écrir
 ## 4. Produire l'épisode (seulement après ma validation)
 
 1. Regarde les dossiers de `episodes/`, prends le numéro suivant et crée `episodes/epXX_<nom>/script.md` avec le script validé, sans le réécrire.
-2. Code `episodes/epXX_<nom>/scene.py` : une classe qui hérite de `ShortScene`, une méthode par beat (`beat_01_...`, `beat_02_...`), avec `SHOW_SAFE_ZONE = True` et `AUDIO_MODE = "dev"`. Pars du squelette donné dans `CLAUDE.md`.
-3. Lance le rendu dev, puis lis les avertissements `HORS SAFE ZONE` et `CHEVAUCHEMENT` du terminal.
+2. Code `episodes/epXX_<nom>/scene.py` : une classe qui hérite de `ShortScene`, une méthode par beat (`beat_01_...`, `beat_02_...`), avec `SHOW_SAFE_ZONE = True`. Pars du squelette donné dans `CLAUDE.md`.
+3. Lance le rendu dev sans définir `AUDIO_MODE` (gTTS, 0 crédit), puis lis les avertissements `HORS SAFE ZONE` et `CHEVAUCHEMENT` du terminal.
 4. Extrais 8 à 12 images dans `debug_frames/` avec la commande de `CLAUDE.md`, et **ouvre chaque image** pour la regarder.
 5. Corrige tout débordement, chevauchement ou texte trop petit, puis relance le rendu et l'extraction jusqu'à ce que tout soit propre.
 6. Montre-moi la vidéo dev et les images clés, avec la liste de ce que tu as corrigé.
 
-**Demande mon accord avant l'export prod** : c'est la seule étape qui dépense des crédits ElevenLabs. Indique le nombre total de caractères des `audio_text`, qui détermine le coût.
+**Demande mon feu vert explicite avant l'export prod, et arrête-toi.** C'est la seule étape qui dépense des crédits ElevenLabs. Indique le nombre de caractères à facturer, affiché à la fin du rendu dev.
 
-Après mon accord : `SHOW_SAFE_ZONE = False`, `AUDIO_MODE = "prod"`, puis rendu avec `config/manim_prod.cfg`.
+Après mon feu vert : `SHOW_SAFE_ZONE = False`, puis rendu avec `AUDIO_MODE=prod` et `config/manim_prod.cfg`.
