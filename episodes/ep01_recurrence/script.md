@@ -21,9 +21,9 @@ Un `n` isolé est lu `ènne` ; à l'écran et dans les sous-titres, il reste `n`
 - **SFX :** `whoosh_soft`, `clack`
 
 ### Passerelle — Du domino au premier carreau
-> Mais d'abord, un petit mystère.
+> Mais d'abord, prenons un exemple.
 
-- **Visuel :** le domino tombe et sort. Un carreau `AMBER` marqué **?** apparaît, titre **D'abord, un petit mystère**. C'est lui qui devient le premier carreau du beat 02.
+- **Visuel :** le domino tombe et sort. Un carreau `AMBER` marqué **1** apparaît, titre **Prenons un exemple**. C'est lui qui devient le premier carreau du beat 02.
 - **SFX :** `clack`, `pop`
 
 ### Beat 02 — Les nombres impairs en carreaux
