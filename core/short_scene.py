@@ -1,11 +1,13 @@
 """Classe mère de tous les épisodes : voix, SFX et contrôle de la safe zone."""
 
 import os
+import re
 from collections.abc import Iterator
-from contextlib import AbstractContextManager
+from contextlib import contextmanager
 from itertools import combinations
 from pathlib import Path
 
+import numpy as np
 from dotenv import load_dotenv
 from manim import (
     DashedVMobject,
@@ -13,6 +15,7 @@ from manim import (
     MarkupText,
     Mobject,
     Rectangle,
+    RoundedRectangle,
     SingleStringMathTex,
     Text,
     VGroup,
@@ -25,9 +28,11 @@ from manim_voiceover.services.gtts import GTTSService
 from manim_voiceover.tracker import VoiceoverTracker
 
 from core.elevenlabs_v4 import ElevenLabsV4Service
+from core.sync import SpeechClock
 from core.theme import (
     BG,
     CORAL,
+    EARLY,
     EASE_OUT,
     EMERALD,
     MAX_RUN_TIME,
@@ -36,6 +41,7 @@ from core.theme import (
     SAFE_LEFT,
     SAFE_RIGHT,
     SAFE_TOP,
+    SURFACE,
     Badge,
 )
 
@@ -58,6 +64,10 @@ ELEVENLABS_VOICE_SETTINGS = {
     "speed": 1.0,  # valeur neutre : eleven_v4 ne gère pas la vitesse
 }
 
+# gTTS parle environ 28 % plus lentement que la voix « prof » (mesuré sur une même
+# phrase) : on l'accélère pour que le rythme validé en dev soit celui du rendu prod.
+GTTS_SPEED = 1.28
+
 SFX_GAIN_DB = -12.0  # les SFX restent sous la voix
 
 
@@ -79,6 +89,7 @@ class ShortScene(VoiceoverScene):
         self._reported: set[tuple[int, ...]] = set()
         self._safe_overlay: VGroup | None = None
         self._spoken: set[str] = set()
+        self._ambience: VGroup | None = None
         self.set_speech_service(_build_speech_service(AUDIO_MODE))
         if self.SHOW_SAFE_ZONE:
             self._safe_overlay = _build_safe_overlay()
@@ -89,10 +100,15 @@ class ShortScene(VoiceoverScene):
         if self.SHOW_SAFE_ZONE:
             self._check_layout()
 
-    def voiceover(self, text: str | None = None, **kwargs) -> AbstractContextManager[VoiceoverTracker]:
-        if text is not None:
-            self._spoken.add(text)
-        return super().voiceover(text=text, **kwargs)
+    @contextmanager
+    def voiceover(self, text: str | None = None, **kwargs) -> Iterator[VoiceoverTracker]:
+        with super().voiceover(text=text, **kwargs) as tracker:
+            spoken = tracker.data["input_text"]
+            self._spoken.add(spoken)
+            self._clock = SpeechClock(spoken, Path(tracker.cache_dir) / tracker.data["final_audio"])
+            self._clock_start = tracker.start_t
+            self._cursor = 0
+            yield tracker
 
     def tear_down(self) -> None:
         """En dev, annonce ce que coûterait le passage en prod, sans appeler l'API."""
@@ -101,6 +117,38 @@ class ShortScene(VoiceoverScene):
             service = _build_elevenlabs_service()
             chars = sum(service.billable_chars(text) for text in self._spoken)
             logger.info(f"Passage en prod : {chars} caractères ElevenLabs à facturer (hors cache).")
+
+    # --- Voix et synchronisation --------------------------------------------
+    def say(self, text: str):
+        """`voiceover` pour un texte lisible : un « n » isolé est lu « ènne », les sous-titres le gardent."""
+        return self.voiceover(text=_spoken(text), subcaption=text)
+
+    def time_to(self, words: str) -> float:
+        """Secondes avant que la voix n'atteigne `words` (0 si c'est passé)."""
+        return max(self._cue(words)[0] - self.renderer.time, 0.0)
+
+    def until(self, words: str, lead: float = 0.0) -> None:
+        """Attend que la voix atteigne `words`, moins `lead` secondes.
+
+        La recherche part du dernier repère atteint : les répétitions se suivent dans l'ordre.
+        """
+        time, index = self._cue(words)
+        self._cursor = index + 1
+        delay = time - lead - self.renderer.time
+        if delay > 1 / config.frame_rate:
+            self.wait(delay)
+        elif delay < -0.3 and self.SHOW_SAFE_ZONE:
+            logger.warning(f"RETARD de {-delay:.1f}s sur la voix à « {words} »")
+
+    def rt_to(self, words: str, share: float = 1.0, low: float = MIN_RUN_TIME, high: float = MAX_RUN_TIME) -> float:
+        """`run_time` qui occupe `share` du temps restant avant `words`, borné au rythme TikTok."""
+        return min(max(share * self.time_to(words), low), high)
+
+    def _cue(self, words: str) -> tuple[float, int]:
+        index = self._clock.text.find(_spoken(words), self._cursor)
+        if index < 0:
+            raise ValueError(f"« {words} » introuvable dans la suite de : {self._clock.text[self._cursor :]}")
+        return self._clock_start + self._clock.time_at(index), index
 
     # --- Outils pour les épisodes -------------------------------------------
     def sfx(self, name: str, time_offset: float = 0.0, gain: float = SFX_GAIN_DB) -> None:
@@ -116,11 +164,45 @@ class ShortScene(VoiceoverScene):
         """`share` de la durée de la voix, borné au rythme TikTok (0.4 s à 1.2 s)."""
         return min(max(share * tracker.duration, MIN_RUN_TIME), MAX_RUN_TIME)
 
+    def stage(self, *keep: Mobject) -> list[Mobject]:
+        """Objets à l'écran, hors calque de safe zone, fond animé et `keep`.
+
+        Un élément de `keep` est gardé même s'il est entré en scène seul ou dans un autre groupe
+        (une animation sur plusieurs objets les regroupe) : ce groupe est alors décomposé.
+        """
+        kept = {
+            id(m)
+            for group in (self._safe_overlay, self._ambience, *keep)
+            if group is not None
+            for m in group.get_family()
+        }
+
+        def loose(mob: Mobject) -> list[Mobject]:
+            if id(mob) in kept:
+                return []
+            if any(id(m) in kept for m in mob.get_family()):
+                return [part for sub in mob.submobjects for part in loose(sub)]
+            return [mob]
+
+        return [part for mob in self.mobjects for part in loose(mob)]
+
+    def exits(self, *keep: Mobject, **kwargs) -> list[FadeOut]:
+        """Animations de sortie de tout ce qui est à l'écran, sauf `keep`, à combiner dans un `play`.
+
+        Elles occupent la première moitié du `run_time` : donner `rate_func=LATE` aux entrées qui
+        prennent la même place.
+        """
+        return [FadeOut(m, **{"rate_func": EARLY, **kwargs}) for m in self.stage(*keep)]
+
     def clear_stage(self, run_time: float = 0.4) -> None:
         """Vide l'écran entre deux actes sans effacer le calque de safe zone."""
-        mobs = [m for m in self.mobjects if m is not self._safe_overlay]
-        if mobs:
-            self.play(*(FadeOut(m) for m in mobs), run_time=run_time, rate_func=EASE_OUT)
+        if exits := self.exits():
+            self.play(*exits, run_time=run_time, rate_func=EASE_OUT)
+
+    def add_ambience(self) -> None:
+        """Formes très discrètes qui dérivent en fond : l'image n'est jamais figée pendant une phrase."""
+        self._ambience = _build_ambience()
+        self.add(self._ambience)
 
     # --- Contrôle automatique de la mise en page ----------------------------
     def _check_layout(self) -> None:
@@ -151,7 +233,7 @@ class ShortScene(VoiceoverScene):
 
 def _texts_in(mob: Mobject) -> Iterator[Mobject]:
     if isinstance(mob, (Text, MarkupText, SingleStringMathTex, Badge)):
-        if mob.width > 0:
+        if mob.width > 0 and max(m.get_fill_opacity() for m in mob.family_members_with_points()) > 0.02:
             yield mob
         return
     for sub in mob.submobjects:
@@ -162,6 +244,39 @@ def _describe(mob: Mobject) -> str:
     source = mob[1] if isinstance(mob, Badge) else mob
     content = getattr(source, "original_text", None) or getattr(source, "tex_string", "?")
     return f"« {content} » (x={mob.get_x():.1f}, y={mob.get_y():.1f})"
+
+
+def _spoken(text: str) -> str:
+    """Remplace un « n » isolé par « ènne », sans toucher à « n'importe »."""
+    return re.sub(r"\bn\b(?!['’])", "ènne", text)
+
+
+def _build_ambience() -> VGroup:
+    rng = np.random.default_rng(3)
+    half_w, half_h = config.frame_width / 2, config.frame_height / 2
+    shapes = VGroup()
+    for _ in range(16):
+        size = rng.uniform(0.35, 1.5)
+        shape = RoundedRectangle(
+            width=size,
+            height=size,
+            corner_radius=size * 0.28,
+            stroke_width=0,
+            fill_color=SURFACE,
+            fill_opacity=rng.uniform(0.35, 0.8),
+        )
+        shape.rotate(rng.uniform(0, np.pi / 2))
+        shape.move_to((rng.uniform(-half_w, half_w), rng.uniform(-half_h, half_h), 0))
+        shape.speed, shape.spin = rng.uniform(0.12, 0.35), rng.uniform(-0.15, 0.15)
+        shapes.add(shape)
+
+    def drift(group: VGroup, dt: float) -> None:
+        for shape in group:
+            shape.shift((0, shape.speed * dt, 0)).rotate(shape.spin * dt)
+            if shape.get_y() > half_h + 1:
+                shape.shift((0, -2 * half_h - 2, 0))
+
+    return shapes.add_updater(drift).set_z_index(-100)
 
 
 def _build_safe_overlay() -> VGroup:
@@ -175,9 +290,7 @@ def _build_safe_overlay() -> VGroup:
     )
     overlay = VGroup()
     for left, right, bottom, top in bands:
-        band = Rectangle(
-            width=right - left, height=top - bottom, stroke_width=0, fill_color=CORAL, fill_opacity=0.15
-        )
+        band = Rectangle(width=right - left, height=top - bottom, stroke_width=0, fill_color=CORAL, fill_opacity=0.15)
         overlay.add(band.move_to(((left + right) / 2, (bottom + top) / 2, 0)))
     frame = Rectangle(
         width=SAFE_RIGHT - SAFE_LEFT, height=SAFE_TOP - SAFE_BOTTOM, stroke_color=EMERALD, stroke_width=2
@@ -188,7 +301,7 @@ def _build_safe_overlay() -> VGroup:
 
 def _build_speech_service(mode: str) -> SpeechService:
     if mode == "dev":
-        return GTTSService(lang="fr", cache_dir=VOICE_CACHE_DIR / "gtts")
+        return GTTSService(lang="fr", global_speed=GTTS_SPEED, cache_dir=VOICE_CACHE_DIR / "gtts")
     if mode == "prod":
         load_dotenv(ROOT / ".env")
         return _build_elevenlabs_service()

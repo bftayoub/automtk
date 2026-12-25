@@ -13,6 +13,8 @@ Suis ce protocole dans l'ordre, sans sauter d'étape.
 
 Relis `CLAUDE.md` en entier avant toute chose. Ses règles priment sur tes habitudes.
 
+Avant d'écrire tout nouveau script, relire `episodes/ep01_recurrence/script.md` comme modèle de référence (étalon de clarté, de rythme, de séparation des 4 actes et d'accessibilité).
+
 ## 2. Proposer le plan et le script (dans la conversation, sans créer de fichier)
 
 Applique toutes les règles d'accessibilité du bloc 2 de `CLAUDE.md` et présente :
@@ -33,14 +35,17 @@ Applique toutes les règles d'accessibilité du bloc 2 de `CLAUDE.md` et présen
 
 ## 3. Passe critique « œil d'élève en difficulté »
 
-Relis le script en te mettant à la place d'un élève qui bloque en maths. Montre explicitement le résultat, beat par beat pour les points qui posent problème :
+Avant de soumettre un script, relis chaque phrase en te mettant strictement à la place d'un élève ou d'un spectateur qui a des difficultés en maths. Vérifie impérativement :
 
-- **Saut logique** : une étape suppose-t-elle quelque chose qui n'a été ni dit ni montré ?
-- **Jargon prématuré** : un mot savant arrive-t-il avant l'image qui l'explique ?
-- **Mélange de couches** : l'analogie contient-elle un calcul, une lettre ou une formule ?
-- **Phrase trop longue** : tient-elle en une seule respiration ?
-- **Ingrédient surgi de nulle part** : tout ce qui sert dans la preuve a-t-il été semé dans l'Acte 1 ?
-- **Oral intimidant** : une notation est-elle dictée telle quelle à voix haute ?
+1. Aucun saut logique ni mélange entre une métaphore et un calcul dans la même phrase.
+2. La règle mathématique générale est toujours expliquée simplement *avant* de l'appliquer à un exemple chiffré.
+3. Chaque blocage mental classique des élèves est nommé et démonté explicitement.
+4. Tout ingrédient qui apparaît dans une preuve finale a été semé visuellement dès l'exemple du début.
+5. Zéro jargon ou notation intimidante prononcée à l'oral avant d'avoir été vue à l'écran.
+
+Si une seule phrase peut perdre un débutant, réécris-la avant de me présenter le script.
+
+Vérifie aussi que chaque phrase tient en une seule respiration. Montre le résultat beat par beat pour les points qui posent problème.
 
 Corrige le script, puis montre la version corrigée. Ne te contente pas d'écrire « tout est bon » : cite au moins la phrase la plus fragile et explique pourquoi elle tient ou ce que tu as changé.
 

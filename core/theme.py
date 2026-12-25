@@ -1,12 +1,18 @@
 """Identité visuelle de la chaîne : palette, grille 9:16 et composants arrondis."""
 
 import manimpango
+import numpy as np
 from manim import (
+    CapStyleType,
+    LineJointType,
+    ManimColor,
     MathTex,
     Mobject,
     RoundedRectangle,
     Text,
     VGroup,
+    VMobject,
+    interpolate_color,
     rate_functions,
 )
 
@@ -35,6 +41,9 @@ STAGE_POS = (SAFE_X, -0.6, 0)
 # --- Rythme -----------------------------------------------------------------
 EASE_OUT = rate_functions.ease_out_cubic
 SMOOTH = rate_functions.smooth
+# Pour remplacer un texte par un autre au même endroit : l'ancien sort, puis le nouveau entre.
+EARLY = rate_functions.squish_rate_func(SMOOTH, 0, 0.5)
+LATE = rate_functions.squish_rate_func(SMOOTH, 0.5, 1)
 MIN_RUN_TIME, MAX_RUN_TIME = 0.4, 1.2
 
 # --- Typographie ------------------------------------------------------------
@@ -105,6 +114,42 @@ def card(
     if content is None:
         return fit_safe(VGroup(box))
     return fit_safe(VGroup(box.move_to(content), content))
+
+
+def shade(color: str, amount: float = 0.45) -> ManimColor:
+    """Couleur de la palette assombrie vers BG, pour les faces à l'ombre et les reliefs."""
+    return interpolate_color(ManimColor(color), ManimColor(BG), amount)
+
+
+def check_mark(color: str = EMERALD, size: float = 0.4) -> VMobject:
+    """Coche ✓ dessinée, aux bouts arrondis."""
+    return _stroke([(-0.5, 0.0), (-0.12, -0.38), (0.5, 0.42)], color, size)
+
+
+def cross_mark(color: str = CORAL, size: float = 0.4) -> VGroup:
+    """Croix ✗ dessinée, aux bouts arrondis."""
+    return VGroup(
+        _stroke([(-0.4, 0.4), (0.4, -0.4)], color, size),
+        _stroke([(-0.4, -0.4), (0.4, 0.4)], color, size),
+    )
+
+
+def glow(shape: VMobject, color: str = AMBER, strength: float = 1.0) -> VGroup:
+    """Halo lumineux qui suit le contour de `shape`."""
+    base = shape.get_stroke_width()  # le halo déborde aussi autour d'un trait épais
+    layers = ((5, 0.9), (14, 0.28), (28, 0.13), (46, 0.07))
+    return VGroup(
+        *(
+            shape.copy().set_fill(opacity=0).set_stroke(color, width=base + width, opacity=opacity * strength)
+            for width, opacity in layers
+        )
+    )
+
+
+def _stroke(points: list[tuple[float, float]], color: str, size: float) -> VMobject:
+    line = VMobject(stroke_color=color, stroke_width=20 * size, joint_type=LineJointType.ROUND)
+    line.set_points_as_corners([np.array([x * size, y * size, 0]) for x, y in points])
+    return line.set_cap_style(CapStyleType.ROUND)
 
 
 def fit_safe(mob: Mobject, max_width: float = SAFE_MAX_WIDTH) -> Mobject:

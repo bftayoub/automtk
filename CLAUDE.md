@@ -9,6 +9,7 @@ Vidéos verticales 9:16 en Manim Community et ElevenLabs. Ces règles sont perma
 | `core/theme.py` | Palette, positions fixes, `Badge`, `card`, `label`, `equation`, `fit_safe` |
 | `core/short_scene.py` | `ShortScene` : mode audio, identité vocale, SFX, safe zone |
 | `core/elevenlabs_v4.py` | `ElevenLabsV4Service` : appel payant et cache de la voix |
+| `core/sync.py` | `SpeechClock` : retrouve l'instant où chaque mot est prononcé |
 | `config/manim_dev.cfg`, `config/manim_prod.cfg` | Rendus 540×960 à 30 fps et 1080×1920 à 60 fps |
 | `assets/sfx/` | SFX, régénérables avec `python scripts/generate_sfx.py` |
 | `episodes/epXX_<nom>/` | `script.md`, `scene.py`, `debug_frames/` (non commité) |
@@ -44,6 +45,10 @@ Vidéos verticales 9:16 en Manim Community et ElevenLabs. Ces règles sont perma
 
 Chaque script doit être 100 % fluide et compréhensible, même pour un élève ou un spectateur en difficulté en maths.
 
+### Référence de qualité
+
+Avant d'écrire tout nouveau script, relire `episodes/ep01_recurrence/script.md` comme modèle de référence (étalon de clarté, de rythme, de séparation des 4 actes et d'accessibilité).
+
 ### Structure obligatoire en 4 actes étanches (ne jamais mélanger les couches)
 
 1. **Acte 1 — Hook et mystère concret.** Accroche immédiate dès la 1re seconde, jamais de « Bonjour à tous ». Exemple visuel ultra-simple, sans aucun jargon.
@@ -56,8 +61,19 @@ Chaque script doit être 100 % fluide et compréhensible, même pour un élève 
 - **Concret avant le jargon** : on montre l'action visuellement *avant* de prononcer le mot savant.
 - **Oral 100 % humain, formalisme à l'écran** : ne jamais dicter de notations intimidantes (« pour tout n appartenant à N », « P de n »…). L'oral reste conversationnel pendant que les notations propres s'affichent.
 - **Préparation silencieuse** : tout ingrédient mathématique utilisé dans la preuve finale (par exemple `2n+1`) est visuellement semé dès l'exemple de l'Acte 1. Rien ne sort de nulle part.
-- **Auto-vérification obligatoire avant de proposer un script** : le relire intégralement en se mettant à la place d'un spectateur qui bloque en maths, et éliminer tout saut logique, tout mélange entre métaphore et calcul, toute phrase trop longue.
 - **Formatage ElevenLabs** : dans `audio_text`, écrire tous les nombres et toutes les formules en toutes lettres (par exemple `deux ènne plus un` si la lettre isolée `n` pose souci à la prononciation). Phrases courtes et bien ponctuées.
+
+### Auto-critique obligatoire « œil d'élève en difficulté »
+
+Avant de soumettre un script, relis chaque phrase en te mettant strictement à la place d'un élève ou d'un spectateur qui a des difficultés en maths. Vérifie impérativement :
+
+1. Aucun saut logique ni mélange entre une métaphore et un calcul dans la même phrase.
+2. La règle mathématique générale est toujours expliquée simplement *avant* de l'appliquer à un exemple chiffré.
+3. Chaque blocage mental classique des élèves est nommé et démonté explicitement.
+4. Tout ingrédient qui apparaît dans une preuve finale a été semé visuellement dès l'exemple du début.
+5. Zéro jargon ou notation intimidante prononcée à l'oral avant d'avoir été vue à l'écran.
+
+Si une seule phrase peut perdre un débutant, réécris-la avant de me présenter le script.
 
 ---
 
@@ -129,11 +145,22 @@ class NomEpisode(ShortScene):
 
     def beat_01_hook(self):
         titre = Badge("Le mystère", color=AMBER).move_to(TITLE_POS)
-        audio_text = "Regarde bien ces carrés."
-        with self.voiceover(text=audio_text) as tracker:
+        carre = Square(color=CYAN).move_to(STAGE_POS)
+        with self.say("Un titre apparaît, puis un carré de côté n."):
             self.sfx("pop")
-            self.play(FadeIn(titre, scale=0.8), run_time=self.rt(tracker, 0.3), rate_func=EASE_OUT)
+            self.play(FadeIn(titre, scale=0.8), run_time=0.4, rate_func=EASE_OUT)
+            self.until("un carré", lead=0.1)  # attend que la voix arrive à ces mots
+            self.play(Create(carre), run_time=self.rt_to("de côté"))
 ```
+
+### Caler l'image sur la voix
+
+- `self.say(texte)` : comme `voiceover`, mais un `n` isolé est lu `ènne` tandis que les sous-titres gardent `n`.
+- `self.until("mots", lead=0.1)` : attend que la voix atteigne ces mots. Les repères se suivent dans l'ordre du texte. Fonctionne avec gTTS comme avec ElevenLabs, sans régler les temps à la main. Un `RETARD` dans le terminal signale des animations trop longues pour la phrase.
+- `self.rt_to("mots", part)` : `run_time` qui remplit cette part du temps restant avant ces mots, borné entre 0.4 et 1.2 s.
+- `self.add_ambience()`, au début de `construct` : fond très discret qui dérive, pour que l'image ne soit jamais figée.
+- `self.exits(*a_garder)` : animations de sortie de tout l'écran, à combiner avec les entrées suivantes pour éviter un écran vide.
+- Faire apparaître un mot savant ou une notation à l'écran juste avant qu'il soit prononcé (`lead` de 0.2 à 0.4 s).
 
 ### SFX
 
@@ -153,7 +180,7 @@ Sons disponibles : `whoosh_soft` et `swish` (déplacements), `pop` (apparition),
 
 Le mode vient de la variable d'environnement `AUDIO_MODE`, lue dans `core/short_scene.py`. Ne JAMAIS y mettre `"prod"` par défaut, ni l'enregistrer dans `.env`, un script ou la configuration d'un environnement.
 
-- **`dev`, par défaut** : `GTTSService(lang="fr")`, 0 crédit. À la fin de chaque rendu dev, le terminal affiche le nombre de caractères qui seraient facturés en prod.
+- **`dev`, par défaut** : `GTTSService(lang="fr")`, 0 crédit, accéléré de 28 % pour avoir le même débit que la voix « prof ». À la fin de chaque rendu dev, le terminal affiche le nombre de caractères qui seraient facturés en prod.
 - **`prod`** : ElevenLabs, payant. Seulement une fois le script ET la mise en page validés, et le feu vert donné :
 
 ```bash
@@ -182,7 +209,7 @@ Constantes dans `core/short_scene.py`, à ne pas modifier sans demande explicite
 - `media/voiceovers/` contient l'audio déjà payé. Une phrase en cache n'est jamais refacturée ; modifier un seul caractère d'un `audio_text` la refacture.
 - Ne jamais lancer `rm -r media`, `git clean -x` ou `git clean -X`. Pour faire de la place, supprimer seulement `media/videos/`, `media/images/`, `media/Tex/` et `media/texts/`.
 - Ce dossier est ignoré par git. En session cloud, il disparaît donc avec la machine : après un rendu prod, prévenir l'utilisateur pour qu'il puisse récupérer l'audio payé.
-- Les sous-titres `.srt` reprennent `audio_text`. Si celui-ci contient une écriture phonétique (`ènne`), passer la version lisible : `self.voiceover(text=audio_text, subcaption="…")`.
+- Les sous-titres `.srt` reprennent `audio_text`. `self.say` y remet `n` à la place de `ènne` ; pour toute autre écriture phonétique, passer la version lisible : `self.voiceover(text=audio_text, subcaption="…")`.
 
 ---
 

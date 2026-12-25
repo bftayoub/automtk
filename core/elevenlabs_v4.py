@@ -20,9 +20,7 @@ OUTPUT_FORMAT = "mp3_44100_128"
 class ElevenLabsV4Service(SpeechService):
     """Une phrase déjà générée avec les mêmes réglages n'est jamais redemandée à l'API."""
 
-    def __init__(
-        self, voice_id: str, model_id: str, voice_settings: dict[str, float], cache_dir: PathLike
-    ) -> None:
+    def __init__(self, voice_id: str, model_id: str, voice_settings: dict[str, float], cache_dir: PathLike) -> None:
         super().__init__(cache_dir=cache_dir)
         self.voice_id = voice_id
         self.model_id = model_id
