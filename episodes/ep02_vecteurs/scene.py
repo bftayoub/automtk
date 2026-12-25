@@ -97,7 +97,7 @@ VOIX = {
     9: "Reprends notre vecteur, et ajoutes-en un deuxième : un à droite, deux vers le haut. Il est dessiné ailleurs ? Aucun problème, on le glisse au bout du premier.",
     10: "On ajoute. À droite : trois plus un, quatre. Vers le haut : un plus deux, trois. C'est pile la flèche du départ à l'arrivée !",
     11: "De A à B, puis de B à C : au final, tu vas de A à C. On écrit AB{a-bé} plus{plusse} BC{bé-cé} égale AC{a-cé} : c'est la relation de Chasles.",
-    12: "Et en trois dimensions ? Tout marche pareil, avec un nombre de plus{plusse} : la profondeur.",
+    12: "Et en trois dimensions ? Tout marche pareil, avec un nombre de plus{plusse}, ici la profondeur.",
     13: "On peut même continuer : quatre nombres, cent, mille... La flèche devient impossible à dessiner, mais les calculs restent les mêmes.",
     14: "Alors, combien de vecteurs vois-tu ? Un seul, que tu poses où tu veux.",
 }
@@ -139,7 +139,7 @@ def big(text: str, color: str) -> Text:
 
 
 class Ep02Vecteurs(ShortScene):
-    SHOW_SAFE_ZONE = True
+    SHOW_SAFE_ZONE = False
 
     def construct(self) -> None:
         self.add_ambience()

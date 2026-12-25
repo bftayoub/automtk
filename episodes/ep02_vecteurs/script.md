@@ -94,7 +94,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 - **SFX :** `pop`, `swish`, `lock_click`
 
 ### Beat 12 — En trois dimensions
-> Et en trois dimensions ? Tout marche pareil, avec un nombre de plus{plusse} : la profondeur.
+> Et en trois dimensions ? Tout marche pareil, avec un nombre de plus{plusse}, ici la profondeur.
 
 - **Visuel :** le quadrillage bascule en perspective. Une troisième ligne `AMBER` s'ouvre dans la colonne, la flèche part en profondeur : `(3 ; 1 ; 2)`.
 - **SFX :** `whoosh_soft`, `pop`, `swish`
