@@ -33,6 +33,9 @@ Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 et 2. Un n
 | Vidéo beaucoup trop longue (2 min 48) | **Moins de 2 minutes, toujours.** Couper les redites, jamais une étape du raisonnement | `controle.py` |
 | Passage de l'explication à l'exemple trop brusque | **Annoncer chaque changement de sujet** par une courte phrase (« Maintenant, additionnons deux vecteurs. ») et par un objet qui passe d'une scène à l'autre | relecture |
 | Faux suspense (« un petit mystère ») | Dire simplement ce qu'on fait. Pas de « mystère » ni de « secret » quand il n'y a rien de mystérieux | `controle.py` les liste |
+| Objection inventée (« elle recopie bien des phrases trouvées sur Internet ? Non ! ») que presque personne ne pense, juste pour rebondir dessus | **Ne poser un blocage que s'il est vraiment répandu.** Sinon, dire directement ce qui se passe, sans fausse question ni « Non ! », même si le plan prévoit un blocage à démonter | `controle.py` les liste |
+| Terme trop large, donc trompeur (« l'IA » pour parler des LLM) | **Nommer l'objet exact dès le début**, le définir avec des exemples connus (ChatGPT, Claude, Gemini), puis garder ce terme jusqu'à la fin | relecture |
+| Spectateur pris pour un débile | Ne supposer aucune connaissance du domaine, mais **ne pas détailler une évidence** (« Total : dix. On divise : sept sur dix. ») : une étape de calcul simple se dit en une phrase | relecture |
 
 ### Image et voix
 
