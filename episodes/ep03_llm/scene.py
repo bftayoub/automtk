@@ -130,7 +130,7 @@ def band_spot(k: float, part: float = 0) -> np.ndarray:
 
 
 class Ep03Llm(ShortScene):
-    SHOW_SAFE_ZONE = True
+    SHOW_SAFE_ZONE = False
 
     def construct(self) -> None:
         self.add_ambience()
@@ -780,10 +780,10 @@ class Ep03Llm(ShortScene):
                 *self.swap_title(Badge("Un seul mot change", AMBER, 36)),
                 *self._to_rows(CHAT, HIGH),
                 *(FadeIn(n, rate_func=LATE) for n in self.nums),
-                run_time=0.8,
+                run_time=self.rt_to("un seul mot", 0.9, low=0.5, high=0.8),
             )
             chat, prof = self.words[1], Word("prof", AMBER)
-            self.until("un seul mot", lead=0.45)
+            self.until("un seul mot", lead=0.1)
             change = chain("chat", "prof", size=44)
             change[0].set_color(CYAN)
             change[2].set_color(AMBER)
