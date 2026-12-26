@@ -16,6 +16,7 @@ from manim import (
     Transform,
     Triangle,
     VGroup,
+    VMobject,
 )
 
 from core.theme import (
@@ -172,11 +173,20 @@ class Panel(VGroup):
         ]
 
 
-def numbers(where, seed: int) -> VGroup:
-    """La liste de nombres d'un mot."""
+def vector(where, seed: int) -> VGroup:
+    """Le vecteur d'un mot : une colonne de nombres entre parenthèses."""
     values = np.random.default_rng(seed).uniform(-2, 2, 4)
     rows = VGroup(*(_text(f"{v:.1f}".replace(".", ",").replace("-", "−"), 30, CYAN) for v in values))
-    return rows.arrange(DOWN, buff=0.14).move_to(where)
+    rows.arrange(DOWN, buff=0.15)
+    half, bend = rows.height / 2 + 0.1, 0.13
+    sides = VGroup()
+    for side in (-1, 1):
+        curve = VMobject(stroke_color=CYAN, stroke_width=4)
+        curve.set_points_smoothly(
+            [np.array([side * x, y, 0]) for x, y in ((0, half), (bend, 0.45 * half), (bend, -0.45 * half), (0, -half))]
+        )
+        sides.add(curve.shift(side * (rows.width / 2 + 0.09) * RIGHT))
+    return VGroup(rows, sides).move_to(where)
 
 
 def bubble(text: str, right: bool = True, size: float = 36) -> VGroup:

@@ -6,10 +6,10 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 **Un seul support visuel** : la phrase « Le chat boit du ___ », sa case vide et ses dix points, du début à la fin.
 
 **Couleurs**
-- `CYAN` : les mots déjà écrits, et leurs listes de nombres
+- `CYAN` : les mots déjà écrits, et leurs vecteurs
 - `AMBER` : le mot deviné et les points des mots candidats
 - `EMERALD` : la probabilité, la bonne réponse
-- `CORAL` : l'erreur, et « probable » qui n'est pas « vrai »
+- `CORAL` : l'erreur pendant l'entraînement
 
 **Simplifications assumées** : les points 7, 2 et 1 sont inventés (« Disons que »). Les humains qui notent ensuite les réponses du LLM ne sont pas évoqués.
 
@@ -56,9 +56,9 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 - **SFX :** `swish`, `tick`, `pop`
 
 ### Beat 06 — D'où viennent les points
-> Ces points viennent d'un calcul : chaque mot déjà écrit devient une liste de nombres, combinée à des milliards de réglages internes.
+> Ces points viennent d'un calcul : chaque mot déjà écrit devient un vecteur, en gros une liste de nombres. Ces vecteurs sont combinés à des milliards de réglages internes.
 
-- **Visuel :** chaque mot `CYAN` donne une colonne de nombres. Les colonnes traversent une grille de petits curseurs, et les points `AMBER` ressortent en dessous. Équation : mots → nombres → points.
+- **Visuel :** chaque mot `CYAN` donne un vecteur, une colonne de nombres entre parenthèses. Les vecteurs traversent une grille de petits curseurs, et les points `AMBER` ressortent en dessous. Équation : mots → vecteurs → points.
 - **SFX :** `swish`, `tick`, `pop`
 
 ### Beat 07 — L'entraînement
@@ -95,14 +95,8 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 - **Visuel :** trois barres, puis une forêt de barres et un compteur, avec la mention « et morceaux de mots ». Trois textes s'écrivent mot par mot.
 - **SFX :** `whoosh_soft`, `tick`
 
-### Beat 12 — Probable ne veut pas dire vrai
-> Mais attention : probable ne veut pas dire vrai. Un chat qui boit du lait, on lit ça partout. Pourtant, beaucoup de chats adultes le digèrent mal ! Un LLM{elle-elle-emme} peut donc se tromper.
+### Beat 12 — Image finale
+> Alors, le chat boit du… quoi ? Du lait, très probablement. Et un LLM{elle-elle-emme} continue comme ça, un mot après l'autre.
 
-- **Visuel :** la phrase du début se multiplie. Sur « Pourtant », la barre « lait », toujours la plus longue, vire au `CORAL`. Équation : probable ≠ vrai.
-- **SFX :** `pop`, `thud`
-
-### Beat 13 — Image finale
-> Alors, le chat boit du… quoi ? Du lait, c'est probable. Vrai ? À toi de vérifier.
-
-- **Visuel :** tout s'efface sauf la phrase. « lait » se pose, hésite, puis s'envole. La case vide clignote : c'est la première image, la vidéo boucle.
+- **Visuel :** « chat » quitte le poème et reforme la grande phrase. « lait » se pose avec ses 70 %, devient `CYAN`, et la case avance d'un cran. Puis tout revient à la première image : la vidéo boucle.
 - **SFX :** `clack`, `swish`, `chime_warm`

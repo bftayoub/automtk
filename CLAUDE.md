@@ -36,6 +36,8 @@ Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 et 2. Un n
 | Objection inventée (« elle recopie bien des phrases trouvées sur Internet ? Non ! ») que presque personne ne pense, juste pour rebondir dessus | **Ne poser un blocage que s'il est vraiment répandu.** Sinon, dire directement ce qui se passe, sans fausse question ni « Non ! », même si le plan prévoit un blocage à démonter | `controle.py` les liste |
 | Terme trop large, donc trompeur (« l'IA » pour parler des LLM) | **Nommer l'objet exact dès le début**, le définir avec des exemples connus (ChatGPT, Claude, Gemini), puis garder ce terme jusqu'à la fin | relecture |
 | Spectateur pris pour un débile | Ne supposer aucune connaissance du domaine, mais **ne pas détailler une évidence** (« Total : dix. On divise : sept sur dix. ») : une étape de calcul simple se dit en une phrase | relecture |
+| Périphrase à la place du mot juste (« une liste de nombres » pour un vecteur) | **Dire le vrai nom, et le définir au passage** en quelques mots : « un vecteur, en gros une liste de nombres » | relecture |
+| Digression (le lait que les chats digèrent mal, le LLM qui peut se tromper) dans une vidéo sur le fonctionnement | **Chaque beat répond à la question du titre.** Couper la mise en garde ou l'anecdote qui n'explique pas le mécanisme, même si elle est vraie | relecture |
 
 ### Image et voix
 
