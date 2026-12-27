@@ -5,7 +5,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 
 **Un seul support visuel** : la phrase « Le chat boit du ___ », sa case vide et ses dix points. La conclusion ne la rejoue pas : elle montre les réponses de ChatGPT, Claude et Gemini qui s'écrivent.
 
-**Prononciations** : « LLM » se dit d'un seul souffle, sans silence entre les lettres. Pas de tirets dans son écriture : `elle-elle-emme` le hache et donne « amme ». « ChatGPT » commence par « ch », pas « tch ».
+**Prononciations** : « LLM » se dit d'un seul souffle, et « ChatGPT » commence par « ch », pas « tch ». Aux beats 7 et 11, « LLM » vient de la prise réussie du beat 3 : lancer `python episodes/ep03_llm/montage_voix.py` avant un rendu avec la vraie voix.
 
 **Couleurs**
 - `CYAN` : les mots déjà écrits, et leurs vecteurs
@@ -64,7 +64,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 - **SFX :** `swish`, `tick`, `pop`
 
 ### Beat 07 — L'entraînement
-> Ces réglages se font pendant l'entraînement. Le LLM{èlèlème} lit le début de milliards de phrases, et devine le mot suivant. À chaque erreur, on corrige un peu les réglages.
+> Ces réglages se font pendant l'entraînement. Le LLM lit le début de milliards de phrases, et devine le mot suivant. À chaque erreur, on corrige un peu les réglages.
 
 - **Visuel :** les curseurs sont déréglés. Le LLM propose « jus », puis « café » : `CORAL`. À chaque erreur les curseurs bougent, et des points passent vers « lait », qui finit en `EMERALD`.
 - **SFX :** `thud`, `tick`, `lock_click`
@@ -92,7 +92,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 - **SFX :** `swish`, `clack`
 
 ### Beat 11 — Un vrai LLM
-> Ici, on compare trois mots. Un vrai LLM en compare des dizaines de milliers, à chaque étape. Recette, traduction, poème : tout s'écrit comme ça.
+> Ici, on compare trois mots. Un vrai LLM{elle-elle-emme} en compare des dizaines de milliers, à chaque étape. Recette, traduction, poème : tout s'écrit comme ça.
 
 - **Visuel :** trois barres, puis une forêt de barres et un compteur, avec la mention « et morceaux de mots ». Trois textes s'écrivent mot par mot.
 - **SFX :** `whoosh_soft`, `tick`

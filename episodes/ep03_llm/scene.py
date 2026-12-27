@@ -87,11 +87,11 @@ VOIX = {
     4: "Mais comment fait-il pour deviner ? Il regarde tous les mots déjà écrits, puis donne des points à chaque mot qui pourrait suivre.",
     5: "Ensuite, il tire un mot au sort. Plus un mot a de points, plus il a de chances de sortir. Cette chance s'appelle sa probabilité : ses points, divisés par le total des points.",
     6: "Ces points viennent d'un calcul : chaque mot déjà écrit devient un vecteur, en gros une liste de nombres. Ces vecteurs sont combinés à des milliards de réglages internes.",
-    7: "Ces réglages se font pendant l'entraînement. Le LLM{èlèlème} lit le début de milliards de phrases, et devine le mot suivant. À chaque erreur, on corrige un peu les réglages.",
+    7: "Ces réglages se font pendant l'entraînement. Le LLM lit le début de milliards de phrases, et devine le mot suivant. À chaque erreur, on corrige un peu les réglages.",
     8: "Reprends notre phrase. Disons que lait a sept points, café deux, et jus un seul. Sept points sur un total de dix : lait a soixante-dix pour cent de chances.",
     9: "Au tirage, lait sort souvent, mais pas toujours : c'est pour ça que la même question peut donner deux réponses différentes.",
     10: "Maintenant, change un seul mot : le prof boit du… Les points bougent, et café passe en tête ! Chaque mot déjà écrit compte.",
-    11: "Ici, on compare trois mots. Un vrai LLM en compare des dizaines de milliers, à chaque étape. Recette, traduction, poème : tout s'écrit comme ça.",
+    11: "Ici, on compare trois mots. Un vrai LLM{elle-elle-emme} en compare des dizaines de milliers, à chaque étape. Recette, traduction, poème : tout s'écrit comme ça.",
     12: "Voilà pourquoi la réponse de ChatGPT{chatte-gé-pé-té}, Claude ou Gemini{gémini} s'affiche petit à petit : chaque mot est choisi sous tes yeux.",
 }
 
@@ -622,7 +622,7 @@ class Ep03Llm(ShortScene):
             )
             count = self._counter("1")
             self.play(FadeIn(count, shift=0.2 * UP), *self.panel.tune(10), run_time=0.5)
-            self.keep_alive("Le LLM{èlèlème}", self.panel, scale=1.03)
+            self.keep_alive("Le LLM", self.panel, scale=1.03)
             self.until("lit le début", lead=0.1)
             for k, value in enumerate(("1 000", "1 000 000", "des milliards")):
                 self.sfx("tick", gain=-16)

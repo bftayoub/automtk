@@ -47,7 +47,7 @@ Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 et 2. Un n
 | Pas assez dynamique | Aucun moment figé de plus de 1,5 s. Une image qui bouge à chaque groupe de mots | `controle.py` |
 | Phrases qui s'enchaînent sans respirer | Arrêt marqué après chaque question, chaque longue phrase et chaque fin de beat | automatique (`core/sync.py`) |
 | « tout les faire tomber » au lieu de « touSS » | Imposer la prononciation des mots ambigus : `tous{tousse} les faire tomber` | `controle.py` les liste |
-| « LLM » prononcé « elle elle amme », puis haché « L - L - M » | **Un sigle se dit d'un seul souffle.** Jamais `emme` (lu comme dans « femme »), jamais de tirets entre les lettres. Mesurer l'audio : aucun silence entre les lettres | `controle.py` liste les écritures à risque |
+| « LLM » prononcé « elle elle amme », puis haché « L - L - M » | **Un sigle se dit d'un seul souffle.** Jamais `emme` (lu comme dans « femme »), jamais de tirets entre les lettres. La même écriture peut sortir fluide dans une phrase et hachée dans une autre : mesurer l'audio (aucun silence entre les lettres). Si une prise est ratée, monter une prise réussie plutôt que repayer, comme `episodes/ep03_llm/montage_voix.py` | `controle.py` liste les écritures à risque |
 | « tchat GPT » : un « t » devant le « ch » | `ChatGPT{chatte-gé-pé-té}` | `controle.py` |
 | Marques citées en texte seul (ChatGPT, Claude, Gemini) | **Montrer le logo, avec le nom dessous.** Tracés dans `assets/logos/`, en couleur `TEXT` ; carte prête dans `episodes/ep03_llm/phrase.py` (`brand`) | relecture |
 
@@ -307,6 +307,7 @@ Constantes dans `core/short_scene.py`, à ne pas modifier sans demande explicite
 ### Cache de la voix : ne JAMAIS le supprimer
 
 - `media/voiceovers/` contient l'audio déjà payé. Une phrase en cache n'est jamais refacturée ; modifier un seul caractère d'un `audio_text` la refacture.
+- Un fichier `<nom>_montage.wav` à côté d'un MP3 payé le remplace au rendu : c'est une retouche gratuite, l'original ne change pas. Relancer le script de montage si le dossier a été restauré.
 - Ne jamais lancer `rm -r media`, `git clean -x` ou `git clean -X`. Pour faire de la place, supprimer seulement `media/videos/`, `media/images/`, `media/Tex/` et `media/texts/`.
 - Ce dossier est ignoré par git. En session cloud, il disparaît donc avec la machine : après un rendu prod, prévenir l'utilisateur pour qu'il puisse récupérer l'audio payé.
 - Les sous-titres `.srt` reprennent `audio_text`. `self.say` y remet `n` à la place de `ènne` ; pour toute autre écriture phonétique, passer la version lisible : `self.voiceover(text=audio_text, subcaption="…")`.
