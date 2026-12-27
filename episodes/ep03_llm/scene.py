@@ -134,7 +134,7 @@ def band_spot(k: float, part: float = 0) -> np.ndarray:
 
 
 class Ep03Llm(ShortScene):
-    SHOW_SAFE_ZONE = True
+    SHOW_SAFE_ZONE = False
 
     def construct(self) -> None:
         self.add_ambience()
