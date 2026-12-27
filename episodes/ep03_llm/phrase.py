@@ -1,5 +1,7 @@
 """Pièces de l'épisode 3 : mots sur tuiles, case vide, blocs de points, curseurs de réglage, bulles."""
 
+from pathlib import Path
+
 import numpy as np
 from manim import (
     DOWN,
@@ -12,6 +14,7 @@ from manim import (
     MathTex,
     Polygon,
     RoundedRectangle,
+    SVGMobject,
     Text,
     Transform,
     Triangle,
@@ -37,6 +40,9 @@ from core.theme import (
 SMALL, BIG = 34, 58  # taille du texte : phrase sur une ligne, ou en grand sur deux lignes
 CANDIDATES = ("lait", "café", "jus")
 POINT_COLORS = (AMBER, shade(AMBER, 0.3), shade(AMBER, 0.55))
+# Logos en une seule couleur, celle du texte. Tracés : lobehub/lobe-icons (licence MIT).
+LOGOS = {"ChatGPT": "openai", "Claude": "claude", "Gemini": "gemini"}
+LOGO_DIR = Path(__file__).resolve().parents[2] / "assets" / "logos"
 FALLING = "pqgjy"  # lettres qui descendent sous la ligne
 
 
@@ -171,6 +177,42 @@ class Panel(VGroup):
             k.animate.set_y(k.get_y() + share * (middle + y - k.get_y()))
             for k, y in zip(self[2], self.heights(seed), strict=True)
         ]
+
+
+def logo(name: str, height: float) -> SVGMobject:
+    return SVGMobject(str(LOGO_DIR / f"{LOGOS[name]}.svg"), height=height).set_fill(TEXT, 1).set_stroke(width=0)
+
+
+def brand(name: str, scale: float = 1.0) -> VGroup:
+    """Carte d'un assistant : son logo, et son nom dessous."""
+    box = RoundedRectangle(
+        width=1.78 * scale,
+        height=1.85 * scale,
+        corner_radius=0.24 * scale,
+        fill_color=SURFACE,
+        fill_opacity=1,
+        stroke_color=TEXT,
+        stroke_width=3,
+    )
+    picture = logo(name, 1.02 * scale).move_to((0, 0.24 * scale, 0))
+    word = _text(name, 25 * scale, TEXT).move_to((0, -0.62 * scale, 0))
+    return VGroup(box, picture, word).set_z_index(3)
+
+
+def bricks(left: float, right: float, y: float, seed: int) -> VGroup:
+    """Une réponse vue de loin : deux lignes de mots réduits à des traits, le dernier en AMBER."""
+    rng, words = np.random.default_rng(seed), VGroup()
+    for row, end in ((0.2, right), (-0.2, right - rng.uniform(0.6, 1.6))):
+        x = left
+        while x < end - 0.2:
+            width = min(rng.uniform(0.28, 0.8), end - x)
+            bar = RoundedRectangle(
+                width=width, height=0.2, corner_radius=0.09, stroke_width=0, fill_color=CYAN, fill_opacity=1
+            )
+            words.add(bar.move_to((x + width / 2, y + row, 0)))
+            x += width + 0.13
+    words[-1].set_fill(AMBER)
+    return words
 
 
 def vector(where, seed: int) -> VGroup:

@@ -3,7 +3,9 @@
 Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**.
 `mot{prononciation}` impose une prononciation ; à l'écran et dans les sous-titres, le texte reste normal.
 
-**Un seul support visuel** : la phrase « Le chat boit du ___ », sa case vide et ses dix points, du début à la fin.
+**Un seul support visuel** : la phrase « Le chat boit du ___ », sa case vide et ses dix points. La conclusion ne la rejoue pas : elle montre les réponses de ChatGPT, Claude et Gemini qui s'écrivent.
+
+**« LLM »** : écrire le sigle tel quel. La prononciation imposée `elle-elle-emme` donne « elle elle amme » (comme dans « femme »). Elle reste au beat 11, dont l'audio payé est juste.
 
 **Couleurs**
 - `CYAN` : les mots déjà écrits, et leurs vecteurs
@@ -20,7 +22,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 ### Beat 01 — La phrase à compléter
 > Complète cette phrase : le chat boit du… quoi ? Du lait ! Tu viens de deviner le mot suivant, comme ChatGPT{tchatte-gé-pé-té}.
 
-- **Visuel :** la phrase `CYAN` bouge dès la frame 1, la case vide clignote. « café » et « jus » passent en gris, puis « lait » `AMBER` tombe dans la case.
+- **Visuel :** la phrase `CYAN` bouge dès la frame 1, la case vide clignote. « café » et « jus » passent en gris, puis « lait » `AMBER` tombe dans la case. Une grande carte avec le logo de ChatGPT apparaît.
 - **SFX :** `pop`, `tick`, `clack`
 
 ---
@@ -28,13 +30,13 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 ## ACTE 2 — L'idée, avec la même phrase
 
 ### Beat 02 — C'est quoi, un LLM ?
-> Derrière ChatGPT{tchatte-gé-pé-té}, Claude ou Gemini{gémini}, il y a un LLM{elle-elle-emme}, un grand modèle de langage. Il devine un mot, l'ajoute, et recommence.
+> Derrière ChatGPT{tchatte-gé-pé-té}, Claude ou Gemini{gémini}, il y a un LLM, un grand modèle de langage. Il devine un mot, l'ajoute, et recommence.
 
-- **Visuel :** trois étiquettes (ChatGPT, Claude, Gemini) se rejoignent dans une carte « LLM », elle-même dans un grand cadre « IA ». Puis « lait » devient `CYAN`, la case avance, et « dans », « la », « cuisine » tombent. Équation : deviner → ajouter → recommencer.
+- **Visuel :** trois cartes avec les logos de ChatGPT, Claude et Gemini se rejoignent dans une carte « LLM », elle-même dans un grand cadre « IA ». Puis « lait » devient `CYAN`, la case avance, et « dans », « la », « cuisine » tombent. Équation : deviner → ajouter → recommencer.
 - **SFX :** `pop`, `clack`, `swish`
 
 ### Beat 03 — Répondre à une question
-> Tu poses une question ? Le LLM{elle-elle-emme} devine le premier mot de la réponse, puis le suivant, jusqu'à la fin.
+> Tu poses une question ? Le LLM devine le premier mot de la réponse, puis le suivant, jusqu'à la fin.
 
 - **Visuel :** une bulle « Que boit le chat ? ». La même phrase s'écrit dessous, mot par mot : c'est la réponse.
 - **SFX :** `pop`, `tick`
@@ -62,7 +64,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 - **SFX :** `swish`, `tick`, `pop`
 
 ### Beat 07 — L'entraînement
-> Ces réglages se font pendant l'entraînement. Le LLM{elle-elle-emme} lit le début de milliards de phrases, et devine le mot suivant. À chaque erreur, on corrige un peu les réglages.
+> Ces réglages se font pendant l'entraînement. Le LLM lit le début de milliards de phrases, et devine le mot suivant. À chaque erreur, on corrige un peu les réglages.
 
 - **Visuel :** les curseurs sont déréglés. Le LLM propose « jus », puis « café » : `CORAL`. À chaque erreur les curseurs bougent, et des points passent vers « lait », qui finit en `EMERALD`.
 - **SFX :** `thud`, `tick`, `lock_click`
@@ -95,8 +97,8 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 - **Visuel :** trois barres, puis une forêt de barres et un compteur, avec la mention « et morceaux de mots ». Trois textes s'écrivent mot par mot.
 - **SFX :** `whoosh_soft`, `tick`
 
-### Beat 12 — Image finale
-> Alors, le chat boit du… quoi ? Du lait, très probablement. Et un LLM{elle-elle-emme} continue comme ça, un mot après l'autre.
+### Beat 12 — Sous tes yeux
+> Voilà pourquoi la réponse de ChatGPT{tchatte-gé-pé-té}, Claude ou Gemini{gémini} s'affiche petit à petit : chaque mot est choisi sous tes yeux.
 
-- **Visuel :** « chat » quitte le poème et reforme la grande phrase. « lait » se pose avec ses 70 %, devient `CYAN`, et la case avance d'un cran. Puis tout revient à la première image : la vidéo boucle.
-- **SFX :** `clack`, `swish`, `chime_warm`
+- **Visuel :** les trois fiches restent et deviennent les réponses de ChatGPT, Claude et Gemini : leur logo, et des lignes de mots qui s'écrivent. Puis les logos montent, et la phrase « Chaque mot est choisi sous tes yeux » s'écrit en grand, au rythme de la voix.
+- **SFX :** `pop`, `tick`, `clack`, `chime_warm`

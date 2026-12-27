@@ -38,6 +38,7 @@ Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 et 2. Un n
 | Spectateur pris pour un débile | Ne supposer aucune connaissance du domaine, mais **ne pas détailler une évidence** (« Total : dix. On divise : sept sur dix. ») : une étape de calcul simple se dit en une phrase | relecture |
 | Périphrase à la place du mot juste (« une liste de nombres » pour un vecteur) | **Dire le vrai nom, et le définir au passage** en quelques mots : « un vecteur, en gros une liste de nombres » | relecture |
 | Digression (le lait que les chats digèrent mal, le LLM qui peut se tromper) dans une vidéo sur le fonctionnement | **Chaque beat répond à la question du titre.** Couper la mise en garde ou l'anecdote qui n'explique pas le mécanisme, même si elle est vraie | relecture |
+| Conclusion qui rejoue l'exemple de l'accroche, déjà vu pendant toute la vidéo (« Alors, le chat boit du… quoi ? ») | **Finir sur ce que l'idée explique dans la vie du spectateur** (« Voilà pourquoi la réponse de ChatGPT s'affiche petit à petit »), avec une image nouvelle. Ne reprendre la question du début que si sa réponse a changé entre-temps | relecture |
 
 ### Image et voix
 
@@ -46,6 +47,8 @@ Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 et 2. Un n
 | Pas assez dynamique | Aucun moment figé de plus de 1,5 s. Une image qui bouge à chaque groupe de mots | `controle.py` |
 | Phrases qui s'enchaînent sans respirer | Arrêt marqué après chaque question, chaque longue phrase et chaque fin de beat | automatique (`core/sync.py`) |
 | « tout les faire tomber » au lieu de « touSS » | Imposer la prononciation des mots ambigus : `tous{tousse} les faire tomber` | `controle.py` les liste |
+| « LLM » prononcé « elle elle amme » : la voix lit `emme` comme dans « femme » | **Un sigle courant s'écrit tel quel** (`LLM`), sans prononciation imposée. Ne plus écrire `emme` dans une prononciation | `controle.py` les liste |
+| Marques citées en texte seul (ChatGPT, Claude, Gemini) | **Montrer le logo, avec le nom dessous.** Tracés dans `assets/logos/`, en couleur `TEXT` ; carte prête dans `episodes/ep03_llm/phrase.py` (`brand`) | relecture |
 
 ### Ce qui a plu, à refaire
 
@@ -54,7 +57,7 @@ L'épisode 2 a été jugé parfait. Ce qui le distingue du premier script, refus
 - **L'accroche est une question à laquelle le spectateur peut répondre** (« Combien de vecteurs vois-tu ? »), et la réponse surprend.
 - **L'idée du cours arrive à 5 secondes**, en une phrase (« C'est un déplacement. »).
 - **Le blocage classique est posé avec les mots d'un élève**, puis démonté par un « Non ! » que l'image montre (une punaise qui saute).
-- **La dernière phrase reprend la question du début** et la dernière image revient à la première : la vidéo boucle.
+- **La dernière phrase reprend la question du début** et la dernière image revient à la première : la vidéo boucle. À réserver aux cas où la réponse surprend encore : sur l'épisode 3, c'était « trop répétitif ».
 
 ### Façon de travailler
 
@@ -126,7 +129,7 @@ Avant d'écrire tout nouveau script, relire `episodes/ep02_vecteurs/script.md` :
 - **Préparation silencieuse** : tout ingrédient mathématique utilisé dans la preuve finale (par exemple `2n+1`) est visuellement semé dès l'exemple de l'Acte 1. Rien ne sort de nulle part.
 - **Formatage ElevenLabs** : dans `audio_text`, écrire tous les nombres et toutes les formules en toutes lettres (par exemple `deux ènne plus un` si la lettre isolée `n` pose souci à la prononciation). Phrases courtes et bien ponctuées.
 - **Prononciation des mots ambigus** : `mot{prononciation}` impose ce que dit la voix, et les sous-titres gardent le mot normal. « tous » seul se dit « touSS » : `tous{tousse} les faire tomber`, `ils tombent tous{tousse}` ; devant un nom, il reste « tou » : `tous les dominos`. Vérifier aussi « fils » et « os ».
-- **Prononciations déjà utilisées dans l'épisode 2**, à reprendre telles quelles : `sens{sanse}`, `plus{plusse}` (addition, « un nombre de plus »), `AB{a-bé}`, `BC{bé-cé}`, `AC{a-cé}`, `MN{emme-ènne}`, `M{emme}`, `N{ènne}`.
+- **Prononciations déjà utilisées dans l'épisode 2**, à reprendre telles quelles : `sens{sanse}`, `plus{plusse}` (addition, « un nombre de plus »), `AB{a-bé}`, `BC{bé-cé}`, `AC{a-cé}`, `N{ènne}`. Ses écritures `M{emme}` et `MN{emme-ènne}` ne sont pas à reprendre : `emme` peut être lu « amme ».
 
 ### Auto-critique obligatoire « œil d'élève en difficulté »
 

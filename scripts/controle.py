@@ -39,9 +39,10 @@ AMBIGUOUS_WORD = re.compile(
     rf"\b({'|'.join(AMBIGUOUS)})\b(?!\{{)" r"(?! (?:un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|cent|mille)\b)",
     re.IGNORECASE,
 )
-LETTERS = re.compile(r"\b(?!IA\b)(?:[A-Z]{2,3}|[D-Z])\b(?![{'’])")  # noms de points et de vecteurs : AB, M…
+LETTERS = re.compile(r"\b(?!(?:IA|LLM)\b)(?:[A-Z]{2,3}|[D-Z])\b(?![{'’])")  # noms de points et de vecteurs : AB, M…
 TEASER = re.compile(r"prochain(?:e)? (?:épisode|vidéo)|(?:épisode|vidéo) suivante?|abonne", re.IGNORECASE)
 SUSPENSE = re.compile(r"myst[èé]r\w*|\bsecrets?\b", re.IGNORECASE)
+MISREAD = re.compile(r"\{[^{}]*\bemme\b[^{}]*\}")  # la voix lit « amme », comme dans « femme »
 OBJECTION = re.compile(r"[^.!?…]+\?\s+Non\b")  # « … ? Non ! »
 
 
@@ -85,11 +86,15 @@ def check_script(episode: Path, measure: bool = False) -> tuple[list[str], str]:
         if match := SUSPENSE.search(beat):
             print(f"  ton à vérifier : « {match.group()} » dans « {beat[:60]}… » : pas de faux suspense")
         if match := OBJECTION.search(beat):
-            print(f"  objection à vérifier : « {match.group().strip()} » : la plupart des gens le pensent-ils vraiment ?")
+            print(
+                f"  objection à vérifier : « {match.group().strip()} » : la plupart des gens le pensent-ils vraiment ?"
+            )
     for beat in beats:
         for match in AMBIGUOUS_WORD.finditer(beat):
             around = beat[max(match.start() - 18, 0) : match.end() + 22]
             print(f"  prononciation à vérifier : « …{around}… » : {AMBIGUOUS[match.group().lower()]}")
+        for match in MISREAD.finditer(beat):
+            print(f"  prononciation risquée : « {match.group()} » : « emme » est lu « amme », comme dans « femme »")
         if names := sorted(set(LETTERS.findall(beat))):
             print(f"  prononciation à vérifier : {', '.join(names)} : imposer la lecture lettre à lettre, AB{{a-bé}}")
     return problems, " ".join(readable)

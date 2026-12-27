@@ -37,16 +37,20 @@ from manim import (
 from phrase import (
     BIG,
     CANDIDATES,
+    LOGOS,
     POINT_COLORS,
     SMALL,
     Panel,
     Slot,
     Word,
     block,
+    brand,
+    bricks,
     bubble,
     chain,
     halo,
     lay,
+    logo,
     morph,
     needle,
     tex,
@@ -78,17 +82,17 @@ from core.theme import (
 
 VOIX = {
     1: "Complète cette phrase : le chat boit du… quoi ? Du lait ! Tu viens de deviner le mot suivant, comme ChatGPT{tchatte-gé-pé-té}.",
-    2: "Derrière ChatGPT{tchatte-gé-pé-té}, Claude ou Gemini{gémini}, il y a un LLM{elle-elle-emme}, un grand modèle de langage. Il devine un mot, l'ajoute, et recommence.",
-    3: "Tu poses une question ? Le LLM{elle-elle-emme} devine le premier mot de la réponse, puis le suivant, jusqu'à la fin.",
+    2: "Derrière ChatGPT{tchatte-gé-pé-té}, Claude ou Gemini{gémini}, il y a un LLM, un grand modèle de langage. Il devine un mot, l'ajoute, et recommence.",
+    3: "Tu poses une question ? Le LLM devine le premier mot de la réponse, puis le suivant, jusqu'à la fin.",
     4: "Mais comment fait-il pour deviner ? Il regarde tous les mots déjà écrits, puis donne des points à chaque mot qui pourrait suivre.",
     5: "Ensuite, il tire un mot au sort. Plus un mot a de points, plus il a de chances de sortir. Cette chance s'appelle sa probabilité : ses points, divisés par le total des points.",
     6: "Ces points viennent d'un calcul : chaque mot déjà écrit devient un vecteur, en gros une liste de nombres. Ces vecteurs sont combinés à des milliards de réglages internes.",
-    7: "Ces réglages se font pendant l'entraînement. Le LLM{elle-elle-emme} lit le début de milliards de phrases, et devine le mot suivant. À chaque erreur, on corrige un peu les réglages.",
+    7: "Ces réglages se font pendant l'entraînement. Le LLM lit le début de milliards de phrases, et devine le mot suivant. À chaque erreur, on corrige un peu les réglages.",
     8: "Reprends notre phrase. Disons que lait a sept points, café deux, et jus un seul. Sept points sur un total de dix : lait a soixante-dix pour cent de chances.",
     9: "Au tirage, lait sort souvent, mais pas toujours : c'est pour ça que la même question peut donner deux réponses différentes.",
     10: "Maintenant, change un seul mot : le prof boit du… Les points bougent, et café passe en tête ! Chaque mot déjà écrit compte.",
     11: "Ici, on compare trois mots. Un vrai LLM{elle-elle-emme} en compare des dizaines de milliers, à chaque étape. Recette, traduction, poème : tout s'écrit comme ça.",
-    12: "Alors, le chat boit du… quoi ? Du lait, très probablement. Et un LLM{elle-elle-emme} continue comme ça, un mot après l'autre.",
+    12: "Voilà pourquoi la réponse de ChatGPT{tchatte-gé-pé-té}, Claude ou Gemini{gémini} s'affiche petit à petit : chaque mot est choisi sous tes yeux.",
 }
 
 ACTES = {
@@ -96,7 +100,7 @@ ACTES = {
     "2": ("beat_04_points", "beat_05_tirage"),
     "3": ("beat_06_vecteurs", "beat_07_entrainement"),
     "4": ("beat_08_calcul", "beat_09_deux_reponses", "beat_10_un_mot"),
-    "5": ("beat_11_vrai_llm", "beat_12_image_finale"),
+    "5": ("beat_11_vrai_llm", "beat_12_sous_tes_yeux"),
 }
 
 PHRASE = ("Le", "chat", "boit", "du")
@@ -130,7 +134,7 @@ def band_spot(k: float, part: float = 0) -> np.ndarray:
 
 
 class Ep03Llm(ShortScene):
-    SHOW_SAFE_ZONE = False
+    SHOW_SAFE_ZONE = True
 
     def construct(self) -> None:
         self.add_ambience()
@@ -284,20 +288,19 @@ class Ep03Llm(ShortScene):
             )
             self.keep_alive("comme", *self.words, self.guess)
             self.until("comme", lead=0.05)
-            self.brand = Word("ChatGPT", TEXT, 48).move_to((SAFE_X, -1.6, 0))
+            self.brand = brand("ChatGPT", 1.25).move_to((SAFE_X, -1.85, 0))
             self.sfx("pop")
-            self.play(FadeIn(self.brand, shift=0.4 * UP), run_time=0.4)
-            self.play(pulse(self.brand, 1.1), pulse(self.guess, 1.1), run_time=0.7)
+            self.play(FadeIn(self.brand, scale=0.5), run_time=0.4)
+            self.play(pulse(self.brand[1], 1.2), pulse(self.guess, 1.1), run_time=0.7)
 
     # ========================= ACTE 2 : l'idée =========================
 
     def beat_02_llm(self) -> None:
-        brands = VGroup(*(Word(n, TEXT, 33) for n in ("ChatGPT", "Claude", "Gemini"))).arrange(RIGHT, buff=0.12)
-        brands.scale_to_fit_width(5.35).move_to((SAFE_X, -1.3, 0)).set_z_index(3)
-        inner = self._frame(5.8, 1.95, (SAFE_X, -1.78, 0), TEXT)
-        outer = self._frame(6.15, 3.0, (SAFE_X, -1.5, 0), MUTED).set_z_index(-1)
-        llm = label("LLM", TEXT, 46, "BOLD").move_to((SAFE_X, -1.25, 0)).set_z_index(3)
-        ia = label("IA", MUTED, 38, "BOLD").move_to((-2.95, -0.4, 0)).set_z_index(3)
+        brands = VGroup(*(brand(n) for n in LOGOS)).arrange(RIGHT, buff=0.11).move_to((SAFE_X, -1.35, 0))
+        inner = self._frame(5.85, 2.72, (SAFE_X, -1.67, 0), TEXT)
+        outer = self._frame(6.18, 3.5, (SAFE_X, -1.42, 0), MUTED).set_z_index(-1)
+        llm = label("LLM", TEXT, 46, "BOLD").move_to((SAFE_X, -0.65, 0)).set_z_index(3)
+        ia = label("IA", MUTED, 36, "BOLD").move_to((-3.0, 0.01, 0)).set_z_index(3)
         meaning = label("grand modèle de langage", TEXT, 38, "BOLD").move_to(EQUATION_POS)
         with self.say(VOIX[2]):
             self.sfx("swish", gain=-15)
@@ -305,20 +308,20 @@ class Ep03Llm(ShortScene):
             for k, words in ((1, "Claude"), (2, "Gemini{gémini}")):
                 self.until(words, lead=0.1)
                 self.sfx("pop", gain=-15)
-                self.play(FadeIn(brands[k], shift=0.3 * UP), run_time=0.4)
+                self.play(FadeIn(brands[k], scale=0.5), pulse(brands[k - 1][1], 1.12), run_time=0.4)
             self.until("il y a un", lead=0.05)
             self.sfx("clack", time_offset=0.3)
             self.play(
                 FadeIn(inner, scale=1.15),
-                *(b.animate.shift(0.8 * DOWN) for b in brands),
+                *(b.animate.shift(0.63 * DOWN) for b in brands),
                 run_time=0.4,
             )
-            self.until("LLM{elle-elle-emme}", lead=0.1)
+            self.until("LLM", lead=0.1)
             self.play(FadeIn(llm, scale=0.5), *self.swap_title(Badge("C'est quoi, un LLM ?", CYAN, 36)), run_time=0.5)
             self.until("un grand modèle", lead=0.15)
             self.play(FadeIn(meaning, shift=0.2 * UP), pulse(llm, 1.15), run_time=0.5)
             self.play(FadeIn(outer, scale=1.1), FadeIn(ia, shift=0.2 * RIGHT), run_time=0.5)
-            self.keep_alive("Il devine", llm, scale=1.08)
+            self.keep_alive("Il devine", *(b[1] for b in brands), scale=1.15)
 
             # La boucle : deviner, ajouter, recommencer.
             self.until("Il devine", lead=0.35)
@@ -401,7 +404,7 @@ class Ep03Llm(ShortScene):
                 run_time=0.6,
             )
             self.play(FadeIn(cursor, scale=0.6), pulse(question, 1.05), run_time=0.5)
-            self.until("Le LLM{elle-elle-emme}", lead=0.1)
+            self.until("Le LLM", lead=0.1)
             self.play(FadeIn(author, scale=0.5), run_time=0.4)
             self.keep_alive("premier mot", author, cursor, scale=1.08)
             cues = ("premier mot", "puis le suivant", "jusqu'à la fin", None, None)
@@ -619,7 +622,7 @@ class Ep03Llm(ShortScene):
             )
             count = self._counter("1")
             self.play(FadeIn(count, shift=0.2 * UP), *self.panel.tune(10), run_time=0.5)
-            self.keep_alive("Le LLM{elle-elle-emme}", self.panel, scale=1.03)
+            self.keep_alive("Le LLM", self.panel, scale=1.03)
             self.until("lit le début", lead=0.1)
             for k, value in enumerate(("1 000", "1 000 000", "des milliards")):
                 self.sfx("tick", gain=-16)
@@ -927,9 +930,9 @@ class Ep03Llm(ShortScene):
 
             # Trois textes, toujours mot après mot.
             texts = (
-                ("Recette", "Fais chauffer le lait"),
-                ("Traduction", "The cat drinks milk"),
-                ("Poème", "Ô chat, roi du salon"),
+                ("Recette", "Casse trois œufs"),
+                ("Traduction", "How are you today"),
+                ("Poème", "La lune danse sur l'eau"),
             )
             cards = [self._sheet(name, text, 0.95 - 1.55 * k) for k, (name, text) in enumerate(texts)]
             loop = chain("deviner", "ajouter", "recommencer", size=27, buff=0.12)
@@ -958,7 +961,7 @@ class Ep03Llm(ShortScene):
             self.sfx("tick")
             self.play(*(FadeIn(c[2][-1], shift=0.5 * DOWN) for c in cards), run_time=0.4)
             self.play(LaggedStart(*(pulse(c, 1.03) for c in cards), lag_ratio=0.25), run_time=0.8)
-        self.carried = cards[2][2][1][:4]  # « chat », dans le poème, sans sa virgule
+        self.sheets, self.texts, self.loop = [c[0] for c in cards], [c[1:] for c in cards], loop
 
     def _sheet(self, name: str, text: str, y: float) -> VGroup:
         """Une fiche : son nom, puis son texte découpé en mots."""
@@ -975,59 +978,69 @@ class Ep03Llm(ShortScene):
         words[-1].set_color(AMBER)
         return VGroup(box, title, words)
 
-    def beat_12_image_finale(self) -> None:
-        self._phrase(*PHRASE, size=BIG)
-        chat = self.words[1]
-        with self.say(VOIX[12]):
-            self.sfx("swish", gain=-15)
-            # « chat » quitte le poème et reforme la phrase : l'écran n'est jamais vide.
-            self.play(
-                *self.exits(self.title, self.carried),
-                *self.swap_title(self._invite()),
-                ReplacementTransform(self.carried, chat[1]),
-                *(FadeIn(m, rate_func=LATE) for m in (chat[0], *self.words[:1], *self.words[2:], self.slot[0])),
-                run_time=0.6,
-            )
-            self.remove(*chat, self.slot[0])
-            self.add(chat, self.slot)
-            self.until("le chat boit", lead=0.0)
-            self.play(
-                LaggedStart(*(pulse(w, 1.08) for w in self.words), lag_ratio=0.45), run_time=self.rt_to("quoi", 0.95)
-            )
-            self.until("quoi", lead=0.05)
-            self.play(pulse(self.slot, 1.12), run_time=0.6)
-            self.until("Du lait", lead=0.25)
-            self.sfx("clack", time_offset=0.35)
-            self.play(self._drop("lait"), run_time=0.4)
-            self.until("très", lead=0.1)
-            chance = Badge("70 %", EMERALD, 48).move_to((SAFE_X, -1.6, 0))
-            self.sfx("pop")
-            self.play(pulse(self.guess, 1.08), FadeIn(chance, shift=0.3 * UP), run_time=0.5)
-            self.keep_alive("Et un", chance, self.guess, scale=1.08)
+    def beat_12_sous_tes_yeux(self) -> None:
+        # Les trois fiches restent en place : elles deviennent les réponses des trois assistants.
+        pictures = [logo(n, 0.92).move_to((-2.75, box.get_y(), 0)) for n, box in zip(LOGOS, self.sheets, strict=True)]
+        answers = [bricks(-2.0, 2.35, box.get_y(), 20 + k) for k, box in enumerate(self.sheets)]
+        rows = [[Word(w, AMBER, 52) for w in line.split()] for line in ("Chaque mot", "est choisi", "sous tes yeux")]
+        sentence = [word for row in rows for word in row]
+        for word, place in zip(sentence, lay(rows, 52, [1.15, -0.35, -1.85]).values(), strict=True):
+            word.move_to(place)
 
-            # Le mot est écrit, la case avance.
-            self.until("Et un", lead=0.0)
-            home = self.slot.fresh().move_to(self.slot)
-            lait = self.guess
-            places = lay([self.words[:3], [self.words[3], lait, self.slot]], BIG, HOOK_Y)
-            written = [*self.words, lait]
-            starts = {id(m): m.fresh().move_to(m[0]) for m in self.words}
-            self.sfx("swish", gain=-15)
+        def written(words: list[Word]) -> list[Animation]:
+            return [morph(w, w.fresh(tint=CYAN).move_to(w[0])) for w in words]
+
+        def fall(words: list[Word]) -> LaggedStart:
+            return LaggedStart(*(FadeIn(w, shift=0.6 * DOWN, rate_func=EASE_OUT) for w in words), lag_ratio=0.5)
+
+        with self.say(VOIX[12]):
             self.play(
-                *(morph(m, places[id(m)]) for m in (*self.words, self.slot)),
-                morph(lait, lait.fresh(tint=CYAN).move_to(places[id(lait)][0])),
-                FadeOut(chance, shift=0.3 * DOWN),
+                *self.swap_title(Badge("La réponse s'affiche", CYAN, 36)),
+                LaggedStart(*(pulse(t, 1.04) for t in self.texts), lag_ratio=0.3),
                 run_time=0.6,
             )
-            self.until("un mot après", lead=0.1)
-            for k in range(5):
-                self.sfx("tick", time_offset=0.16 * k, gain=-17)
-            self.play(LaggedStart(*(hop(w, 0.2) for w in (*written, self.slot)), lag_ratio=0.25), run_time=1.1)
-            # Retour à la première image : la vidéo boucle.
-            self.sfx("chime_warm", gain=-12)
+            self.keep_alive("ChatGPT{tchatte-gé-pé-té}", *self.texts, scale=1.04)
+            for k, cue in enumerate(("ChatGPT{tchatte-gé-pé-té}", "Claude", "Gemini{gémini}")):
+                self.until(cue, lead=0.15)
+                self.sfx("pop", gain=-15)
+                self.play(
+                    *(FadeOut(m, rate_func=EARLY) for m in self.texts[k]),
+                    FadeIn(pictures[k], scale=0.4, rate_func=LATE),
+                    LaggedStart(*(FadeIn(b) for b in answers[k][:3]), lag_ratio=0.5, rate_func=LATE),
+                    *(pulse(m, 1.1) for m in pictures[:k]),
+                    run_time=0.45,
+                )
+            self.until("s'affiche", lead=0.1)
+            run = self.rt_to("chaque mot", 0.65)
+            for k in range(6):
+                self.sfx("tick", time_offset=run * k / 6, gain=-18)
             self.play(
-                *self._lift(rate_func=EASE_OUT),
-                *(morph(w, starts[id(w)]) for w in self.words),
-                morph(self.slot, home),
-                run_time=0.7,
+                *(LaggedStart(*(FadeIn(b, shift=0.15 * DOWN) for b in a[3:]), lag_ratio=0.6) for a in answers),
+                *(self.loop[k].animate(rate_func=there_and_back).set_color(AMBER) for k in (0, 2, 4)),
+                run_time=run,
+            )
+            self.keep_alive("chaque mot", *pictures, scale=1.1)
+
+            # La phrase s'écrit comme elle le dit : un mot après l'autre.
+            self.until("chaque mot", lead=0.5)
+            self.sfx("clack", time_offset=0.35, gain=-16)
+            self.play(
+                *(FadeOut(m, rate_func=EARLY) for m in (*self.sheets, *answers, self.loop)),
+                *(m.animate.scale(1.05).move_to((SAFE_X + 1.55 * (k - 1), 2.75, 0)) for k, m in enumerate(pictures)),
+                *self.swap_title(Badge("Un mot à la fois", EMERALD, 36)),
+                LaggedStart(*(FadeIn(w, shift=0.6 * DOWN) for w in rows[0]), lag_ratio=0.4, rate_func=LATE),
+                run_time=self.rt_to("est choisi", 1.0, low=0.5, high=0.75),
+            )
+            self.until("est choisi", lead=0.1)
+            self.sfx("clack", time_offset=0.15, gain=-16)
+            self.play(fall(rows[1]), *written(rows[0]), run_time=self.rt_to("sous tes", 0.9, high=0.5))
+            self.until("sous tes", lead=0.1)
+            self.sfx("clack", time_offset=0.15, gain=-16)
+            self.play(fall(rows[2]), *written(rows[1]), run_time=0.6)
+            self.sfx("chime_warm", gain=-12)
+            self.play(*written(rows[2][:2]), pulse(rows[2][2], 1.12), run_time=0.4)
+            self.play(
+                LaggedStart(*(hop(w, 0.16) for w in sentence), lag_ratio=0.12),
+                LaggedStart(*(pulse(m, 1.15) for m in pictures), lag_ratio=0.25),
+                run_time=0.8,
             )
