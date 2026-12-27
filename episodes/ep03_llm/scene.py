@@ -81,18 +81,18 @@ from core.theme import (
 )
 
 VOIX = {
-    1: "Complète cette phrase : le chat boit du… quoi ? Du lait ! Tu viens de deviner le mot suivant, comme ChatGPT{tchatte-gé-pé-té}.",
-    2: "Derrière ChatGPT{tchatte-gé-pé-té}, Claude ou Gemini{gémini}, il y a un LLM, un grand modèle de langage. Il devine un mot, l'ajoute, et recommence.",
+    1: "Complète cette phrase : le chat boit du… quoi ? Du lait ! Tu viens de deviner le mot suivant, comme ChatGPT{chatte-gé-pé-té}.",
+    2: "Derrière ChatGPT{chatte-gé-pé-té}, Claude ou Gemini{gémini}, il y a un LLM, un grand modèle de langage. Il devine un mot, l'ajoute, et recommence.",
     3: "Tu poses une question ? Le LLM devine le premier mot de la réponse, puis le suivant, jusqu'à la fin.",
     4: "Mais comment fait-il pour deviner ? Il regarde tous les mots déjà écrits, puis donne des points à chaque mot qui pourrait suivre.",
     5: "Ensuite, il tire un mot au sort. Plus un mot a de points, plus il a de chances de sortir. Cette chance s'appelle sa probabilité : ses points, divisés par le total des points.",
     6: "Ces points viennent d'un calcul : chaque mot déjà écrit devient un vecteur, en gros une liste de nombres. Ces vecteurs sont combinés à des milliards de réglages internes.",
-    7: "Ces réglages se font pendant l'entraînement. Le LLM lit le début de milliards de phrases, et devine le mot suivant. À chaque erreur, on corrige un peu les réglages.",
+    7: "Ces réglages se font pendant l'entraînement. Le LLM{èlèlème} lit le début de milliards de phrases, et devine le mot suivant. À chaque erreur, on corrige un peu les réglages.",
     8: "Reprends notre phrase. Disons que lait a sept points, café deux, et jus un seul. Sept points sur un total de dix : lait a soixante-dix pour cent de chances.",
     9: "Au tirage, lait sort souvent, mais pas toujours : c'est pour ça que la même question peut donner deux réponses différentes.",
     10: "Maintenant, change un seul mot : le prof boit du… Les points bougent, et café passe en tête ! Chaque mot déjà écrit compte.",
-    11: "Ici, on compare trois mots. Un vrai LLM{elle-elle-emme} en compare des dizaines de milliers, à chaque étape. Recette, traduction, poème : tout s'écrit comme ça.",
-    12: "Voilà pourquoi la réponse de ChatGPT{tchatte-gé-pé-té}, Claude ou Gemini{gémini} s'affiche petit à petit : chaque mot est choisi sous tes yeux.",
+    11: "Ici, on compare trois mots. Un vrai LLM en compare des dizaines de milliers, à chaque étape. Recette, traduction, poème : tout s'écrit comme ça.",
+    12: "Voilà pourquoi la réponse de ChatGPT{chatte-gé-pé-té}, Claude ou Gemini{gémini} s'affiche petit à petit : chaque mot est choisi sous tes yeux.",
 }
 
 ACTES = {
@@ -324,7 +324,7 @@ class Ep03Llm(ShortScene):
             self.keep_alive("Il devine", *(b[1] for b in brands), scale=1.15)
 
             # La boucle : deviner, ajouter, recommencer.
-            self.until("Il devine", lead=0.35)
+            self.until("Il devine", lead=0.25)
             loop = chain("deviner", "ajouter", "recommencer", size=27, buff=0.12)
             lait, self.guess = self.guess, None
             line, lines = [*self.words, lait], [PHRASE_Y, -0.05]
@@ -622,7 +622,7 @@ class Ep03Llm(ShortScene):
             )
             count = self._counter("1")
             self.play(FadeIn(count, shift=0.2 * UP), *self.panel.tune(10), run_time=0.5)
-            self.keep_alive("Le LLM", self.panel, scale=1.03)
+            self.keep_alive("Le LLM{èlèlème}", self.panel, scale=1.03)
             self.until("lit le début", lead=0.1)
             for k, value in enumerate(("1 000", "1 000 000", "des milliards")):
                 self.sfx("tick", gain=-16)
@@ -999,8 +999,8 @@ class Ep03Llm(ShortScene):
                 LaggedStart(*(pulse(t, 1.04) for t in self.texts), lag_ratio=0.3),
                 run_time=0.6,
             )
-            self.keep_alive("ChatGPT{tchatte-gé-pé-té}", *self.texts, scale=1.04)
-            for k, cue in enumerate(("ChatGPT{tchatte-gé-pé-té}", "Claude", "Gemini{gémini}")):
+            self.keep_alive("ChatGPT{chatte-gé-pé-té}", *self.texts, scale=1.04)
+            for k, cue in enumerate(("ChatGPT{chatte-gé-pé-té}", "Claude", "Gemini{gémini}")):
                 self.until(cue, lead=0.15)
                 self.sfx("pop", gain=-15)
                 self.play(

@@ -47,7 +47,8 @@ Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 et 2. Un n
 | Pas assez dynamique | Aucun moment figé de plus de 1,5 s. Une image qui bouge à chaque groupe de mots | `controle.py` |
 | Phrases qui s'enchaînent sans respirer | Arrêt marqué après chaque question, chaque longue phrase et chaque fin de beat | automatique (`core/sync.py`) |
 | « tout les faire tomber » au lieu de « touSS » | Imposer la prononciation des mots ambigus : `tous{tousse} les faire tomber` | `controle.py` les liste |
-| « LLM » prononcé « elle elle amme » : la voix lit `emme` comme dans « femme » | **Un sigle courant s'écrit tel quel** (`LLM`), sans prononciation imposée. Ne plus écrire `emme` dans une prononciation | `controle.py` les liste |
+| « LLM » prononcé « elle elle amme », puis haché « L - L - M » | **Un sigle se dit d'un seul souffle.** Jamais `emme` (lu comme dans « femme »), jamais de tirets entre les lettres. Mesurer l'audio : aucun silence entre les lettres | `controle.py` liste les écritures à risque |
+| « tchat GPT » : un « t » devant le « ch » | `ChatGPT{chatte-gé-pé-té}` | `controle.py` |
 | Marques citées en texte seul (ChatGPT, Claude, Gemini) | **Montrer le logo, avec le nom dessous.** Tracés dans `assets/logos/`, en couleur `TEXT` ; carte prête dans `episodes/ep03_llm/phrase.py` (`brand`) | relecture |
 
 ### Ce qui a plu, à refaire

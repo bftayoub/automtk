@@ -5,7 +5,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 
 **Un seul support visuel** : la phrase « Le chat boit du ___ », sa case vide et ses dix points. La conclusion ne la rejoue pas : elle montre les réponses de ChatGPT, Claude et Gemini qui s'écrivent.
 
-**« LLM »** : écrire le sigle tel quel. La prononciation imposée `elle-elle-emme` donne « elle elle amme » (comme dans « femme »). Elle reste au beat 11, dont l'audio payé est juste.
+**Prononciations** : « LLM » se dit d'un seul souffle, sans silence entre les lettres. Pas de tirets dans son écriture : `elle-elle-emme` le hache et donne « amme ». « ChatGPT » commence par « ch », pas « tch ».
 
 **Couleurs**
 - `CYAN` : les mots déjà écrits, et leurs vecteurs
@@ -20,7 +20,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 ## ACTE 1 — L'accroche
 
 ### Beat 01 — La phrase à compléter
-> Complète cette phrase : le chat boit du… quoi ? Du lait ! Tu viens de deviner le mot suivant, comme ChatGPT{tchatte-gé-pé-té}.
+> Complète cette phrase : le chat boit du… quoi ? Du lait ! Tu viens de deviner le mot suivant, comme ChatGPT{chatte-gé-pé-té}.
 
 - **Visuel :** la phrase `CYAN` bouge dès la frame 1, la case vide clignote. « café » et « jus » passent en gris, puis « lait » `AMBER` tombe dans la case. Une grande carte avec le logo de ChatGPT apparaît.
 - **SFX :** `pop`, `tick`, `clack`
@@ -30,7 +30,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 ## ACTE 2 — L'idée, avec la même phrase
 
 ### Beat 02 — C'est quoi, un LLM ?
-> Derrière ChatGPT{tchatte-gé-pé-té}, Claude ou Gemini{gémini}, il y a un LLM, un grand modèle de langage. Il devine un mot, l'ajoute, et recommence.
+> Derrière ChatGPT{chatte-gé-pé-té}, Claude ou Gemini{gémini}, il y a un LLM, un grand modèle de langage. Il devine un mot, l'ajoute, et recommence.
 
 - **Visuel :** trois cartes avec les logos de ChatGPT, Claude et Gemini se rejoignent dans une carte « LLM », elle-même dans un grand cadre « IA ». Puis « lait » devient `CYAN`, la case avance, et « dans », « la », « cuisine » tombent. Équation : deviner → ajouter → recommencer.
 - **SFX :** `pop`, `clack`, `swish`
@@ -64,7 +64,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 - **SFX :** `swish`, `tick`, `pop`
 
 ### Beat 07 — L'entraînement
-> Ces réglages se font pendant l'entraînement. Le LLM lit le début de milliards de phrases, et devine le mot suivant. À chaque erreur, on corrige un peu les réglages.
+> Ces réglages se font pendant l'entraînement. Le LLM{èlèlème} lit le début de milliards de phrases, et devine le mot suivant. À chaque erreur, on corrige un peu les réglages.
 
 - **Visuel :** les curseurs sont déréglés. Le LLM propose « jus », puis « café » : `CORAL`. À chaque erreur les curseurs bougent, et des points passent vers « lait », qui finit en `EMERALD`.
 - **SFX :** `thud`, `tick`, `lock_click`
@@ -92,13 +92,13 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 - **SFX :** `swish`, `clack`
 
 ### Beat 11 — Un vrai LLM
-> Ici, on compare trois mots. Un vrai LLM{elle-elle-emme} en compare des dizaines de milliers, à chaque étape. Recette, traduction, poème : tout s'écrit comme ça.
+> Ici, on compare trois mots. Un vrai LLM en compare des dizaines de milliers, à chaque étape. Recette, traduction, poème : tout s'écrit comme ça.
 
 - **Visuel :** trois barres, puis une forêt de barres et un compteur, avec la mention « et morceaux de mots ». Trois textes s'écrivent mot par mot.
 - **SFX :** `whoosh_soft`, `tick`
 
 ### Beat 12 — Sous tes yeux
-> Voilà pourquoi la réponse de ChatGPT{tchatte-gé-pé-té}, Claude ou Gemini{gémini} s'affiche petit à petit : chaque mot est choisi sous tes yeux.
+> Voilà pourquoi la réponse de ChatGPT{chatte-gé-pé-té}, Claude ou Gemini{gémini} s'affiche petit à petit : chaque mot est choisi sous tes yeux.
 
 - **Visuel :** les trois fiches restent et deviennent les réponses de ChatGPT, Claude et Gemini : leur logo, et des lignes de mots qui s'écrivent. Puis les logos montent, et la phrase « Chaque mot est choisi sous tes yeux » s'écrit en grand, au rythme de la voix.
 - **SFX :** `pop`, `tick`, `clack`, `chime_warm`
