@@ -205,12 +205,12 @@ def main() -> None:
     service, ear = _build_elevenlabs_service(), Ear()
     beats = _spoken_lines((args.episode / "script.md").read_text())
     starts = video_starts([re.sub(r"\{[^{}]*\}", "", b) for b in beats])
-    problems, clips = [], AudioSegment.empty()
+    problems, missing, clips = [], [], AudioSegment.empty()
     for number, (beat, start) in enumerate(zip(beats, starts, strict=True), 1):
         spoken = " ".join(_spoken(beat).split())
         path = service._audio_path(service._input_data(spoken))
         if not path.is_file():
-            print(f"beat {number:2d} : pas encore de voix payée")
+            missing.append(number)
             continue
         edited = path.with_name(f"{path.stem}_montage.wav")
         path = edited if edited.is_file() and not args.original else path
@@ -238,16 +238,20 @@ def main() -> None:
             print(f"    {clip_at}  {word:12s} {around}{'   <- ' + ' ; '.join(found) if found else ''}")
             problems += [f"beat {number}, {clip_at} : {p}" for p in found]
             clips += audio[max(int(1000 * begin) - 900, 0) : int(1000 * end) + 900] + AudioSegment.silent(500)
+    if len(missing) == len(beats):
+        sys.exit("Rien n'a été vérifié : aucune voix payée en cache pour cet épisode.")
     if args.extrait and len(clips):
         target = ROOT / "media" / "export" / f"{args.episode.resolve().name}_mots_a_ecouter.mp3"
         target.parent.mkdir(parents=True, exist_ok=True)
         clips.export(target, format="mp3")
         print(f"\nÀ faire écouter : {target.relative_to(ROOT)} ({len(clips) / 1000:.0f} s)")
+    if missing:
+        print(f"\nNON VÉRIFIÉS, sans voix payée en cache : beats {', '.join(map(str, missing))}")
     print(
         "\nÀ CORRIGER :" if problems else "\nAucun défaut de prononciation mesuré. Lire quand même les sons ci-dessus."
     )
     print(*(f"  - {p}" for p in problems), sep="\n")
-    sys.exit(bool(problems))
+    sys.exit(bool(problems or missing))
 
 
 if __name__ == "__main__":

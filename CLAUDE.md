@@ -332,6 +332,7 @@ Claude n'entend pas la voix. Sur l'épisode 3, deux rendus finaux sont partis av
 | « tous » seul (« touSS ») ; devant un nom, il reste « tou » | `tous{tousse}` | |
 | « plus » d'une addition ou d'une quantité | `plus{plusse}` | |
 | « sens » | `sens{sanse}` | |
+| « fils », « os » | selon le sens (« fiSS » ou « fil », « oSS » ou « o ») : à vérifier à chaque fois | |
 | lettre n | `n` seul : `self.say` le lit `ènne` | |
 | points et vecteurs | `AB{a-bé}`, `BC{bé-cé}`, `AC{a-cé}`, `N{ènne}` | `M{emme}` : « amme », comme dans « femme » |
 | LLM, et tout sigle courant | `LLM` tel quel, dit d'un seul souffle | des tirets entre les lettres : ils hachent le sigle |
