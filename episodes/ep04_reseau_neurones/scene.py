@@ -329,7 +329,8 @@ class Ep04ReseauNeurones(ShortScene):
                 run_time=0.9,
             )
             self.remove(*drops)
-            self.keep_alive("La couche de sortie", picture)
+            if (left := self.time_to("La couche de sortie") - 0.45) > 0.3:
+                self.play(pulse(picture, 1.07), run_time=min(left, 1.2))
             self.until("La couche de sortie", lead=0.4)
             for k in range(3):
                 self.play(*net.flashes(k), *(net.lit(k + 1) if k < 2 else []), run_time=0.2, rate_func=EASE_OUT)
