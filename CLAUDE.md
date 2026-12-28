@@ -12,7 +12,7 @@ Vidéos verticales 9:16 en Manim Community et ElevenLabs. Ces règles sont perma
 | `core/sync.py` | `SpeechClock` : retrouve l'instant où chaque mot est prononcé ; `WithPauses` : respirations |
 | `config/manim_dev.cfg`, `config/manim_prod.cfg` | Rendus 540×960 à 30 fps et 1080×1920 à 60 fps |
 | `scripts/controle.py` | Contrôle automatique d'un script (durée mesurée) ou d'un rendu dev, avec planches d'images |
-| `scripts/prononciation.py` | Vérifie les sons de la voix payée, gratuitement : mots à risque, sigles hachés, « tch » |
+| `scripts/prononciation.py` | Vérifie les sons de la voix payée, gratuitement : mots à risque, sigles hachés, « tch », accent étranger |
 | `scripts/export_final.py` | Fichiers à publier : volume sonore, sous-titres, archive de la voix |
 | `assets/sfx/` | SFX, régénérables avec `python scripts/generate_sfx.py` |
 | `assets/logos/` | Logos ChatGPT, Claude et Gemini, en tracés d'une seule couleur |
@@ -22,7 +22,7 @@ Vidéos verticales 9:16 en Manim Community et ElevenLabs. Ces règles sont perma
 
 ## 0. Retours déjà reçus : les appliquer dès la première version
 
-Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 à 3. Un nouvel épisode ne doit en reproduire aucun. Chaque nouveau retour de l'utilisateur s'ajoute ici. En cas de contradiction, ce bloc prime sur les suivants.
+Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 à 4. Un nouvel épisode ne doit en reproduire aucun. Chaque nouveau retour de l'utilisateur s'ajoute ici. En cas de contradiction, ce bloc prime sur les suivants.
 
 ### Écriture
 
@@ -69,6 +69,12 @@ Ce que l'épisode 3 ajoute, pour un sujet « comment ça marche » :
 - **Le même objet porte tout** : la phrase, sa case vide et dix points qui changent de place, de l'accroche au calcul.
 - **La conclusion explique une chose déjà vue** par tout le monde (la réponse qui s'affiche petit à petit).
 
+Ce que l'épisode 4 ajoute, pour un sujet « c'est quoi X ? » (script accepté au cinquième essai, vidéo jugée parfaite dès la première version) :
+
+- **L'objet lui-même est à l'écran du début à la fin**, d'abord entier, puis une de ses parties agrandie, puis entier de nouveau.
+- **Chaque mot du cours arrive avec le geste qu'il désigne** : un poids épaissit un lien, un biais relève la jauge, l'erreur remplit une barre.
+- **La même image explique ce qui se passerait sans une étape** (sans activation, les couches s'écrasent en une seule).
+
 ### Façon de travailler
 
 - **Une modification demandée = cette modification seulement.** Ne toucher à rien d'autre, et ne montrer que les lignes qui changent.
@@ -110,7 +116,7 @@ Chaque script doit être 100 % fluide et compréhensible, même pour un élève 
 
 ### Référence de qualité
 
-Avant d'écrire tout nouveau script, relire `episodes/ep02_vecteurs/script.md` : c'est le modèle de référence (clarté, rythme, séparation des 4 actes, accessibilité). Pour un sujet « comment ça marche », lire aussi `episodes/ep03_llm/script.md`. `episodes/ep01_recurrence/script.md` reste utile pour une démonstration pas à pas, mais sa mise en route est trop longue (43 s avant l'Acte 3) et il utilise deux supports visuels : ne pas l'imiter sur ces deux points.
+Avant d'écrire tout nouveau script, relire `episodes/ep02_vecteurs/script.md` : c'est le modèle de référence (clarté, rythme, séparation des 4 actes, accessibilité). Pour un sujet « comment ça marche », lire aussi `episodes/ep03_llm/script.md` ; pour un « c'est quoi X ? », `episodes/ep04_reseau_neurones/script.md`. `episodes/ep01_recurrence/script.md` reste utile pour une démonstration pas à pas, mais sa mise en route est trop longue (43 s avant l'Acte 3) et il utilise deux supports visuels : ne pas l'imiter sur ces deux points.
 
 ### Structure obligatoire en 4 actes étanches (ne jamais mélanger les couches)
 
@@ -223,6 +229,7 @@ Le contrôle automatique ne les voit pas : les chercher sur les planches.
 - **Carte vide qui attend son texte** : écrire le contenu dès que la voix nomme la carte, et garder l'ancien texte jusqu'à l'arrivée du nouveau.
 - **Mot qui se déforme en voyageant** d'un endroit à l'autre : le départ et l'arrivée doivent avoir exactement les mêmes lettres, sans virgule en plus.
 - **Objet clignotant qui reste visible quand il devrait disparaître** : le faire clignoter par l'épaisseur du trait, pas par l'opacité.
+- **Image (`ImageMobject`)** : elle va dans un `Group`, pas un `VGroup`, et ne supporte pas `become` : utiliser `place` de l'épisode 4. Recadrer une capture d'écran avant de s'en servir (logos, boutons, messages).
 - **Étiquette trop petite** : regarder une image à 540 pixels de large, la taille d'un téléphone. S'il faut plisser les yeux, agrandir ou enlever du texte.
 
 ### Squelette d'un épisode
@@ -277,6 +284,7 @@ class NomEpisode(ShortScene):
 - Rendre plusieurs parties en même temps, chacune avec son `--media_dir`. Si l'une échoue sur `JSONDecodeError`, la relancer : deux rendus ont touché le cache de la voix gratuite au même instant.
 - `episodes/ep02_vecteurs/fleches.py` contient des pièces réutilisables pour la géométrie : quadrillage, flèche redessinable, colonne de coordonnées, lettre sur pastille, vue 3D.
 - `episodes/ep03_llm/phrase.py` contient des pièces pour les textes et les probabilités : mots sur tuiles, case vide, blocs de points, tirage au sort, curseurs de réglage, vecteurs, bulle, étapes reliées par des flèches, cartes avec logo.
+- `episodes/ep04_reseau_neurones/reseau.py` contient des pièces pour les réseaux et les courbes : réseau en couches dont les liens sont les poids, neurone agrandi avec sa jauge, courbe avec un point qui la lit, pente d'erreur et sa bille, photo en pixels, carte avec image.
 
 ### SFX
 
@@ -348,7 +356,7 @@ Ajouter ici chaque nouveau mot, une fois jugé bon à l'écoute.
 
 1. **Avec le script**, donner à l'utilisateur la liste des mots à risque et la prononciation prévue. Il corrige avant de payer.
 2. **Payer d'abord les passages à risque**, un par un, et les mesurer avant de payer le reste. `ACTES=2 AUDIO_MODE=prod manim …` ne génère que la voix de la partie 2.
-3. **Vérifier** avec `python scripts/prononciation.py episodes/<ep> --extrait`. Il n'appelle pas ElevenLabs. Lire les sons entendus de tous les beats, pas seulement les alertes : le script ne mesure que les sigles et les « ch ».
+3. **Vérifier** avec `python scripts/prononciation.py episodes/<ep> --extrait`. Il n'appelle pas ElevenLabs. Lire les sons entendus de tous les beats, pas seulement les alertes : le script ne mesure que les sigles, les « ch » et les « r » roulés.
 4. **Réparer** : si une autre prise du même mot est réussie, la monter gratuitement, en coupant dans les silences (modèle : `episodes/ep03_llm/montage_voix.py`). Sinon, changer l'écriture et demander l'accord pour ce passage seulement.
 5. **Faire écouter** à l'utilisateur l'extrait `media/export/<ep>_mots_a_ecouter.mp3`, avant le rendu final. S'il a déjà donné son feu vert pour la suite et que toutes les mesures sont bonnes, continuer sans attendre et joindre l'extrait à la livraison.
 
