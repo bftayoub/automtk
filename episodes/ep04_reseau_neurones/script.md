@@ -33,7 +33,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 ### Beat 01 — À quoi ça sert
 > Reconnaître un visage, traduire un texte, répondre à une question : derrière, il y a un réseau de neurones. Voici comment il est construit.
 
-- **Visuel :** trois cartes apparaissent l'une après l'autre (un visage, une traduction, une question). Elles montent, et le même réseau se dessine derrière elles.
+- **Visuel :** trois cartes apparaissent l'une après l'autre : un visage (`visage.png`, le chat barbu choisi par l'utilisateur), une traduction, une question. Elles montent, et le même réseau se dessine derrière elles.
 - **SFX :** `pop`, `whoosh_soft`
 
 ---

@@ -1,17 +1,19 @@
 """Pièces de l'épisode 4 : réseau en couches, neurone agrandi, courbes, photo en pixels, cartes."""
 
+from pathlib import Path
+
 import numpy as np
 from manim import (
     DOWN,
     LEFT,
-    PI,
     RIGHT,
     UP,
-    Arc,
     Arrow,
     Circle,
     DashedLine,
     Dot,
+    Group,
+    ImageMobject,
     Line,
     ManimColor,
     MathTex,
@@ -477,17 +479,11 @@ def photo(size: float = 1.5) -> VGroup:
     return VGroup(frame, pixels).set_z_index(4)
 
 
-def face(size: float = 1.0) -> VGroup:
-    head = Circle(0.5, stroke_color=CYAN, stroke_width=6, fill_color=shade(CYAN, 0.75), fill_opacity=1)
-    eyes = VGroup(*(Dot((x, 0.1, 0), radius=0.07, color=CYAN) for x in (-0.17, 0.17)))
-    smile = Arc(radius=0.24, start_angle=PI + 0.5, angle=PI - 1.0, stroke_color=CYAN, stroke_width=6)
-    return VGroup(head, eyes, smile.move_to((0, -0.2, 0))).scale(size)
-
-
-def task(kind: str) -> VGroup:
+def task(kind: str) -> Group:
     """Carte d'une tâche : une image, et son nom dessous."""
     if kind == "visage":
-        picture = face(1.05)
+        picture = ImageMobject(str(Path(__file__).with_name("visage.png")))
+        picture.scale_to_fit_width(1.6)
     elif kind == "texte":
         picture = VGroup(bold("chat", 33, CYAN), bold("↓", 30, MUTED), bold("cat", 33, CYAN)).arrange(DOWN, buff=0.1)
     else:
@@ -514,4 +510,4 @@ def task(kind: str) -> VGroup:
         stroke_width=3,
     )
     name = bold(kind, 27, TEXT)
-    return VGroup(box, picture.move_to((0, 0.27, 0)), name.move_to((0, -0.78, 0))).set_z_index(4)
+    return Group(box, picture.move_to((0, 0.24, 0)), name.move_to((0, -0.82, 0))).set_z_index(4)

@@ -22,6 +22,7 @@ from manim import (
     FadeIn,
     FadeOut,
     Flash,
+    Group,
     GrowArrow,
     LaggedStart,
     Mobject,
@@ -171,16 +172,16 @@ class Ep04ReseauNeurones(ShortScene):
     # ========================= ACTE 1 : l'accroche =========================
 
     def beat_01_hook(self) -> None:
-        cards = VGroup(*(task(kind) for kind in ("visage", "texte", "question")))
+        cards = Group(*(task(kind) for kind in ("visage", "texte", "question")))
         models = cards.copy()
 
-        def row(count: int, scale: float) -> VGroup:
+        def row(count: int, scale: float) -> Group:
             """Les `count` premières cartes, centrées à l'écran."""
             return models[:count].copy().arrange(RIGHT, buff=0.14).scale(scale).move_to((SAFE_X, 0.4, 0))
 
         self.net = net = Net()
         self.title = Badge("Réseau de neurones", CYAN, 40).move_to((SAFE_X, 4.5, 0))
-        cards[0].become(row(1, 1.9)[0])
+        place(cards[0], row(1, 1.9)[0])
         self.add(self.title, cards[0])
         with self.say(VOIX[1]):
             self.sfx("pop")
@@ -189,9 +190,9 @@ class Ep04ReseauNeurones(ShortScene):
                 self.until(words, lead=0.15)
                 self.sfx("pop")
                 places = row(k + 1, scale)
-                cards[k].become(places[k])
+                place(cards[k], places[k])
                 self.play(
-                    *(Transform(cards[m], places[m]) for m in range(k)), FadeIn(cards[k], scale=0.5), run_time=0.45
+                    *(place(cards[m].animate, places[m]) for m in range(k)), FadeIn(cards[k], scale=0.5), run_time=0.45
                 )
                 self.play(pulse(cards[k][1], 1.12), run_time=0.45)
             self.until("derrière", lead=0.25)
@@ -218,7 +219,7 @@ class Ep04ReseauNeurones(ShortScene):
 
     def beat_02_calcul(self) -> None:
         net = self._resume_net(weighed=False)
-        cards = getattr(self, "cards", VGroup())
+        cards = getattr(self, "cards", Group())
         center = np.array([-0.65, -0.95, 0])
         box = (
             RoundedRectangle(
@@ -1061,7 +1062,7 @@ class Ep04ReseauNeurones(ShortScene):
             )
             self._whole(net)
             self.net = net
-            cards = VGroup(*(task(kind) for kind in ("visage", "texte", "question")))
+            cards = Group(*(task(kind) for kind in ("visage", "texte", "question")))
             cards.arrange(RIGHT, buff=0.14).scale(0.8).move_to((SAFE_X, 2.75, 0))
             pace = max(0.95 * self.time_to("dans ses poids") - 0.2, 0.6) / 3
             for k in range(3):
@@ -1083,6 +1084,11 @@ class Ep04ReseauNeurones(ShortScene):
                 *(f for k in range(3) for f in net.flashes(k, AMBER, width=9)),
                 run_time=1.0,
             )
+
+
+def place(mob, spot: Mobject):
+    """Met `mob` (ou `mob.animate`) à la taille et à la place de `spot`. Une image ne supporte pas `become`."""
+    return mob.scale_to_fit_width(spot.width).move_to(spot)
 
 
 def AnimationPair(first: Animation, second: Animation) -> Animation:
