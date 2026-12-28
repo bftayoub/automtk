@@ -268,7 +268,7 @@ class Ep04ReseauNeurones(ShortScene):
             )
             self.remove(*numbers)
             self.until("une réponse", lead=0.15)
-            answer = bold("réponse", 30, EMERALD).move_to((1.85, -0.95, 0))
+            answer = bold("réponse", 28, EMERALD).move_to((1.88, -0.95, 0))
             self.sfx("pop")
             self.play(FadeIn(answer, shift=0.9 * RIGHT), *self._grow(eq, 3, 5), pulse(box, 1.04), run_time=0.6)
             self.keep_alive("Entre les deux", answer, scale=1.12)
@@ -330,9 +330,9 @@ class Ep04ReseauNeurones(ShortScene):
             )
             self.remove(*drops)
             self.keep_alive("La couche de sortie", picture)
-            self.until("La couche de sortie", lead=0.2)
+            self.until("La couche de sortie", lead=0.4)
             for k in range(3):
-                self.play(*net.flashes(k), *(net.lit(k + 1) if k < 2 else []), run_time=0.22, rate_func=EASE_OUT)
+                self.play(*net.flashes(k), *(net.lit(k + 1) if k < 2 else []), run_time=0.2, rate_func=EASE_OUT)
             self.sfx("pop")
             self.play(
                 FadeIn(net_frame := net.frame(3, color=EMERALD), scale=1.15),
@@ -342,7 +342,7 @@ class Ep04ReseauNeurones(ShortScene):
                 run_time=0.5,
             )
             self.until("donne la réponse", lead=0.0)
-            self.play(FadeIn(answer, shift=0.7 * UP), run_time=0.45)
+            self.play(FadeIn(answer, shift=0.7 * UP), run_time=0.4)
             self.keep_alive("Au milieu", answer, scale=1.12)
             self.until("Au milieu", lead=0.2)
             self.sfx("swish")
@@ -407,7 +407,12 @@ class Ep04ReseauNeurones(ShortScene):
                 run_time=0.9,
             )
             self.remove(*balls)
-            self.until("a un poids", lead=0.35)
+            self.until("chaque lien", lead=0.1)
+            self.play(
+                *(ShowPassingFlash(link.copy().set_stroke(TEXT, 9), time_width=0.6) for link in big.links),
+                run_time=self.rt_to("a un poids", 0.6, high=0.6),
+            )
+            self.until("a un poids", lead=0.3)
             self.tags = VGroup(*(tagged(f"w_{n}", AMBER).move_to(big.spot(k, 0.34)) for k, n in enumerate(big.NAMES)))
             self.sfx("pop")
             self.play(
@@ -699,19 +704,19 @@ class Ep04ReseauNeurones(ShortScene):
                 *self._out(getattr(self, "extras", VGroup())),
                 Transform(net, full),
                 *self.swap_title(Badge("Le trajet complet", CYAN, 40)),
-                run_time=0.8,
+                run_time=0.7,
             )
             self._whole(net)
-            self.play(*net.lit(0), *self._grow(eq, 0, 1), run_time=0.4)
-            self.play(*net.flashes(0), *net.lit(1), run_time=0.5)
+            self.play(*net.lit(0), *self._grow(eq, 0, 1), run_time=0.3)
+            self.play(*net.flashes(0), *net.lit(1), run_time=0.4)
             self.until("chaque neurone", lead=0.1)
             hero = net.cols[1][1]
             self.sfx("pop")
-            self.play(pulse(hero, 1.5), Flash(hero, color=CYAN, flash_radius=0.4, line_length=0.16), run_time=0.5)
+            self.play(pulse(hero, 1.5), Flash(hero, color=CYAN, flash_radius=0.4, line_length=0.16), run_time=0.4)
             self.until("envoie", lead=0.05)
             self.sfx("swish")
             fan = range(5, 10)
-            self.play(*net.flashes(1, only=fan, width=9), *net.lit(2), *self._grow(eq, 1, 3), run_time=0.8)
+            self.play(*net.flashes(1, only=fan, width=9), *net.lit(2), *self._grow(eq, 1, 3), run_time=0.7)
             self.until("à toute la couche", lead=0.0)
             self.play(LaggedStart(*(pulse(n, 1.3) for n in net.cols[2]), lag_ratio=0.15), run_time=0.6)
             self.play(*net.flashes(1), run_time=0.6)
@@ -734,18 +739,18 @@ class Ep04ReseauNeurones(ShortScene):
                 *self._out(getattr(self, "extras", VGroup())),
                 *net.calm(),
                 *self.swap_title(Badge("Des poids au hasard", AMBER, 40)),
-                run_time=0.6,
+                run_time=0.5,
             )
-            self.until("les poids", lead=0.1)
+            self.until("les poids", lead=0.2)
             values = VGroup()
-            for seed in (31, 32, 33, RANDOM):
+            for seed in (31, 32, RANDOM):
                 self.sfx("tick", gain=-15)
                 old, values = values, self._draw_weights(seed)
                 self.play(
                     net.retune(net.weights(seed)),
                     *(FadeOut(v, shift=0.25 * DOWN, rate_func=EARLY) for v in old),
                     *(FadeIn(v, shift=0.25 * DOWN, rate_func=LATE if len(old) else SMOOTH) for v in values),
-                    run_time=0.4,
+                    run_time=self.rt_to("donc la réponse", 0.3, high=0.6),
                 )
             self.until("donc la réponse", lead=0.5)
             self.sfx("pop")
@@ -939,9 +944,9 @@ class Ep04ReseauNeurones(ShortScene):
                 self.play(
                     *(self._out(getattr(self, "extras", VGroup())) if k == 0 else []),
                     *(self.swap_title(Badge("Toutes les tailles", CYAN, 40)) if k == 0 else []),
-                    FadeOut(old, scale=0.8, rate_func=EARLY),
-                    FadeIn(shape, scale=0.8, rate_func=LATE),
-                    run_time=0.8,
+                    FadeOut(old, scale=0.8),
+                    FadeIn(shape, scale=0.8),
+                    run_time=0.6,
                 )
                 self.sfx("clack", gain=-15)
                 last, words = words, bold(f"{len(shape.cols)} couches", 46, CYAN).move_to(EQUATION_POS)
@@ -950,18 +955,23 @@ class Ep04ReseauNeurones(ShortScene):
                     *self._out(last),
                     FadeIn(words, shift=0.2 * UP, rate_func=LATE),
                     LaggedStart(*(FadeIn(f, rate_func=there_and_back) for f in frames), lag_ratio=0.2),
-                    run_time=0.7,
+                    run_time=0.6,
                 )
                 self.remove(*frames)
                 old = shape
+                if k == 0:
+                    self.play(
+                        LaggedStart(*(pulse(c, 1.08) for c in shape.cols), lag_ratio=0.2),
+                        run_time=self.rt_to("selon", 0.5, high=0.6),
+                    )
             self.until("Les plus grands", lead=0.2)
             self.sfx("whoosh_soft")
             self.power = ValueTracker(2.0)
             counter = always_redraw(lambda: self._counter(self.power.get_value()))
             self.play(
                 *self._out(words),
-                FadeOut(old, scale=0.6, rate_func=EARLY),
-                FadeIn(huge, scale=0.6, rate_func=LATE),
+                FadeOut(old, scale=1.5),
+                FadeIn(huge, scale=0.6),
                 FadeIn(counter, rate_func=LATE),
                 *self.swap_title(Badge("Les plus grands réseaux", AMBER, 40)),
                 run_time=0.9,
@@ -1000,12 +1010,21 @@ class Ep04ReseauNeurones(ShortScene):
         f = tagged("f", CYAN, 60).move_to(big.out.get_center() + 0.05 * LEFT)
         with self.say(VOIX[14]):
             self.sfx("swish")
+            hero = self.huge.cols[3][5]
+            crowd = VGroup(*self.huge.links, *self.huge.gaps, *(n for c in self.huge.cols for n in c if n is not hero))
+            self.remove(*self.huge.get_family())
+            self.add(crowd, hero)
             self.play(
-                *(FadeOut(p, scale=0.5, rate_func=EARLY) for p in self._pieces(self.huge)),
+                FadeOut(crowd),
                 *self._out(self.extras),
-                FadeIn(big, scale=0.7, rate_func=LATE),
+                ReplacementTransform(hero, big.body),
+                *(FadeIn(m, rate_func=LATE) for m in (big.links, big.gap, big.inputs, big.out)),
                 *self.swap_title(Badge("Toujours le même calcul", CYAN, 40)),
                 run_time=0.9,
+            )
+            self.play(
+                *(ShowPassingFlash(link.copy().set_stroke(CYAN, 9), time_width=0.6) for link in big.links),
+                run_time=self.rt_to("multiplier", 0.6, high=0.9),
             )
             for words, part, mark in (
                 ("multiplier", (0, 1), times),
@@ -1025,17 +1044,25 @@ class Ep04ReseauNeurones(ShortScene):
             self.until("Et tout ce que", lead=0.2)
             net = Net().weigh(Net().weights(TRAINED))
             self.sfx("whoosh_soft")
+            home = [net.cols[0][k] for k in (0, 1, 3)]
+            arrivals = [
+                m
+                for m in (*net.links, *net.gaps, *(n for c in net.cols for n in c))
+                if m not in (net.cols[1][1], *home)
+            ]
             self.play(
-                *(FadeOut(p, scale=0.5, rate_func=EARLY) for p in self._pieces(big, times, plus, f)),
-                *self._out(steps),
-                FadeIn(net, scale=1.3, rate_func=LATE),
+                *self._out(times, plus, f, steps, big.links, big.gap, big.out),
+                ReplacementTransform(big.body, net.cols[1][1]),
+                *(ReplacementTransform(a, b) for a, b in zip(big.inputs, home, strict=True)),
+                *(FadeIn(m) for m in arrivals),
                 *self.swap_title(Badge("Réseau de neurones", CYAN, 40)),
-                run_time=0.8,
+                run_time=0.6,
             )
+            self._whole(net)
             self.net = net
             cards = VGroup(*(task(kind) for kind in ("visage", "texte", "question")))
             cards.arrange(RIGHT, buff=0.14).scale(0.8).move_to((SAFE_X, 2.75, 0))
-            pace = max(0.95 * self.time_to("dans ses poids") - 0.2, 0.75) / 3
+            pace = max(0.95 * self.time_to("dans ses poids") - 0.2, 0.6) / 3
             for k in range(3):
                 self.play(*net.flashes(k), *net.lit(k + 1), FadeIn(cards[k], shift=0.4 * UP), run_time=min(pace, 0.5))
             self.until("dans ses poids", lead=0.2)
@@ -1046,7 +1073,7 @@ class Ep04ReseauNeurones(ShortScene):
                     for l in net.links
                     for link in l
                 ),
-                run_time=0.5,
+                run_time=0.4,
             )
             self.until("ses biais", lead=0.15)
             self.play(*(n.animate.set_stroke(AMBER, 7) for c in net.cols[1:] for n in c), run_time=0.4)
