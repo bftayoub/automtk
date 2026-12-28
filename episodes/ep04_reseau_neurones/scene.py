@@ -112,7 +112,7 @@ def pulse(mob: Mobject, scale: float = 1.12, **kwargs) -> Animation:
 
 
 class Ep04ReseauNeurones(ShortScene):
-    SHOW_SAFE_ZONE = True
+    SHOW_SAFE_ZONE = False
 
     def construct(self) -> None:
         self.add_ambience()
@@ -204,11 +204,11 @@ class Ep04ReseauNeurones(ShortScene):
                 run_time=1.0,
             )
             self.sfx("swish")
-            self.play(LaggedStart(*(Create(layer, lag_ratio=0.02) for layer in net.links), lag_ratio=0.4), run_time=0.9)
+            self.play(LaggedStart(*(Create(layer, lag_ratio=0.02) for layer in net.links), lag_ratio=0.4), run_time=0.8)
             self._whole(net)
             for k in range(3):
                 self.sfx("tick", time_offset=0.18 * k, gain=-18)
-                self.play(*net.flashes(k), run_time=0.32)
+                self.play(*net.flashes(k), run_time=0.22)
             self.until("Voici comment", lead=0.05)
             self.play(LaggedStart(*(pulse(c, 1.1) for c in columns), lag_ratio=0.3), run_time=1.0)
             self.play(*(pulse(c[1], 1.12) for c in cards), run_time=0.6)

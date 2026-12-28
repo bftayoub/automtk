@@ -219,6 +219,10 @@ def main() -> None:
         samples = np.array(mono.get_array_of_samples(), dtype=float) / 32768
         heard, level, clock = ear(samples), loudness(samples), SpeechClock(spoken, path)
         print(f"beat {number:2d} : {''.join(s for _, s in heard)}")
+        rolled, french = (sum(s in r for _, s in heard) for r in (("ɾ", "r"), ("ʁ",)))
+        if rolled > french:
+            print(f"      <- accent étranger : {rolled} « r » roulés pour {french} français")
+            problems.append(f"beat {number} : accent étranger, {rolled} « r » roulés pour {french} français")
         cursor = 0
         for match in RISKY.finditer(beat):
             word, _, imposed = match.group().rstrip("}").partition("{")
