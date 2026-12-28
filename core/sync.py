@@ -63,6 +63,9 @@ class WithPauses:
     def _wrap_generate_from_text(self, text: str, **kwargs: object) -> dict:
         data = super()._wrap_generate_from_text(text, **kwargs)
         source = Path(self.cache_dir) / data["final_audio"]
+        # Une retouche gratuite de la voix (mot remplacé par une meilleure prise) passe avant l'original, qui reste intact.
+        edited = source.with_name(f"{source.stem}_montage.wav")
+        source = edited if edited.is_file() else source
         target = source.with_name(f"{source.stem}_pauses.wav")
         _extend_pauses(data["input_text"], source, target)
         data["final_audio"] = target.name

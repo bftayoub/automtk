@@ -13,12 +13,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_LUFS = -14.0  # niveau courant sur TikTok
+FADE = 0.3  # secondes
 
 
 def loudness(path: Path) -> float:
     command = ["ffmpeg", "-hide_banner", "-i", str(path), "-af", "ebur128", "-f", "null", "-"]
     report = subprocess.run(command, capture_output=True, text=True, check=True).stderr
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", report)[-1])
+
+
+def picture_length(path: Path) -> float:
+    command = ["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=duration", "-of", "csv=p=0"]
+    return float(subprocess.run([*command, str(path)], capture_output=True, text=True, check=True).stdout)
 
 
 def main() -> None:
@@ -34,7 +40,10 @@ def main() -> None:
     folder.mkdir(parents=True, exist_ok=True)
     video = folder / f"{episode.name}_final.mp4"
     before = loudness(source)
+    # Le dernier SFX peut durer plus que l'image : il s'éteint avec elle, pour que la vidéo boucle sans se figer.
+    end = picture_length(source)
     sound = f"volume={TARGET_LUFS - before:.2f}dB,alimiter=limit=0.82:level=false:attack=3:release=60"
+    sound += f",afade=t=out:st={end - FADE:.3f}:d={FADE},atrim=end={end:.3f}"
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-i", str(source), "-c:v", "copy", "-af", sound]
         + ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(video)],

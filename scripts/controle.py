@@ -39,9 +39,16 @@ AMBIGUOUS_WORD = re.compile(
     rf"\b({'|'.join(AMBIGUOUS)})\b(?!\{{)" r"(?! (?:un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|cent|mille)\b)",
     re.IGNORECASE,
 )
-LETTERS = re.compile(r"\b(?!IA\b)(?:[A-Z]{2,3}|[D-Z])\b(?![{'’])")  # noms de points et de vecteurs : AB, M…
+LETTERS = re.compile(r"\b(?!(?:IA|LLM)\b)(?:[A-Z]{2,3}|[D-Z])\b(?![{'’])")  # noms de points et de vecteurs : AB, M…
 TEASER = re.compile(r"prochain(?:e)? (?:épisode|vidéo)|(?:épisode|vidéo) suivante?|abonne", re.IGNORECASE)
 SUSPENSE = re.compile(r"myst[èé]r\w*|\bsecrets?\b", re.IGNORECASE)
+# Prononciations imposées qui ont mal sonné avec la vraie voix.
+MISREAD = {
+    r"\{[^{}]*\bemme\b[^{}]*\}": "« emme » est lu « amme », comme dans « femme »",
+    r"LLM\{[^{}]*-[^{}]*\}": "les tirets hachent le sigle, qui se dit d'un seul souffle",
+    r"\{tchat[^{}]*\}": "on entend un « t » : « ChatGPT » commence par « ch »",
+}
+OBJECTION = re.compile(r"[^.!?…]+\?\s+Non\b")  # « … ? Non ! »
 
 
 def check_script(episode: Path, measure: bool = False) -> tuple[list[str], str]:
@@ -83,10 +90,17 @@ def check_script(episode: Path, measure: bool = False) -> tuple[list[str], str]:
             problems.append(f"ANNONCE D'UN AUTRE ÉPISODE : « {beat[:60]}… » (la fin reste sur le cours du jour)")
         if match := SUSPENSE.search(beat):
             print(f"  ton à vérifier : « {match.group()} » dans « {beat[:60]}… » : pas de faux suspense")
+        if match := OBJECTION.search(beat):
+            print(
+                f"  objection à vérifier : « {match.group().strip()} » : la plupart des gens le pensent-ils vraiment ?"
+            )
     for beat in beats:
         for match in AMBIGUOUS_WORD.finditer(beat):
             around = beat[max(match.start() - 18, 0) : match.end() + 22]
             print(f"  prononciation à vérifier : « …{around}… » : {AMBIGUOUS[match.group().lower()]}")
+        for pattern, reason in MISREAD.items():
+            for match in re.finditer(pattern, beat):
+                print(f"  prononciation risquée : « {match.group()} » : {reason}")
         if names := sorted(set(LETTERS.findall(beat))):
             print(f"  prononciation à vérifier : {', '.join(names)} : imposer la lecture lettre à lettre, AB{{a-bé}}")
     return problems, " ".join(readable)

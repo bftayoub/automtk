@@ -12,15 +12,17 @@ Vidéos verticales 9:16 en Manim Community et ElevenLabs. Ces règles sont perma
 | `core/sync.py` | `SpeechClock` : retrouve l'instant où chaque mot est prononcé ; `WithPauses` : respirations |
 | `config/manim_dev.cfg`, `config/manim_prod.cfg` | Rendus 540×960 à 30 fps et 1080×1920 à 60 fps |
 | `scripts/controle.py` | Contrôle automatique d'un script (durée mesurée) ou d'un rendu dev, avec planches d'images |
+| `scripts/prononciation.py` | Vérifie les sons de la voix payée, gratuitement : mots à risque, sigles hachés, « tch » |
 | `scripts/export_final.py` | Fichiers à publier : volume sonore, sous-titres, archive de la voix |
 | `assets/sfx/` | SFX, régénérables avec `python scripts/generate_sfx.py` |
+| `assets/logos/` | Logos ChatGPT, Claude et Gemini, en tracés d'une seule couleur |
 | `episodes/epXX_<nom>/` | `script.md`, `scene.py`, `debug_frames/` (non commité) |
 
 ---
 
 ## 0. Retours déjà reçus : les appliquer dès la première version
 
-Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 et 2. Un nouvel épisode ne doit en reproduire aucun. Chaque nouveau retour de l'utilisateur s'ajoute ici. En cas de contradiction, ce bloc prime sur les suivants.
+Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 à 3. Un nouvel épisode ne doit en reproduire aucun. Chaque nouveau retour de l'utilisateur s'ajoute ici. En cas de contradiction, ce bloc prime sur les suivants.
 
 ### Écriture
 
@@ -36,6 +38,12 @@ Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 et 2. Un n
 | Vidéo beaucoup trop longue (2 min 48) | **Moins de 2 minutes, toujours.** Couper les redites, jamais une étape du raisonnement | `controle.py` |
 | Passage de l'explication à l'exemple trop brusque | **Annoncer chaque changement de sujet** par une courte phrase (« Maintenant, additionnons deux vecteurs. ») et par un objet qui passe d'une scène à l'autre | relecture |
 | Faux suspense (« un petit mystère ») | Dire simplement ce qu'on fait. Pas de « mystère » ni de « secret » quand il n'y a rien de mystérieux | `controle.py` les liste |
+| Objection inventée (« elle recopie bien des phrases trouvées sur Internet ? Non ! ») que presque personne ne pense, juste pour rebondir dessus | **Ne poser un blocage que s'il est vraiment répandu.** Sinon, dire directement ce qui se passe, sans fausse question ni « Non ! », même si le plan prévoit un blocage à démonter | `controle.py` les liste |
+| Terme trop large, donc trompeur (« l'IA » pour parler des LLM) | **Nommer l'objet exact dès le début**, le définir avec des exemples connus (ChatGPT, Claude, Gemini), puis garder ce terme jusqu'à la fin | relecture |
+| Spectateur pris pour un débile | Ne supposer aucune connaissance du domaine, mais **ne pas détailler une évidence** (« Total : dix. On divise : sept sur dix. ») : une étape de calcul simple se dit en une phrase | relecture |
+| Périphrase à la place du mot juste (« une liste de nombres » pour un vecteur) | **Dire le vrai nom, et le définir au passage** en quelques mots : « un vecteur, en gros une liste de nombres » | relecture |
+| Digression (le lait que les chats digèrent mal, le LLM qui peut se tromper) dans une vidéo sur le fonctionnement | **Chaque beat répond à la question du titre.** Couper la mise en garde ou l'anecdote qui n'explique pas le mécanisme, même si elle est vraie | relecture |
+| Conclusion qui rejoue l'exemple de l'accroche, déjà vu pendant toute la vidéo (« Alors, le chat boit du… quoi ? ») | **Finir sur ce que l'idée explique dans la vie du spectateur** (« Voilà pourquoi la réponse de ChatGPT s'affiche petit à petit »), avec une image nouvelle. Ne reprendre la question du début que si sa réponse a changé entre-temps | relecture |
 
 ### Image et voix
 
@@ -43,22 +51,31 @@ Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 et 2. Un n
 |---|---|---|
 | Pas assez dynamique | Aucun moment figé de plus de 1,5 s. Une image qui bouge à chaque groupe de mots | `controle.py` |
 | Phrases qui s'enchaînent sans respirer | Arrêt marqué après chaque question, chaque longue phrase et chaque fin de beat | automatique (`core/sync.py`) |
-| « tout les faire tomber » au lieu de « touSS » | Imposer la prononciation des mots ambigus : `tous{tousse} les faire tomber` | `controle.py` les liste |
+| Mots mal prononcés, découverts par l'utilisateur dans la vidéo finale (« tout » pour « touSS », « elle elle amme » puis « L - L - M » pour LLM, « tchat GPT ») | **Aucun rendu final avant d'avoir vérifié chaque mot à risque sur l'audio payé.** Méthode et écritures connues : « Prononciation », bloc 4 | `prononciation.py` |
+| Marques citées en texte seul (ChatGPT, Claude, Gemini) | **Montrer le logo, avec le nom dessous.** Tracés dans `assets/logos/`, en couleur `TEXT` ; carte prête dans `episodes/ep03_llm/phrase.py` (`brand`) | relecture |
 
 ### Ce qui a plu, à refaire
 
-L'épisode 2 a été jugé parfait. Ce qui le distingue du premier script, refusé :
+L'épisode 2 a été jugé parfait, et l'épisode 3 aussi, prononciation mise à part. Ce qui distingue l'épisode 2 de son premier script, refusé :
 
 - **L'accroche est une question à laquelle le spectateur peut répondre** (« Combien de vecteurs vois-tu ? »), et la réponse surprend.
 - **L'idée du cours arrive à 5 secondes**, en une phrase (« C'est un déplacement. »).
 - **Le blocage classique est posé avec les mots d'un élève**, puis démonté par un « Non ! » que l'image montre (une punaise qui saute).
-- **La dernière phrase reprend la question du début** et la dernière image revient à la première : la vidéo boucle.
+- **La dernière phrase reprend la question du début** et la dernière image revient à la première : la vidéo boucle. À réserver aux cas où la réponse surprend encore : sur l'épisode 3, c'était « trop répétitif ».
+
+Ce que l'épisode 3 ajoute, pour un sujet « comment ça marche » :
+
+- **Le spectateur fait lui-même ce que fait la machine** dans les premières secondes (compléter « le chat boit du… »), puis on nomme la machine.
+- **Le même objet porte tout** : la phrase, sa case vide et dix points qui changent de place, de l'accroche au calcul.
+- **La conclusion explique une chose déjà vue** par tout le monde (la réponse qui s'affiche petit à petit).
 
 ### Façon de travailler
 
 - **Une modification demandée = cette modification seulement.** Ne toucher à rien d'autre, et ne montrer que les lignes qui changent.
 - **Aller à l'essentiel** : le script une seule fois, dans un tableau, sans le répéter sous une autre forme.
 - **Un feu vert conditionnel suffit** (« si aucun défaut, génère la voix, puis le rendu final et l'export ») : dès que la condition est remplie, enchaîner toutes les étapes citées sans redemander. Si elle ne l'est pas, s'arrêter avant toute dépense.
+- **Un feu vert pour N caractères s'arrête à N.** Payer passage par passage, mesurer, et s'arrêter dès qu'une mesure est mauvaise. Dire ensuite ce qui a été dépensé, prises ratées comprises.
+- **Ne refaire que le passage fautif**, jamais toute la voix. Avant de repayer, voir si une prise réussie du même mot peut être montée.
 
 ---
 
@@ -93,14 +110,14 @@ Chaque script doit être 100 % fluide et compréhensible, même pour un élève 
 
 ### Référence de qualité
 
-Avant d'écrire tout nouveau script, relire `episodes/ep02_vecteurs/script.md` : c'est le modèle de référence (clarté, rythme, séparation des 4 actes, accessibilité). `episodes/ep01_recurrence/script.md` reste utile pour une démonstration pas à pas, mais sa mise en route est trop longue (43 s avant l'Acte 3) et il utilise deux supports visuels : ne pas l'imiter sur ces deux points.
+Avant d'écrire tout nouveau script, relire `episodes/ep02_vecteurs/script.md` : c'est le modèle de référence (clarté, rythme, séparation des 4 actes, accessibilité). Pour un sujet « comment ça marche », lire aussi `episodes/ep03_llm/script.md`. `episodes/ep01_recurrence/script.md` reste utile pour une démonstration pas à pas, mais sa mise en route est trop longue (43 s avant l'Acte 3) et il utilise deux supports visuels : ne pas l'imiter sur ces deux points.
 
 ### Structure obligatoire en 4 actes étanches (ne jamais mélanger les couches)
 
 1. **Acte 1 — Accroche concrète.** Immédiate, dès la 1re seconde, jamais de « Bonjour à tous ». Un visuel ultra-simple, sans aucun jargon, et si possible une question à laquelle le spectateur peut répondre.
 2. **Acte 2 — Idée intuitive, en quelques secondes.** Faire comprendre l'idée globale avec l'objet déjà à l'écran, sans aucune lettre mathématique ni formule. Une image du quotidien seulement si cet objet ne suffit pas, et jamais en plus d'un autre exemple.
-3. **Acte 3 — Traduction en règle mathématique générale.** Énoncer clairement ce que l'idée signifie *en général* en maths, avant de revenir à l'exemple. Désamorcer explicitement le blocage mental classique des élèves sur ce concept.
-4. **Acte 4 — Application pas à pas, généralisation, conclusion.** Montrer le pont exact entre le visuel et la formule, dire en une ou deux phrases jusqu'où la règle s'étend, puis conclure par une image mémorable, de préférence celle de l'accroche.
+3. **Acte 3 — Traduction en règle mathématique générale.** Énoncer clairement ce que l'idée signifie *en général* en maths, avant de revenir à l'exemple. S'il existe un blocage vraiment répandu sur ce concept, le désamorcer explicitement ; sinon, ne pas en inventer un.
+4. **Acte 4 — Application pas à pas, généralisation, conclusion.** Montrer le pont exact entre le visuel et la formule, dire en une ou deux phrases jusqu'où la règle s'étend, puis conclure par une image mémorable : ce que l'idée explique dans la vie du spectateur, ou l'accroche si sa réponse surprend encore.
 
 ### Longueur et rythme
 
@@ -123,8 +140,7 @@ Avant d'écrire tout nouveau script, relire `episodes/ep02_vecteurs/script.md` :
 - **Oral 100 % humain, formalisme à l'écran** : ne jamais dicter de notations intimidantes (« pour tout n appartenant à N », « P de n »…). L'oral reste conversationnel pendant que les notations propres s'affichent.
 - **Préparation silencieuse** : tout ingrédient mathématique utilisé dans la preuve finale (par exemple `2n+1`) est visuellement semé dès l'exemple de l'Acte 1. Rien ne sort de nulle part.
 - **Formatage ElevenLabs** : dans `audio_text`, écrire tous les nombres et toutes les formules en toutes lettres (par exemple `deux ènne plus un` si la lettre isolée `n` pose souci à la prononciation). Phrases courtes et bien ponctuées.
-- **Prononciation des mots ambigus** : `mot{prononciation}` impose ce que dit la voix, et les sous-titres gardent le mot normal. « tous » seul se dit « touSS » : `tous{tousse} les faire tomber`, `ils tombent tous{tousse}` ; devant un nom, il reste « tou » : `tous les dominos`. Vérifier aussi « fils » et « os ».
-- **Prononciations déjà utilisées dans l'épisode 2**, à reprendre telles quelles : `sens{sanse}`, `plus{plusse}` (addition, « un nombre de plus »), `AB{a-bé}`, `BC{bé-cé}`, `AC{a-cé}`, `MN{emme-ènne}`, `M{emme}`, `N{ènne}`.
+- **Mots à risque** : repérer dès le script les sigles, marques, mots étrangers, lettres et mots ambigus, et choisir leur écriture avec le tableau « Prononciation » du bloc 4. `mot{prononciation}` impose ce que dit la voix, et les sous-titres gardent le mot normal.
 
 ### Auto-critique obligatoire « œil d'élève en difficulté »
 
@@ -132,7 +148,7 @@ Avant de soumettre un script, relis chaque phrase en te mettant strictement à l
 
 1. Aucun saut logique ni mélange entre une métaphore et un calcul dans la même phrase.
 2. La règle mathématique générale est toujours expliquée simplement *avant* de l'appliquer à un exemple chiffré.
-3. Chaque blocage mental classique des élèves est nommé et démonté explicitement.
+3. Chaque blocage vraiment répandu est nommé et démonté explicitement, et aucun n'est inventé.
 4. Tout ingrédient qui apparaît dans une preuve finale a été semé visuellement dès l'exemple du début.
 5. Zéro jargon ou notation intimidante prononcée à l'oral avant d'avoir été vue à l'écran.
 6. Chaque « le », « il » ou « les trois » désigne une chose évidente. Sinon, répéter le nom (« Pour décrire un vecteur », pas « Pour le décrire »).
@@ -203,6 +219,11 @@ Le contrôle automatique ne les voit pas : les chercher sur les planches.
 - **Équation décentrée** parce qu'elle attend sa suite : centrer ce qui est visible, puis glisser quand la suite arrive.
 - **3D** : la profondeur sort vers le spectateur, avec un sol quadrillé et une boîte autour de l'objet. Vérifier que l'objet ne cache aucune de ses dimensions.
 - **Phrase trop courte pour ses animations** : le contrôle avec une voix 20 % plus rapide le signale (`RETARD`). Regrouper deux animations plutôt que les accélérer.
+- **Groupe qui bat et déborde** : agrandir une rangée entière l'écarte aussi, et elle touche ses voisins. Faire battre chaque élément sur place.
+- **Carte vide qui attend son texte** : écrire le contenu dès que la voix nomme la carte, et garder l'ancien texte jusqu'à l'arrivée du nouveau.
+- **Mot qui se déforme en voyageant** d'un endroit à l'autre : le départ et l'arrivée doivent avoir exactement les mêmes lettres, sans virgule en plus.
+- **Objet clignotant qui reste visible quand il devrait disparaître** : le faire clignoter par l'épaisseur du trait, pas par l'opacité.
+- **Étiquette trop petite** : regarder une image à 540 pixels de large, la taille d'un téléphone. S'il faut plisser les yeux, agrandir ou enlever du texte.
 
 ### Squelette d'un épisode
 
@@ -255,6 +276,7 @@ class NomEpisode(ShortScene):
 - Découper `construct` en parties avec la variable `ACTES`, comme `episodes/ep02_vecteurs/scene.py` : `ACTES=3 manim …` ne rend que la partie 3.
 - Rendre plusieurs parties en même temps, chacune avec son `--media_dir`. Si l'une échoue sur `JSONDecodeError`, la relancer : deux rendus ont touché le cache de la voix gratuite au même instant.
 - `episodes/ep02_vecteurs/fleches.py` contient des pièces réutilisables pour la géométrie : quadrillage, flèche redessinable, colonne de coordonnées, lettre sur pastille, vue 3D.
+- `episodes/ep03_llm/phrase.py` contient des pièces pour les textes et les probabilités : mots sur tuiles, case vide, blocs de points, tirage au sort, curseurs de réglage, vecteurs, bulle, étapes reliées par des flèches, cartes avec logo.
 
 ### SFX
 
@@ -298,9 +320,42 @@ Constantes dans `core/short_scene.py`, à ne pas modifier sans demande explicite
 - La voix passe par `ElevenLabsV4Service` (`core/elevenlabs_v4.py`), jamais par `ElevenLabsService` de `manim-voiceover`, incompatible avec le SDK actuel.
 - Clé `ELEVEN_API_KEY` dans `.env`. En session cloud, le proxy ajoute la vraie clé : mettre une valeur factice devant la commande, `ELEVEN_API_KEY=proxy AUDIO_MODE=prod manim …`.
 
+### Prononciation : vérifier chaque mot à risque
+
+Claude n'entend pas la voix. Sur l'épisode 3, deux rendus finaux sont partis avec des mots mal dits. Trois leçons :
+
+- **La voix gratuite ne prédit pas la vraie** : `emme` sonnait juste avec gTTS, et « amme » avec ElevenLabs.
+- **La même écriture change d'une phrase à l'autre** : « LLM » était fluide dans deux passages et haché dans deux autres. Vérifier chaque occurrence, pas une seule.
+- **Avoir les bons sons ne suffit pas** : ils doivent aussi s'enchaîner, sans silence au milieu du mot.
+
+**Écritures connues**
+
+| Mot | Écrire | Ne pas écrire |
+|---|---|---|
+| « tous » seul (« touSS ») ; devant un nom, il reste « tou » | `tous{tousse}` | |
+| « plus » d'une addition ou d'une quantité | `plus{plusse}` | |
+| « sens » | `sens{sanse}` | |
+| « fils », « os » | selon le sens (« fiSS » ou « fil », « oSS » ou « o ») : à vérifier à chaque fois | |
+| lettre n | `n` seul : `self.say` le lit `ènne` | |
+| points et vecteurs | `AB{a-bé}`, `BC{bé-cé}`, `AC{a-cé}`, `N{ènne}` | `M{emme}` : « amme », comme dans « femme » |
+| LLM, et tout sigle courant | `LLM` tel quel, dit d'un seul souffle | des tirets entre les lettres : ils hachent le sigle |
+| ChatGPT | `ChatGPT{chatte-gé-pé-té}` | `tchatte…` : on entend un « t » |
+| Gemini | `Gemini{gémini}` | |
+
+Ajouter ici chaque nouveau mot, une fois jugé bon à l'écoute.
+
+**Méthode**
+
+1. **Avec le script**, donner à l'utilisateur la liste des mots à risque et la prononciation prévue. Il corrige avant de payer.
+2. **Payer d'abord les passages à risque**, un par un, et les mesurer avant de payer le reste. `ACTES=2 AUDIO_MODE=prod manim …` ne génère que la voix de la partie 2.
+3. **Vérifier** avec `python scripts/prononciation.py episodes/<ep> --extrait`. Il n'appelle pas ElevenLabs. Lire les sons entendus de tous les beats, pas seulement les alertes : le script ne mesure que les sigles et les « ch ».
+4. **Réparer** : si une autre prise du même mot est réussie, la monter gratuitement, en coupant dans les silences (modèle : `episodes/ep03_llm/montage_voix.py`). Sinon, changer l'écriture et demander l'accord pour ce passage seulement.
+5. **Faire écouter** à l'utilisateur l'extrait `media/export/<ep>_mots_a_ecouter.mp3`, avant le rendu final. S'il a déjà donné son feu vert pour la suite et que toutes les mesures sont bonnes, continuer sans attendre et joindre l'extrait à la livraison.
+
 ### Cache de la voix : ne JAMAIS le supprimer
 
 - `media/voiceovers/` contient l'audio déjà payé. Une phrase en cache n'est jamais refacturée ; modifier un seul caractère d'un `audio_text` la refacture.
+- Un fichier `<nom>_montage.wav` à côté d'un MP3 payé le remplace au rendu : c'est une retouche gratuite, l'original ne change pas. Relancer le script de montage si le dossier a été restauré.
 - Ne jamais lancer `rm -r media`, `git clean -x` ou `git clean -X`. Pour faire de la place, supprimer seulement `media/videos/`, `media/images/`, `media/Tex/` et `media/texts/`.
 - Ce dossier est ignoré par git. En session cloud, il disparaît donc avec la machine : après un rendu prod, prévenir l'utilisateur pour qu'il puisse récupérer l'audio payé.
 - Les sous-titres `.srt` reprennent `audio_text`. `self.say` y remet `n` à la place de `ènne` ; pour toute autre écriture phonétique, passer la version lisible : `self.voiceover(text=audio_text, subcaption="…")`.
@@ -309,25 +364,25 @@ Constantes dans `core/short_scene.py`, à ne pas modifier sans demande explicite
 
 ## 5. Workflow obligatoire pour chaque épisode
 
-1. **Script.** Écrire le script découpé en beats (voix et tableau visuel/SFX), le mesurer avec `controle.py --script`, et **attendre la validation utilisateur** avant de coder. Avec `/video`, la proposition se fait d'abord dans la conversation et `script.md` est créé après validation.
+1. **Script.** Écrire le script découpé en beats (voix et tableau visuel/SFX), le mesurer avec `controle.py --script`, y joindre la liste des mots à risque avec leur prononciation, et **attendre la validation utilisateur** avant de coder. Avec `/video`, la proposition se fait d'abord dans la conversation et `script.md` est créé après validation.
 2. **Code.** Découper la scène en méthodes propres (`beat_01_...`, `beat_02_...`).
 3. **Contrôle automatique.** `python scripts/controle.py episodes/<ep>` lance le rendu dev gratuit (`SHOW_SAFE_ZONE = True`), puis signale : durée de plus de 2 minutes, `HORS SAFE ZONE`, `CHEVAUCHEMENT`, `RETARD` sur la voix, moments figés, écart entre le code et `script.md`. Il rejoue aussi l'épisode avec une voix 20 % plus rapide. Corriger et relancer jusqu'à « Aucun défaut détecté ».
 4. **Contrôle visuel.** Le script crée dans `debug_frames/` des planches de toute la vidéo, à 2 images par seconde. Les **ouvrir et les regarder toutes**, surtout les passages d'un beat à l'autre : objet qui reste, qui clignote ou qui disparaît, écran vide, textes superposés. Le contrôle automatique ne voit pas ces défauts.
 5. **Validation de l'utilisateur** sur la vidéo dev, avec la liste de ce qui a été corrigé et le nombre de caractères à facturer. Puis **attendre son feu vert explicite**.
-6. **Vraie voix, d'abord en petit.** Après le feu vert, passer `SHOW_SAFE_ZONE = False` et générer la voix avec la config dev, plus rapide :
+6. **Vraie voix, d'abord en petit.** Après le feu vert, passer `SHOW_SAFE_ZONE = False` et générer la voix avec la config dev, plus rapide, en commençant par les parties qui contiennent des mots à risque (`ACTES=…`) :
 
 ```bash
 AUDIO_MODE=prod manim -c config/manim_dev.cfg episodes/<ep>/scene.py <SceneName>
 ```
 
-   Copier aussitôt la voix payée hors de `media/`. Puis `python scripts/controle.py episodes/<ep> --vraie-voix`, qui relit la voix en cache sans pouvoir rien facturer. Vérifier la durée, les retards et les respirations avant le rendu final.
+   Copier aussitôt la voix payée hors de `media/`. Puis `python scripts/controle.py episodes/<ep> --vraie-voix`, qui relit la voix en cache sans pouvoir rien facturer. Vérifier la durée, les retards et les respirations. Enfin, `python scripts/prononciation.py episodes/<ep> --extrait` : **pas de rendu final tant qu'un mot est mal dit** (méthode au bloc 4).
 7. **Rendu final.** La voix est en cache : lancer sans clé, pour qu'aucun appel payant ne soit possible.
 
 ```bash
 ELEVEN_API_KEY= AUDIO_MODE=prod manim -c config/manim_prod.cfg episodes/<ep>/scene.py <SceneName>
 ```
 
-8. **Export.** `python scripts/export_final.py episodes/<ep>` règle le volume à -14 LUFS et prépare la vidéo, les sous-titres et l'archive de la voix. Remettre les trois à l'utilisateur, et lui donner l'instant de chaque mot dont la prononciation est à écouter : Claude ne peut pas entendre la voix.
+8. **Export.** `python scripts/export_final.py episodes/<ep>` règle le volume à -14 LUFS et prépare la vidéo, les sous-titres et l'archive de la voix. Remettre les trois à l'utilisateur, avec l'extrait des mots à risque et leur instant dans la vidéo. Dire ce qui a été mesuré, et ce que seule son oreille peut juger : l'intonation et le naturel.
 
 ---
 
@@ -343,6 +398,12 @@ Dépendances Python (3.11 ou plus) :
 
 ```bash
 pip install -r requirements.txt
+```
+
+Outil de vérification de la prononciation, à installer sur chaque nouvelle machine avant de générer la vraie voix (il télécharge ensuite un modèle de 380 Mo) :
+
+```bash
+pip install -r requirements-prononciation.txt
 ```
 
 Clé ElevenLabs, pour le mode prod en local : copier `.env.example` en `.env` et y mettre la clé. Ne jamais commiter `.env`.
