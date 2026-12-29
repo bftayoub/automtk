@@ -1111,9 +1111,9 @@ class Ep05Equations(ShortScene):
             self.play(
                 FadeIn(off, scale=0.5),
                 FadeIn(left, shift=0.2 * RIGHT, rate_func=LATE),
-                ReplacementTransform(asked, story[0]),
-                LaggedStart(*(FadeIn(m, shift=0.2 * RIGHT) for m in story[1:]), lag_ratio=0.25),
-                run_time=0.6,
+                ReplacementTransform(asked, story[0], rate_func=EARLY),
+                LaggedStart(*(FadeIn(m, shift=0.2 * RIGHT) for m in story[1:]), lag_ratio=0.2, rate_func=LATE),
+                run_time=0.7,
             )
             self.until("appelle-le", lead=0.1)
             named = pill(symbol("x", CYAN, 60), CYAN, 50).move_to(hidden).set_z_index(9)
