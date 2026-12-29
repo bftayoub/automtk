@@ -1,5 +1,7 @@
 """Pièces de l'épisode 5 : balance dont le pivot est le signe « = », balle, raquette, pièces de monnaie, blocs."""
 
+from pathlib import Path
+
 import numpy as np
 from manim import (
     DOWN,
@@ -8,9 +10,10 @@ from manim import (
     RIGHT,
     UP,
     Animation,
-    Arc,
     Circle,
     Ellipse,
+    Group,
+    ImageMobject,
     Line,
     MathTex,
     Mobject,
@@ -38,6 +41,7 @@ from core.theme import (
     shade,
 )
 
+BALL = Path(__file__).with_name("balle.png")
 LEFT_PAN, RIGHT_PAN = -1, 1
 PIVOT = np.array([SAFE_X, -2.42, 0])
 ARM, PAN_WIDTH, PAN_Y = 1.55, 2.4, -1.85
@@ -60,7 +64,7 @@ def symbol(content: str, color: str, font_size: float = 60) -> MathTex:
     return MathTex(content, font_size=font_size, color=color).set_stroke(width=1.4)
 
 
-def pill(content: str | Mobject, color: str, size: float = 34) -> VGroup:
+def pill(content: str | Mobject, color: str, size: float = 34) -> Group:
     """Texte (ou petit groupe) dans une pastille de la même couleur."""
     inside = bold(content, size, color) if isinstance(content, str) else content
     height = 0.0175 * size
@@ -73,22 +77,19 @@ def pill(content: str | Mobject, color: str, size: float = 34) -> VGroup:
         stroke_color=color,
         stroke_width=3,
     )
-    return VGroup(box, inside.move_to(box)).set_z_index(6)
+    group = VGroup if isinstance(inside, VMobject) else Group  # une image ne va pas dans un VGroup
+    return group(box, inside.move_to(box)).set_z_index(6)
 
 
 # --- Objets -------------------------------------------------------------------------------------
-def ball(radius: float, mark: str = "") -> VGroup:
-    """Balle de tennis. `mark` s'écrit entre les deux coutures."""
-    skin = Circle(radius=radius, fill_color=CYAN, fill_opacity=1, stroke_color=shade(CYAN, 0.35)).set_stroke(
-        width=5 * radius
-    )
-    seams = VGroup()
-    for side in (-1, 1):
-        middle = 0 if side < 0 else PI
-        seam = Arc(radius=0.95 * radius, start_angle=middle - 0.83, angle=1.66, arc_center=(1.35 * side * radius, 0, 0))
-        seams.add(seam.set_stroke(TEXT, width=8 * radius))
-    text = VGroup(bold(mark, 95 * radius, BG)) if mark else VGroup()
-    return VGroup(skin, seams, text)
+def ball(radius: float, mark: str = "") -> Group:
+    """La balle : image choisie par l'utilisateur, détourée, avec un contour de la couleur de x.
+
+    `mark` s'écrit sur son ventre, sous le bec.
+    """
+    picture = ImageMobject(BALL).scale_to_fit_height(2 * radius)
+    text = bold(mark, 76 * radius, BG).move_to((-0.1 * radius, -0.46 * radius, 0)) if mark else VGroup()
+    return Group(picture, text)
 
 
 def racket(height: float) -> VGroup:

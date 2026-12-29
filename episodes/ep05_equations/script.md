@@ -5,6 +5,8 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 
 **Un seul support visuel** : une balance, avec l'achat à gauche et l'argent à droite. Son pivot est le signe « = » de l'équation. Seule la conclusion montre un nouvel objet, une étiquette de prix.
 
+**La balle** : `balle.png`, l'oiseau en balle de tennis choisi par l'utilisateur, détouré avec un contour `CYAN`.
+
 **Ce qui a changé avant cette version** (relectures de la voix seule par un agent neuf)
 
 | Premiers jets | Version validée |
@@ -15,7 +17,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 | « On en soustrait autant à gauche qu'à droite » | trois x à gauche, un x à droite, on en retire un de chaque côté |
 
 **Couleurs**
-- `CYAN` : la balle, puis x
+- `CYAN` : le contour de la balle, puis x
 - `AMBER` : le 10 ajouté, et les opérations
 - `EMERALD` : la solution, l'équilibre retrouvé
 - `CORAL` : la mauvaise réponse, le faux passage de l'autre côté

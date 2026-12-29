@@ -39,6 +39,7 @@ from manim import (
     FadeIn,
     FadeOut,
     Flash,
+    Group,
     LaggedStart,
     Line,
     Mobject,
@@ -117,7 +118,7 @@ def stacked(*mobs: Mobject) -> list[float]:
 
 
 class Ep05Equations(ShortScene):
-    SHOW_SAFE_ZONE = True
+    SHOW_SAFE_ZONE = False
 
     def construct(self) -> None:
         self.add_ambience()
@@ -189,14 +190,12 @@ class Ep05Equations(ShortScene):
             self.bal.equal.animate.set_color(color),
         ]
 
-    def _become(self, old: VGroup, new: VGroup) -> list[Animation]:
-        """La balle devient un bloc x, ou l'inverse : le contour se transforme, l'intérieur change en fondu."""
+    def _become(self, old: Mobject, new: Mobject) -> list[Animation]:
+        """La balle devient un bloc x, ou l'inverse. Une image ne se déforme pas en bloc : c'est un fondu sur place."""
         self._whole(old)
-        return [
-            ReplacementTransform(old[0], new[0]),
-            *(FadeOut(part, rate_func=EARLY) for part in old[1:] if part.family_members_with_points()),
-            *(FadeIn(part, rate_func=LATE) for part in new[1:] if part.family_members_with_points()),
-        ]
+        fade = rate_functions.squish_rate_func(rate_functions.smooth, 0, 0.6)
+        enter = rate_functions.squish_rate_func(rate_functions.smooth, 0.3, 1)
+        return [FadeOut(old, scale=0.6, rate_func=fade), FadeIn(new, scale=0.6, rate_func=enter)]
 
     def _resume(self) -> Balance:
         """La balance que la partie précédente aurait laissée."""
@@ -248,25 +247,25 @@ class Ep05Equations(ShortScene):
             self.until("Combien", lead=0.15)
             asked = ball(0.72, "?").move_to(small)
             self.sfx("tick")
-            self.play(FadeIn(asked[2], scale=2), pulse(small, 1.1), run_time=0.4)
-            self.remove(small, asked[2])
+            self.play(FadeIn(asked[1], scale=2), run_time=0.4)
+            self.remove(small, asked[1])
             small = asked
             self.add(small)
             for height in (0.9, 0.6, 0.4):
                 self.play(bounce(height), run_time=0.45)
-        self.hook = VGroup(bat, small, total, more)
+        self.hook = Group(bat, small, total, more)
         self.brace = brace
 
-    def _more(self, size: float) -> VGroup:
+    def _more(self, size: float) -> Group:
         """« balle + 10 € » : le prix de la raquette."""
-        words = VGroup(ball(0.0062 * size), bold("+ 10 €", size, AMBER)).arrange(RIGHT, buff=0.14)
+        words = Group(ball(0.0062 * size), bold("+ 10 €", size, AMBER)).arrange(RIGHT, buff=0.14)
         return pill(words, AMBER, size)
 
     # ========================= ACTE 2 : l'idée =========================
 
-    def _row(self) -> VGroup:
+    def _row(self) -> Group:
         """Raquette + balle = 11 €."""
-        parts = VGroup(racket(3.0), bold("+", 64), ball(0.55, "?"), bold("=", 72), bold("11 €", 62))
+        parts = Group(racket(3.0), bold("+", 64), ball(0.55, "?"), bold("=", 72), bold("11 €", 62))
         return parts.arrange(RIGHT, buff=0.22).move_to((SAFE_X, 0.75, 0))
 
     def beat_02_equation(self) -> None:
@@ -296,7 +295,7 @@ class Ep05Equations(ShortScene):
             self.sfx("pop")
             self.play(FadeIn(find, shift=0.2 * UP), pulse(small, 1.25), run_time=0.6)
             self.play(pulse(small, 1.15), pulse(find, 1.08), run_time=0.7)
-        self.row = VGroup(bat, row[1], small, row[3], total)
+        self.row = Group(bat, row[1], small, row[3], total)
         self.price, self.notes = more, VGroup(same, find)
 
     def beat_03_test(self) -> None:
@@ -342,7 +341,7 @@ class Ep05Equations(ShortScene):
     def beat_04_balance(self) -> None:
         bal = self.bal = Balance()
         bat, plus, small, equal, total = self.row
-        icons = VGroup(racket(1.35), bold("+", 50), ball(0.32, "?"), bold("=", 54), bold("11 €", 54))
+        icons = Group(racket(1.35), bold("+", 50), ball(0.32, "?"), bold("=", 54), bold("11 €", 54))
         icons.arrange(RIGHT, buff=0.24).move_to(EQUATION_POS)
         going = equal.copy().set_z_index(5)
         frame = VGroup(*bal.submobjects[:-1])
@@ -411,7 +410,7 @@ class Ep05Equations(ShortScene):
             self.sfx("lock_click")
             self.play(bal.tilt(0, spring=True), *self._equal(EMERALD), run_time=1.1)
             self.play(pulse(bal.pivot, 1.2), run_time=0.6)
-        self.icons = VGroup(bat, plus, small, equal, total)
+        self.icons = Group(bat, plus, small, equal, total)
         self.things = (heavy, light, money, extra)
 
     def _eleven(self) -> list[Mobject]:
