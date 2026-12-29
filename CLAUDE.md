@@ -349,6 +349,7 @@ Claude n'entend pas la voix. Sur l'épisode 3, deux rendus finaux sont partis av
 | LLM, et tout sigle courant | `LLM` tel quel, dit d'un seul souffle | des tirets entre les lettres : ils hachent le sigle |
 | ChatGPT | `ChatGPT{chatte-gé-pé-té}` | `tchatte…` : on entend un « t » |
 | Gemini | `Gemini{gémini}` | |
+| lettre x | `x{ixe}` : la liaison se fait seule (« deux‿ixe », « trois‿ixe ») | |
 
 Ajouter ici chaque nouveau mot, une fois jugé bon à l'écoute.
 
