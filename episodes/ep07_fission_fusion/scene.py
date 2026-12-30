@@ -309,7 +309,7 @@ class Ep07FissionFusion(ShortScene):
             self.play(pair.go(one_small(0.36, heart), rate_func=FALL), run_time=0.4)
             self.sfx("clack")
             self.play(*burst(heart, 1.7), pair.swell(scale=1.15), run_time=0.5)
-            self.play(pair.go(one_small(0.5, heart), r=0.5), pulse(words[4], 1.2), run_time=0.5)
+            self.play(pair.go(one_small(0.5, heart), r=0.5), pulse(words[4], 1.07), run_time=0.5)
         self.pair = pair
 
     def beat_03_fission(self) -> None:
@@ -320,7 +320,7 @@ class Ep07FissionFusion(ShortScene):
             self.sfx("whoosh_soft")
             self.play(
                 *self._out(self.pair, shift=1.5 * UP, scale=0.3),
-                FadeIn(big, scale=0.4, rate_func=LATE),
+                FadeIn(big, scale=0.4, rate_func=SOON),
                 *self._say_eq(words),
                 *self._title("La fission"),
                 run_time=0.8,
