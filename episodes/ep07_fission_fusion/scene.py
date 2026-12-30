@@ -136,7 +136,7 @@ def at(x: float, y: float) -> np.ndarray:
 
 
 class Ep07FissionFusion(ShortScene):
-    SHOW_SAFE_ZONE = True
+    SHOW_SAFE_ZONE = False
 
     def construct(self) -> None:
         self.eq: Mobject | None = None
