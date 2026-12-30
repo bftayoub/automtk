@@ -3,6 +3,7 @@
     pip install -r requirements-prononciation.txt           # une fois par machine
     python scripts/prononciation.py episodes/ep03_nom            # sons entendus et défauts mesurés
     python scripts/prononciation.py episodes/ep03_nom --extrait  # et un MP3 des mots à faire écouter
+    python scripts/prononciation.py episodes/ep03_nom --avis 11 15  # second avis sur ces beats (tous sans numéro)
 
 Un modèle gratuit transcrit les sons (alphabet phonétique). Il ne juge ni l'intonation ni le naturel :
 l'oreille de l'utilisateur garde le dernier mot.
@@ -27,6 +28,8 @@ from core.short_scene import _build_elevenlabs_service, _spoken
 from core.sync import SpeechClock
 
 MODEL = "Cnam-LMSSC/wav2vec2-french-phonemizer"
+# Second avis : un modèle qui écrit des mots. Il tranche les doutes du premier (« te » entendu « de »).
+WRITER = "openai/whisper-large-v3-turbo"  # 1,6 Go. La version « small » invente des fautes : ne pas la prendre.
 RATE = 16000
 SILENCE_DB = -40  # sous le maximum du passage
 MAX_GAP = 15  # ms de silence tolérées entre deux lettres d'un sigle
@@ -109,6 +112,26 @@ class Ear:
                     heard.append((k * 0.02, sound))
             previous = i
         return heard
+
+
+def second_opinion(voices: dict[int, tuple[str, np.ndarray]]) -> None:
+    """Affiche, sous le texte prévu, ce qu'un second modèle gratuit a compris."""
+    from transformers import WhisperForConditionalGeneration, WhisperProcessor
+
+    for offline in (True, False):
+        try:
+            processor = WhisperProcessor.from_pretrained(WRITER, local_files_only=offline)
+            model = WhisperForConditionalGeneration.from_pretrained(WRITER, local_files_only=offline).eval()
+            break
+        except OSError:
+            if not offline:
+                raise
+    print("\nSecond avis (les nombres en chiffres sont normaux) :")
+    for number, (text, samples) in voices.items():
+        sound = processor(samples, sampling_rate=RATE, return_tensors="pt").input_features.to(model.dtype)
+        words = model.generate(sound, language="fr", task="transcribe", max_new_tokens=200)
+        print(f"beat {number:2d} prévu   : {text}")
+        print(f"        entendu : {processor.batch_decode(words, skip_special_tokens=True)[0].strip()}")
 
 
 def loudness(samples: np.ndarray) -> np.ndarray:
@@ -199,13 +222,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("episode", type=Path)
     parser.add_argument("--extrait", action="store_true", help="MP3 des mots à faire écouter, dans media/export/")
+    parser.add_argument("--avis", type=int, nargs="*", metavar="BEAT", help="second avis, sur ces beats ou sur tous")
     parser.add_argument("--original", action="store_true", help="ignore les retouches `_montage.wav`")
     args = parser.parse_args()
 
     service, ear = _build_elevenlabs_service(), Ear()
     beats = _spoken_lines((args.episode / "script.md").read_text())
     starts = video_starts([re.sub(r"\{[^{}]*\}", "", b) for b in beats])
-    problems, missing, clips = [], [], AudioSegment.empty()
+    problems, missing, clips, voices = [], [], AudioSegment.empty(), {}
     for number, (beat, start) in enumerate(zip(beats, starts, strict=True), 1):
         spoken = " ".join(_spoken(beat).split())
         path = service._audio_path(service._input_data(spoken))
@@ -217,6 +241,7 @@ def main() -> None:
         audio = AudioSegment.from_file(path)
         mono = audio.set_channels(1).set_frame_rate(RATE)
         samples = np.array(mono.get_array_of_samples(), dtype=float) / 32768
+        voices[number] = re.sub(r"\{[^{}]*\}", "", beat), samples
         heard, level, clock = ear(samples), loudness(samples), SpeechClock(spoken, path)
         print(f"beat {number:2d} : {''.join(s for _, s in heard)}")
         rolled, french = (sum(s in r for _, s in heard) for r in (("ɾ", "r"), ("ʁ",)))
@@ -244,6 +269,8 @@ def main() -> None:
             clips += audio[max(int(1000 * begin) - 900, 0) : int(1000 * end) + 900] + AudioSegment.silent(500)
     if len(missing) == len(beats):
         sys.exit("Rien n'a été vérifié : aucune voix payée en cache pour cet épisode.")
+    if args.avis is not None:
+        second_opinion({n: v for n, v in voices.items() if n in args.avis or not args.avis})
     if args.extrait and len(clips):
         target = ROOT / "media" / "export" / f"{args.episode.resolve().name}_mots_a_ecouter.mp3"
         target.parent.mkdir(parents=True, exist_ok=True)

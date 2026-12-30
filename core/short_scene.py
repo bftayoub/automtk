@@ -244,6 +244,9 @@ class ShortScene(VoiceoverScene):
             )
             if out:
                 self._report("HORS SAFE ZONE", mob)
+        for box, text in (pill for m in self.mobjects if m is not self._safe_overlay for pill in _pills_in(m)):
+            if box.get_left()[0] < SAFE_LEFT - 0.01 or box.get_right()[0] > SAFE_RIGHT + 0.01:
+                self._report("HORS SAFE ZONE", text)
         for a, b in combinations(texts, 2):
             overlap_x = min(a.get_right()[0], b.get_right()[0]) - max(a.get_left()[0], b.get_left()[0])
             overlap_y = min(a.get_top()[1], b.get_top()[1]) - max(a.get_bottom()[1], b.get_bottom()[1])
@@ -265,6 +268,16 @@ def _texts_in(mob: Mobject) -> Iterator[Mobject]:
         return
     for sub in mob.submobjects:
         yield from _texts_in(sub)
+
+
+def _pills_in(mob: Mobject) -> Iterator[tuple[Mobject, Mobject]]:
+    """Étiquettes (fond arrondi, puis texte) : le texte peut être dans la safe zone et son contour en dehors."""
+    if len(mob.submobjects) == 2 and isinstance(mob[0], RoundedRectangle) and mob[0].height < 1:
+        if text := next(_texts_in(mob[1]), None):
+            yield mob[0], text
+        return
+    for sub in mob.submobjects:
+        yield from _pills_in(sub)
 
 
 def _describe(mob: Mobject) -> str:

@@ -12,7 +12,7 @@ Vidéos verticales 9:16 en Manim Community et ElevenLabs. Ces règles sont perma
 | `core/sync.py` | `SpeechClock` : retrouve l'instant où chaque mot est prononcé ; `WithPauses` : respirations |
 | `config/manim_dev.cfg`, `config/manim_prod.cfg` | Rendus 540×960 à 30 fps et 1080×1920 à 60 fps |
 | `scripts/controle.py` | Contrôle automatique d'un script (durée mesurée) ou d'un rendu dev, avec planches d'images |
-| `scripts/prononciation.py` | Vérifie les sons de la voix payée, gratuitement : mots à risque, sigles hachés, « tch », accent étranger |
+| `scripts/prononciation.py` | Vérifie les sons de la voix payée, gratuitement : mots à risque, sigles hachés, « tch », accent étranger ; second avis avec `--avis` |
 | `scripts/export_final.py` | Fichiers à publier : volume sonore, sous-titres, archive de la voix |
 | `assets/sfx/` | SFX, régénérables avec `python scripts/generate_sfx.py` |
 | `assets/logos/` | Logos ChatGPT, Claude et Gemini, en tracés d'une seule couleur |
@@ -22,7 +22,7 @@ Vidéos verticales 9:16 en Manim Community et ElevenLabs. Ces règles sont perma
 
 ## 0. Retours déjà reçus : les appliquer dès la première version
 
-Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 à 4. Un nouvel épisode ne doit en reproduire aucun. Chaque nouveau retour de l'utilisateur s'ajoute ici. En cas de contradiction, ce bloc prime sur les suivants.
+Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 à 4 ; l'épisode 5, écrit avec ces règles, n'a demandé aucune correction. Un nouvel épisode ne doit en reproduire aucun. Chaque nouveau retour de l'utilisateur s'ajoute ici. En cas de contradiction, ce bloc prime sur les suivants.
 
 ### Écriture
 
@@ -75,6 +75,14 @@ Ce que l'épisode 4 ajoute, pour un sujet « c'est quoi X ? » (script accepté 
 - **Chaque mot du cours arrive avec le geste qu'il désigne** : un poids épaissit un lien, un biais relève la jauge, l'erreur remplit une barre.
 - **La même image explique ce qui se passerait sans une étape** (sans activation, les couches s'écrasent en une seule).
 
+Ce que l'épisode 5 ajoute, pour un sujet « comment résoudre ou calculer X ? » (script accepté dès la première proposition, vidéo jugée parfaite) :
+
+- **L'accroche est une devinette dont la réponse spontanée est fausse** (« Combien coûte la balle ? »). On teste cette réponse à l'écran, sans se moquer (« Tu as dit un euro ? », jamais « Raté ! »), et la bonne arrive par le calcul.
+- **Le support visuel obéit lui-même à la règle** : une balance dont le pivot est le signe « = ». Elle penche dès qu'on oublie un côté.
+- **Le raccourci appris en classe vient après la vraie règle** (« on dit souvent qu'il change de côté et de signe : en fait, c'est cette soustraction »), et l'image montre ce qui bloque.
+- **La généralisation réutilise les mêmes nombres** (`3x = x + 1` retombe sur `2x = 1`, déjà résolu) : rien de nouveau à comprendre, sauf la règle.
+- **Une image drôle pour l'objet principal** : l'utilisateur en a fourni une sur les épisodes 4 (chat barbu) et 5 (oiseau en balle de tennis). Avec la vidéo dev, lui demander s'il en a une pour l'objet le plus visible.
+
 ### Façon de travailler
 
 - **Une modification demandée = cette modification seulement.** Ne toucher à rien d'autre, et ne montrer que les lignes qui changent.
@@ -116,7 +124,7 @@ Chaque script doit être 100 % fluide et compréhensible, même pour un élève 
 
 ### Référence de qualité
 
-Avant d'écrire tout nouveau script, relire `episodes/ep02_vecteurs/script.md` : c'est le modèle de référence (clarté, rythme, séparation des 4 actes, accessibilité). Pour un sujet « comment ça marche », lire aussi `episodes/ep03_llm/script.md` ; pour un « c'est quoi X ? », `episodes/ep04_reseau_neurones/script.md`. `episodes/ep01_recurrence/script.md` reste utile pour une démonstration pas à pas, mais sa mise en route est trop longue (43 s avant l'Acte 3) et il utilise deux supports visuels : ne pas l'imiter sur ces deux points.
+Avant d'écrire tout nouveau script, relire `episodes/ep02_vecteurs/script.md` : c'est le modèle de référence (clarté, rythme, séparation des 4 actes, accessibilité). Pour un sujet « comment ça marche », lire aussi `episodes/ep03_llm/script.md` ; pour un « c'est quoi X ? », `episodes/ep04_reseau_neurones/script.md` ; pour une méthode de calcul, `episodes/ep05_equations/script.md`. `episodes/ep01_recurrence/script.md` reste utile pour une démonstration pas à pas, mais sa mise en route est trop longue (43 s avant l'Acte 3) et il utilise deux supports visuels : ne pas l'imiter sur ces deux points.
 
 ### Structure obligatoire en 4 actes étanches (ne jamais mélanger les couches)
 
@@ -127,7 +135,7 @@ Avant d'écrire tout nouveau script, relire `episodes/ep02_vecteurs/script.md` :
 
 ### Longueur et rythme
 
-- **Durée** : viser 1 min 45 à 1 min 55. `controle.py --script` la mesure avec la voix gratuite, respirations comprises : c'est cette mesure qui fait foi, pas le nombre de caractères. Les questions et les phrases courtes ajoutent des pauses, et 1 806 caractères ont déjà donné 122 s.
+- **Durée** : viser 1 min 45 à 1 min 55. `controle.py --script` la mesure avec la voix gratuite, respirations comprises : c'est cette mesure qui fait foi, pas le nombre de caractères. Les questions et les phrases courtes ajoutent des pauses, et 1 806 caractères ont déjà donné 122 s. La vraie voix est un peu plus rapide : 118 s en dev, 113 s en final sur l'épisode 5.
 - **Repère de départ** : 1 600 à 1 700 caractères de voix, 1 850 au maximum.
 - **Un beat = une idée** : 180 caractères au maximum. Une phrase, ou un groupe avant deux-points, tient en 105 caractères.
 - **Pas de rappel** de ce qui vient d'être montré quelques secondes plus tôt.
@@ -161,6 +169,16 @@ Avant de soumettre un script, relis chaque phrase en te mettant strictement à l
 7. Chaque opération faite sur l'exemple a été annoncée dans la règle générale (« on ajoute les coordonnées » avant « trois plus un »).
 
 Si une seule phrase peut perdre un débutant, réécris-la avant de me présenter le script.
+
+**Lecture à l'aveugle, avant de montrer le script.** Donner la voix seule, numérotée, à un agent neuf qui joue un élève de 14 ans en difficulté, exigeant sur le ton. Lui interdire tout outil et tout fichier. Lui demander :
+
+- de réexpliquer chaque notion avec ses mots, et de dire s'il devine ;
+- les numéros où il est perdu, et les mots flous (« le », « ça ») ;
+- les phrases condescendantes, artificielles ou trop écrites ;
+- les erreurs, et ce qui est présenté comme général à tort ;
+- de **résoudre un autre exercice** avec ce que le texte lui a appris, et de dire à quelle étape il lui a manqué quelque chose. C'est la question la plus utile.
+
+Réécrire, puis recommencer avec un nouvel agent jusqu'à ce qu'il ne soit plus perdu : il a fallu trois lectures sur l'épisode 5. Trier ses remarques : il ne voit pas l'image, et toutes ne se valent pas.
 
 Relis ensuite les tableaux du bloc 0 ligne par ligne, puis lance `python scripts/controle.py episodes/<ep> --script`. Tant qu'il n'est pas enregistré, le script peut être contrôlé depuis un dossier temporaire.
 
@@ -230,6 +248,12 @@ Le contrôle automatique ne les voit pas : les chercher sur les planches.
 - **Mot qui se déforme en voyageant** d'un endroit à l'autre : le départ et l'arrivée doivent avoir exactement les mêmes lettres, sans virgule en plus.
 - **Objet clignotant qui reste visible quand il devrait disparaître** : le faire clignoter par l'épaisseur du trait, pas par l'opacité.
 - **Image (`ImageMobject`)** : elle va dans un `Group`, pas un `VGroup`, et ne supporte pas `become` : utiliser `place` de l'épisode 4. Recadrer une capture d'écran avant de s'en servir (logos, boutons, messages).
+- **Image fournie par l'utilisateur** : la détourer, puis ajouter un fin contour de la couleur de l'objet qu'elle remplace (`balle.png` de l'épisode 5, en `CYAN` comme `x`). Vérifier qu'elle se reconnaît encore à sa plus petite taille. Elle ne se déforme pas en bloc : faire un fondu sur place (`_become`).
+- **Dessin qui contredit la règle** : une balance reste droite alors qu'un plateau est vide, ou montre `x` seul pendant que l'équation affiche `x + a = b`. À chaque étape, relire le dessin comme si l'équation n'était pas là.
+- **Trou dans une équation réutilisée** : `ReplacementTransform` déplace les morceaux de l'ancienne. Pour revenir à une équation déjà montrée, en créer une neuve.
+- **Point parasite au milieu de l'écran** : un morceau transformé vers un groupe vide finit à l'origine. Le sortir en fondu.
+- **Signe qui se déforme** entre un `Text` et un `MathTex` : garder le même type, ou passer de l'un à l'autre en fondu.
+- **Objet caché derrière un autre** (un `x` derrière la pile de pièces) : le poser au-dessus ou à côté, jamais derrière.
 - **Étiquette trop petite** : regarder une image à 540 pixels de large, la taille d'un téléphone. S'il faut plisser les yeux, agrandir ou enlever du texte.
 
 ### Squelette d'un épisode
@@ -281,10 +305,11 @@ class NomEpisode(ShortScene):
 ### Mettre au point plus vite
 
 - Découper `construct` en parties avec la variable `ACTES`, comme `episodes/ep02_vecteurs/scene.py` : `ACTES=3 manim …` ne rend que la partie 3.
-- Rendre plusieurs parties en même temps, chacune avec son `--media_dir`. Si l'une échoue sur `JSONDecodeError`, la relancer : deux rendus ont touché le cache de la voix gratuite au même instant.
+- Rendre plusieurs parties en même temps, chacune avec son `--media_dir`. Si l'une échoue sur `JSONDecodeError` ou `FileExistsError`, la relancer : deux rendus ont touché le cache de la voix gratuite au même instant.
 - `episodes/ep02_vecteurs/fleches.py` contient des pièces réutilisables pour la géométrie : quadrillage, flèche redessinable, colonne de coordonnées, lettre sur pastille, vue 3D.
 - `episodes/ep03_llm/phrase.py` contient des pièces pour les textes et les probabilités : mots sur tuiles, case vide, blocs de points, tirage au sort, curseurs de réglage, vecteurs, bulle, étapes reliées par des flèches, cartes avec logo.
 - `episodes/ep04_reseau_neurones/reseau.py` contient des pièces pour les réseaux et les courbes : réseau en couches dont les liens sont les poids, neurone agrandi avec sa jauge, courbe avec un point qui la lit, pente d'erreur et sa bille, photo en pixels, carte avec image.
+- `episodes/ep05_equations/balance.py` contient des pièces pour les équations et l'argent : balance qui penche et oscille (`tilt`, `sway`), blocs `x` et nombres, pièces et piles d'euros, étiquette de prix. Dans `scene.py`, `_write(nouvelle, {0: 0, 1: 2})` réécrit une équation en disant quel morceau devient lequel.
 
 ### SFX
 
@@ -356,8 +381,8 @@ Ajouter ici chaque nouveau mot, une fois jugé bon à l'écoute.
 **Méthode**
 
 1. **Avec le script**, donner à l'utilisateur la liste des mots à risque et la prononciation prévue. Il corrige avant de payer.
-2. **Payer d'abord les passages à risque**, un par un, et les mesurer avant de payer le reste. `ACTES=2 AUDIO_MODE=prod manim …` ne génère que la voix de la partie 2.
-3. **Vérifier** avec `python scripts/prononciation.py episodes/<ep> --extrait`. Il n'appelle pas ElevenLabs. Lire les sons entendus de tous les beats, pas seulement les alertes : le script ne mesure que les sigles, les « ch » et les « r » roulés.
+2. **Payer d'abord les passages à risque**, un par un, et les mesurer avant de payer le reste. `ACTES=2 AUDIO_MODE=prod manim …` ne génère que la voix de la partie 2 : mettre d'abord le beat le plus risqué seul dans sa partie.
+3. **Vérifier** avec `python scripts/prononciation.py episodes/<ep> --extrait`. Il n'appelle pas ElevenLabs. Lire les sons entendus de tous les beats, pas seulement les alertes : le script ne mesure que les sigles, les « ch » et les « r » roulés. Il n'écrit jamais le « s » de « plusse », même bien dit. En cas de doute, `--avis 11 15` demande un second avis gratuit sur ces beats : sur l'épisode 5, il a innocenté « te manque », entendu « de manque ».
 4. **Réparer** : si une autre prise du même mot est réussie, la monter gratuitement, en coupant dans les silences (modèle : `episodes/ep03_llm/montage_voix.py`). Sinon, changer l'écriture et demander l'accord pour ce passage seulement.
 5. **Faire écouter** à l'utilisateur l'extrait `media/export/<ep>_mots_a_ecouter.mp3`, avant le rendu final. S'il a déjà donné son feu vert pour la suite et que toutes les mesures sont bonnes, continuer sans attendre et joindre l'extrait à la livraison.
 
@@ -392,6 +417,9 @@ ELEVEN_API_KEY= AUDIO_MODE=prod manim -c config/manim_prod.cfg episodes/<ep>/sce
 ```
 
 8. **Export.** `python scripts/export_final.py episodes/<ep>` règle le volume à -14 LUFS et prépare la vidéo, les sous-titres et l'archive de la voix. Remettre les trois à l'utilisateur, avec l'extrait des mots à risque et leur instant dans la vidéo. Dire ce qui a été mesuré, et ce que seule son oreille peut juger : l'intonation et le naturel.
+9. **Description à publier**, dans la même livraison. Ton sobre : la question de l'accroche, puis une phrase sur ce que montre la vidéo, sans donner la réponse. Pas d'emoji ni de « abonne-toi ». Deux versions à copier :
+   - TikTok et Instagram : 5 hashtags (maximum d'Instagram, et de TikTok d'après la presse spécialisée) ;
+   - YouTube Shorts : un titre, et 15 hashtags au plus.
 
 ---
 

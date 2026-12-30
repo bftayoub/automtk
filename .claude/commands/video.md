@@ -13,7 +13,7 @@ Suis ce protocole dans l'ordre, sans sauter d'étape.
 
 Relis `CLAUDE.md` en entier avant toute chose, en commençant par le bloc 0 (retours déjà reçus). Ses règles priment sur tes habitudes.
 
-Avant d'écrire tout nouveau script, relire `episodes/ep02_vecteurs/script.md`, le modèle de référence.
+Avant d'écrire tout nouveau script, relire `episodes/ep02_vecteurs/script.md`, le modèle de référence, et le script le plus proche du sujet (« Référence de qualité », bloc 2 de `CLAUDE.md`).
 
 ## 2. Proposer le plan et le script (dans la conversation, sans créer de fichier)
 
@@ -41,7 +41,7 @@ Avant de soumettre un script, relis chaque phrase en te mettant strictement à l
 
 1. Aucun saut logique ni mélange entre une métaphore et un calcul dans la même phrase.
 2. La règle mathématique générale est toujours expliquée simplement *avant* de l'appliquer à un exemple chiffré.
-3. Chaque blocage mental classique des élèves est nommé et démonté explicitement.
+3. Chaque blocage vraiment répandu est nommé et démonté explicitement, et aucun n'est inventé.
 4. Tout ingrédient qui apparaît dans une preuve finale a été semé visuellement dès l'exemple du début.
 5. Zéro jargon ou notation intimidante prononcée à l'oral avant d'avoir été vue à l'écran.
 6. Chaque « le », « il » ou « les trois » désigne une chose évidente.
@@ -52,6 +52,8 @@ Si une seule phrase peut perdre un débutant, réécris-la avant de me présente
 Vérifie aussi que chaque phrase tient en une seule respiration, et que le lien entre deux beats s'entend à la lecture, sans l'image. Relis les tableaux du bloc 0 de `CLAUDE.md` ligne par ligne.
 
 Lance ensuite le contrôle automatique du texte. Écris le script au format de `episodes/ep02_vecteurs/script.md` (titres `## ACTE 1` à `## ACTE 4`, voix sur les lignes `> …`) dans un dossier temporaire, puis `python scripts/controle.py <dossier> --script`, qui mesure aussi la durée. Corrige jusqu'à « Aucun défaut détecté », et vérifie chaque prononciation signalée.
+
+Fais ensuite la **lecture à l'aveugle** par un agent neuf (bloc 2 de `CLAUDE.md`), réécris, et recommence jusqu'à ce qu'il ne soit plus perdu. Remesure la durée après chaque réécriture.
 
 Fais cette passe avant de me montrer quoi que ce soit : je ne veux voir que la version corrigée.
 
@@ -67,7 +69,7 @@ Fais cette passe avant de me montrer quoi que ce soit : je ne veux voir que la v
 
 **Demande mon feu vert explicite avant toute génération de voix, et arrête-toi.** C'est la seule étape qui dépense des crédits ElevenLabs. Indique le nombre de caractères à facturer, affiché à la fin du rendu dev. Si je t'ai déjà donné un feu vert conditionnel et que sa condition est remplie, continue sans redemander.
 
-Après mon feu vert, suis les étapes 6 à 8 du bloc 5 de `CLAUDE.md` : vraie voix d'abord en petit format, contrôle avec `--vraie-voix`, rendu final sans clé, puis `python scripts/export_final.py`.
+Après mon feu vert, suis les étapes 6 à 9 du bloc 5 de `CLAUDE.md` : vraie voix d'abord en petit format, contrôle avec `--vraie-voix`, rendu final sans clé, `python scripts/export_final.py`, puis la description à publier.
 
 ## 5. Retenir mes retours
 
