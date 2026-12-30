@@ -53,6 +53,7 @@ Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 à 4 ; l'�
 | Pas assez dynamique | Aucun moment figé de plus de 1,5 s. Une image qui bouge à chaque groupe de mots | `controle.py` |
 | Phrases qui s'enchaînent sans respirer | Arrêt marqué après chaque question, chaque longue phrase et chaque fin de beat | automatique (`core/sync.py`) |
 | Mots mal prononcés, découverts par l'utilisateur dans la vidéo finale (« tout » pour « touSS », « elle elle amme » puis « L - L - M » pour LLM, « tchat GPT ») | **Aucun rendu final avant d'avoir vérifié chaque mot à risque sur l'audio payé.** Méthode et écritures connues : « Prononciation », bloc 4 | `prononciation.py` |
+| Personnage détouré avec un « contour bleu bizarre » | **Pas de contour coloré ni de halo autour d'une image**, sauf demande. Elle ressort par ses propres couleurs | relecture |
 | Marques citées en texte seul (ChatGPT, Claude, Gemini) | **Montrer le logo, avec le nom dessous.** Tracés dans `assets/logos/`, en couleur `TEXT` ; carte prête dans `episodes/ep03_llm/phrase.py` (`brand`) | relecture |
 
 ### Ce qui a plu, à refaire
@@ -249,7 +250,7 @@ Le contrôle automatique ne les voit pas : les chercher sur les planches.
 - **Mot qui se déforme en voyageant** d'un endroit à l'autre : le départ et l'arrivée doivent avoir exactement les mêmes lettres, sans virgule en plus.
 - **Objet clignotant qui reste visible quand il devrait disparaître** : le faire clignoter par l'épaisseur du trait, pas par l'opacité.
 - **Image (`ImageMobject`)** : elle va dans un `Group`, pas un `VGroup`, et ne supporte pas `become` : utiliser `place` de l'épisode 4. Recadrer une capture d'écran avant de s'en servir (logos, boutons, messages).
-- **Image fournie par l'utilisateur** : la détourer, puis ajouter un fin contour de la couleur de l'objet qu'elle remplace (`balle.png` de l'épisode 5, en `CYAN` comme `x`). Vérifier qu'elle se reconnaît encore à sa plus petite taille. Elle ne se déforme pas en bloc : faire un fondu sur place (`_become`).
+- **Image fournie par l'utilisateur** : la détourer proprement, **sans contour coloré** (voir bloc 0), et enlever logos, pseudos et messages de la capture. Trop sombre pour le fond : éclaircir ses noirs. S'il n'y a qu'une tête, lui dessiner un corps en entier (`chat.png` de l'épisode 6). Vérifier qu'elle se reconnaît encore à sa plus petite taille. Elle ne se déforme pas en bloc : faire un fondu sur place (`_become`).
 - **Dessin qui contredit la règle** : une balance reste droite alors qu'un plateau est vide, ou montre `x` seul pendant que l'équation affiche `x + a = b`. À chaque étape, relire le dessin comme si l'équation n'était pas là.
 - **Trou dans une équation réutilisée** : `ReplacementTransform` déplace les morceaux de l'ancienne. Pour revenir à une équation déjà montrée, en créer une neuve.
 - **Point parasite au milieu de l'écran** : un morceau transformé vers un groupe vide finit à l'origine. Le sortir en fondu.
