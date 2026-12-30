@@ -16,6 +16,7 @@ from galaxie import (
     Stream,
     arrow,
     bold,
+    cat,
     chain,
     cloud,
     curl,
@@ -26,7 +27,6 @@ from galaxie import (
     fly,
     fog,
     grain,
-    monkey,
     pill,
     star,
     sun,
@@ -125,7 +125,7 @@ def spin_to(orbit: Orbit, turn: float) -> float:
 
 
 class Ep06MatiereNoire(ShortScene):
-    SHOW_SAFE_ZONE = True
+    SHOW_SAFE_ZONE = False
 
     def construct(self) -> None:
         self.add_ambience()
@@ -177,7 +177,7 @@ class Ep06MatiereNoire(ShortScene):
 
     def beat_01_hook(self) -> None:
         flow = self.flow = Stream()
-        me = self.me = walk(monkey(8.2).move_to((SAFE_X, -0.75, 0)))
+        me = self.me = walk(cat(7.2).move_to((SAFE_X, -0.25, 0)))
         self.title = Badge("En ce moment même", TEXT, 40).set_z_index(20).move_to((SAFE_X, 4.5, 0))
         self.add(self.title, me, flow)
         with self.say(VOIX[1]):
@@ -203,7 +203,7 @@ class Ep06MatiereNoire(ShortScene):
         with self.say(VOIX[2]):
             self.sfx("swish")
             self.play(
-                me.animate.scale_to_fit_height(3.9).move_to((left, low + 1.4, 0)),
+                me.animate.scale_to_fit_height(3.0).move_to((left, low + side / 2 + 1.48, 0)),
                 FadeOut(flow, rate_func=EARLY),
                 FadeIn(mine, shift=0.8 * UP, rate_func=LATE),
                 *self._title("Cinq fois plus", AMBER),
@@ -220,7 +220,7 @@ class Ep06MatiereNoire(ShortScene):
             dark = bold("matière noire", 32, AMBER).move_to((right, tower.get_top()[1] + 0.36, 0))
             self.until("matière ordinaire", lead=0.25)
             usual = VGroup(bold("matière", 32, CYAN), bold("ordinaire", 32, CYAN)).arrange(DOWN, buff=0.12)
-            usual.move_to((left, 1.75, 0))
+            usual.move_to((left, 1.85, 0))
             self.play(FadeIn(dark, shift=0.2 * UP), FadeIn(usual, shift=0.2 * UP), pulse(mine, 1.15), run_time=0.45)
             self.until("celle des étoiles", lead=0.05)
             twin = sun(0.24).move_to((-0.35, 0.9, 0)).set_z_index(5)
@@ -764,7 +764,7 @@ class Ep06MatiereNoire(ShortScene):
             self.play(FadeIn(us, scale=3), FadeIn(name, shift=0.2 * LEFT), run_time=0.45)
             self.play(pulse(us, 1.5), run_time=0.5)
             self.until("voilà pourquoi", lead=0.25)
-            me = self.me = monkey(7.2).move_to((SAFE_X, -0.95, 0))
+            me = self.me = cat(6.8).move_to((SAFE_X, -0.2, 0))
             flow = self.flow = Stream()
             self.sfx("whoosh_soft")
             self.play(
@@ -854,7 +854,7 @@ class Ep06MatiereNoire(ShortScene):
             self.remove(picture)
             lone = sun(0.62).move_to((-2.3, 2.3, 0)).set_z_index(5)
             world = earth(0.78).move_to((1.55, 2.3, 0)).set_z_index(5)
-            me = monkey(6.0).move_to((SAFE_X, -1.5, 0))
+            me = cat(4.7).move_to((SAFE_X, -0.95, 0))
             self.play(stars.animate.shift(0.3 * DOWN), run_time=self.rt_to("temps", 0.6, low=0.4, high=1.0))
             self.until("de se former", lead=0.35)
             self.play(LaggedStart(*(FadeIn(m, scale=0.5) for m in (lone, world, me)), lag_ratio=0.2), run_time=0.6)

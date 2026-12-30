@@ -50,7 +50,7 @@ from core.theme import (
     shade,
 )
 
-MONKEY = Path(__file__).with_name("singe.png")
+CAT = Path(__file__).with_name("chat.png")
 PULL = TEXT  # la flèche de la gravité : ni matière visible, ni matière noire
 
 
@@ -380,9 +380,9 @@ def fly(body: Mobject, trail: VMobject, path: np.ndarray, where, **kwargs) -> An
 
 
 # --- Personnages et décors --------------------------------------------------------------------------
-def monkey(height: float) -> ImageMobject:
-    """Le singe en costume choisi par l'utilisateur : c'est toi, donc de la matière visible."""
-    return ImageMobject(str(MONKEY)).scale_to_fit_height(height).set_z_index(4)
+def cat(height: float) -> ImageMobject:
+    """Le chat en costume : c'est toi, donc de la matière visible. Tête choisie par l'utilisateur, corps dessiné."""
+    return ImageMobject(str(CAT)).scale_to_fit_height(height).set_z_index(4)
 
 
 def walk(mob: Mobject, swing: float = 1.6) -> Mobject:

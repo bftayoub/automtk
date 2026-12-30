@@ -3,7 +3,7 @@
 Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**.
 `mot{prononciation}` impose une prononciation ; à l'écran et dans les sous-titres, le texte reste normal.
 
-**Un seul support visuel** : une galaxie et son halo. Le spectateur est représenté par `singe.png`, le singe en costume choisi par l'utilisateur, détouré avec un contour `CYAN`.
+**Un seul support visuel** : une galaxie et son halo. Le spectateur est représenté par `chat.png` : la tête du chat choisi par l'utilisateur, avec un corps en costume dessiné pour lui, sans contour.
 
 **Ce qui a changé avant cette version**
 
@@ -14,7 +14,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 | un calcul sur une seule galaxie | un résultat typique des 175 galaxies de la base SPARC |
 
 **Couleurs**
-- `CYAN` : la matière visible, le singe compris
+- `CYAN` : la matière visible
 - `AMBER` : la matière noire
 - `EMERALD` : la vitesse mesurée, la bonne vitesse
 - `CORAL` : la vitesse attendue, les essais ratés
@@ -39,7 +39,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 ### Beat 01 — Elle te traverse
 > En ce moment même, une matière invisible traverse sans doute ton corps : la matière noire.
 
-- **Visuel :** le singe en costume, en grand, traversé par des grains `AMBER` qui ne dévient pas. Le nom s'écrit en grand.
+- **Visuel :** le chat en costume, en grand, traversé par des grains `AMBER` qui ne dévient pas. Le nom s'écrit en grand.
 - **SFX :** `whoosh_soft`, `pop`
 
 ---
@@ -49,7 +49,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 ### Beat 02 — Cinq fois plus
 > Dans l'Univers, il y en aurait cinq fois plus{plusse} que de matière ordinaire : celle des étoiles et de ton corps.
 
-- **Visuel :** le singe rapetisse derrière un bloc `CYAN`. Cinq blocs `AMBER` tombent à côté. **Préparation silencieuse :** ce sont les blocs du calcul.
+- **Visuel :** le chat rapetisse et se pose sur un bloc `CYAN`. Cinq blocs `AMBER` tombent à côté. **Préparation silencieuse :** ce sont les blocs du calcul.
 - **SFX :** `swish`, `tick`, `pop`
 
 ### Beat 03 — Transparente, mais lourde
@@ -111,7 +111,7 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 ### Beat 11 — Le halo
 > Presque chaque galaxie baigne dans un immense halo de matière noire. La nôtre aussi, et nous avec : voilà pourquoi il en passe à travers toi.
 
-- **Visuel :** d'autres galaxies apparaissent dans leur halo, une seule n'en a pas. Un point s'allume dans la nôtre : « nous ». Le singe en sort, traversé par les grains.
+- **Visuel :** d'autres galaxies apparaissent dans leur halo, une seule n'en a pas. Un point s'allume dans la nôtre : « nous ». Le chat en sort, traversé par les grains.
 - **SFX :** `whoosh_soft`, `pop`
 
 ### Beat 12 — De quoi est-elle faite ?
@@ -123,5 +123,5 @@ Durée visée : moins de 2 minutes. La voix ci-dessous fait foi **au mot près**
 ### Beat 13 — Image finale
 > Pourtant, sans sa gravité, les galaxies n'auraient sans doute pas eu le temps de se former. Pas de Soleil, pas de Terre, et pas de toi.
 
-- **Visuel :** le halo s'éteint et la galaxie se défait. Le Soleil, la Terre, puis le singe disparaissent. Il ne reste que les grains de la première image : la vidéo boucle.
+- **Visuel :** le halo s'éteint et la galaxie se défait. Le Soleil, la Terre, puis le chat disparaissent. Il ne reste que les grains de la première image : la vidéo boucle.
 - **SFX :** `whoosh_soft`, `thud`, `chime_warm`
