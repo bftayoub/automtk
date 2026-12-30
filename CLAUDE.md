@@ -255,6 +255,8 @@ Le contrôle automatique ne les voit pas : les chercher sur les planches.
 - **Point parasite au milieu de l'écran** : un morceau transformé vers un groupe vide finit à l'origine. Le sortir en fondu.
 - **Signe qui se déforme** entre un `Text` et un `MathTex` : garder le même type, ou passer de l'un à l'autre en fondu.
 - **Objet caché derrière un autre** (un `x` derrière la pile de pièces) : le poser au-dessus ou à côté, jamais derrière.
+- **Copies fantômes d'un objet redessiné à chaque image** (flèches en double) : dans l'`updater`, modifier les pièces sur place avec `become`, ne jamais remplacer `submobjects`. Avant de le faire sortir, `clear_updaters()`, sinon il se redessine pendant sa sortie.
+- **Fond étoilé** : immobile, et sans étoile derrière les formules. En dérivant, il finit par y passer.
 - **Étiquette trop petite** : regarder une image à 540 pixels de large, la taille d'un téléphone. S'il faut plisser les yeux, agrandir ou enlever du texte.
 
 ### Squelette d'un épisode
@@ -311,6 +313,7 @@ class NomEpisode(ShortScene):
 - `episodes/ep03_llm/phrase.py` contient des pièces pour les textes et les probabilités : mots sur tuiles, case vide, blocs de points, tirage au sort, curseurs de réglage, vecteurs, bulle, étapes reliées par des flèches, cartes avec logo.
 - `episodes/ep04_reseau_neurones/reseau.py` contient des pièces pour les réseaux et les courbes : réseau en couches dont les liens sont les poids, neurone agrandi avec sa jauge, courbe avec un point qui la lit, pente d'erreur et sa bille, photo en pixels, carte avec image.
 - `episodes/ep05_equations/balance.py` contient des pièces pour les équations et l'argent : balance qui penche et oscille (`tilt`, `sway`), blocs `x` et nombres, pièces et piles d'euros, étiquette de prix. Dans `scene.py`, `_write(nouvelle, {0: 0, 1: 2})` réécrit une équation en disant quel morceau devient lequel.
+- `episodes/ep06_matiere_noire/galaxie.py` contient des pièces pour l'espace : galaxie spirale qui tourne (`Galaxy`), halo (`fog`), flot de grains (`Stream`), orbite dont la vitesse suit la masse et la distance (`Orbit`), vraies trajectoires (`flight`), Terre avec ses continents, Soleil.
 
 ### SFX
 

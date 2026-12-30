@@ -51,12 +51,12 @@ MISREAD = {
 OBJECTION = re.compile(r"[^.!?…]+\?\s+Non\b")  # « … ? Non ! »
 
 
-def check_script(episode: Path, measure: bool = False) -> tuple[list[str], str]:
+def check_script(episode: Path) -> tuple[list[str], str]:
     """Contrôle la voix écrite dans script.md (les lignes citées `> ...`)."""
     text = (episode / "script.md").read_text()
     beats = _spoken_lines(text)
     readable = [re.sub(r"\{[^{}]*\}", "", b) for b in beats]
-    lengths = measured_lengths(beats) if measure else None
+    lengths = measured_lengths(beats)
     kind = "mesurée avec la voix gratuite" if lengths else "estimée"
     lengths = lengths or [len(b) / CHARS_PER_SECOND for b in readable]
     if kind != "estimée":
@@ -227,7 +227,7 @@ def main() -> None:
     args = parser.parse_args()
     episode = args.episode.resolve()
 
-    problems, script = check_script(episode, measure=args.script)
+    problems, script = check_script(episode)
     if not args.script:
         problems += check_render(episode, script, args.vraie_voix)
     print("\nÀ CORRIGER :" if problems else "\nAucun défaut détecté automatiquement.")
