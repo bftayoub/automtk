@@ -44,6 +44,7 @@ Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 à 4 ; l'�
 | Périphrase à la place du mot juste (« une liste de nombres » pour un vecteur) | **Dire le vrai nom, et le définir au passage** en quelques mots : « un vecteur, en gros une liste de nombres » | relecture |
 | Digression (le lait que les chats digèrent mal, le LLM qui peut se tromper) dans une vidéo sur le fonctionnement | **Chaque beat répond à la question du titre.** Couper la mise en garde ou l'anecdote qui n'explique pas le mécanisme, même si elle est vraie | relecture |
 | Conclusion qui rejoue l'exemple de l'accroche, déjà vu pendant toute la vidéo (« Alors, le chat boit du… quoi ? ») | **Finir sur ce que l'idée explique dans la vie du spectateur** (« Voilà pourquoi la réponse de ChatGPT s'affiche petit à petit »), avec une image nouvelle. Ne reprendre la question du début que si sa réponse a changé entre-temps | relecture |
+| Accroche qui pose d'emblée un calcul trop dur (35 × 18), sans dire de quoi parle la vidéo (premier script de l'épisode 8) | **Première phrase : le sujet et ce que le spectateur y gagne** (« Tu n'es pas nul en calcul mental, tu n'as juste pas la bonne technique »). Puis un exemple assez simple pour qu'il tente sa chance (14 × 12), sa solution, et enfin la technique. Le cas plus dur vient après | relecture |
 
 ### Image et voix
 
