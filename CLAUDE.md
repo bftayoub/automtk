@@ -45,6 +45,7 @@ Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 à 4 ; l'�
 | Digression (le lait que les chats digèrent mal, le LLM qui peut se tromper) dans une vidéo sur le fonctionnement | **Chaque beat répond à la question du titre.** Couper la mise en garde ou l'anecdote qui n'explique pas le mécanisme, même si elle est vraie | relecture |
 | Conclusion qui rejoue l'exemple de l'accroche, déjà vu pendant toute la vidéo (« Alors, le chat boit du… quoi ? ») | **Finir sur ce que l'idée explique dans la vie du spectateur** (« Voilà pourquoi la réponse de ChatGPT s'affiche petit à petit »), avec une image nouvelle. Ne reprendre la question du début que si sa réponse a changé entre-temps | relecture |
 | Accroche qui pose d'emblée un calcul trop dur (35 × 18), sans dire de quoi parle la vidéo (premier script de l'épisode 8) | **Première phrase : le sujet et ce que le spectateur y gagne** (« Tu n'es pas nul en calcul mental, tu n'as juste pas la bonne technique »). Puis un exemple assez simple pour qu'il tente sa chance (14 × 12), sa solution, et enfin la technique. Le cas plus dur vient après | relecture |
+| La voix décrit le dessin (« dix-huit rangées de trente-cinq carreaux ») au lieu du calcul | **La voix dit le calcul, l'image montre pourquoi il marche** (« quatorze fois dix, plus deux fois quatorze », pendant que les carreaux se rangent). Aucun mot qui n'existe que dans le dessin | relecture |
 
 ### Image et voix
 
@@ -53,6 +54,7 @@ Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 à 4 ; l'�
 | Pas assez dynamique | Aucun moment figé de plus de 1,5 s. Une image qui bouge à chaque groupe de mots | `controle.py` |
 | Phrases qui s'enchaînent sans respirer | Arrêt marqué après chaque question, chaque longue phrase et chaque fin de beat | automatique (`core/sync.py`) |
 | Mots mal prononcés, découverts par l'utilisateur dans la vidéo finale (« tout » pour « touSS », « elle elle amme » puis « L - L - M » pour LLM, « tchat GPT ») | **Aucun rendu final avant d'avoir vérifié chaque mot à risque sur l'audio payé.** Méthode et écritures connues : « Prononciation », bloc 4 | `prononciation.py` |
+| Résultat affiché tout fait (35 × 20 = 700) | **Une étape que la voix ne dit pas se montre à l'écran** : 35 × 2 × 10, puis 70 × 10, puis 700, avec le zéro de la même couleur du début à la fin | planches |
 | Marques citées en texte seul (ChatGPT, Claude, Gemini) | **Montrer le logo, avec le nom dessous.** Tracés dans `assets/logos/`, en couleur `TEXT` ; carte prête dans `episodes/ep03_llm/phrase.py` (`brand`) | relecture |
 
 ### Ce qui a plu, à refaire
@@ -311,6 +313,7 @@ class NomEpisode(ShortScene):
 - `episodes/ep03_llm/phrase.py` contient des pièces pour les textes et les probabilités : mots sur tuiles, case vide, blocs de points, tirage au sort, curseurs de réglage, vecteurs, bulle, étapes reliées par des flèches, cartes avec logo.
 - `episodes/ep04_reseau_neurones/reseau.py` contient des pièces pour les réseaux et les courbes : réseau en couches dont les liens sont les poids, neurone agrandi avec sa jauge, courbe avec un point qui la lit, pente d'erreur et sa bille, photo en pixels, carte avec image.
 - `episodes/ep05_equations/balance.py` contient des pièces pour les équations et l'argent : balance qui penche et oscille (`tilt`, `sway`), blocs `x` et nombres, pièces et piles d'euros, étiquette de prix. Dans `scene.py`, `_write(nouvelle, {0: 0, 1: 2})` réécrit une équation en disant quel morceau devient lequel.
+- `episodes/ep08_calcul_mental/grille.py` contient des pièces pour les multiplications : rectangle de carreaux rangée par rangée (`Field`, rapide même avec 700 carreaux), cotes sur les côtés, compte à rebours en anneau (`Countdown`), étiquette de prix. Dans `scene.py`, `_slide` fait sortir un tableau à gauche pendant que le suivant arrive à droite.
 
 ### SFX
 
