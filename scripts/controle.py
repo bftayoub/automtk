@@ -40,7 +40,7 @@ AMBIGUOUS_WORD = re.compile(
     re.IGNORECASE,
 )
 LETTERS = re.compile(r"\b(?!(?:IA|LLM)\b)(?:[A-Z]{2,3}|[D-Z])\b(?![{'’])")  # noms de points et de vecteurs : AB, M…
-TEASER = re.compile(r"prochain(?:e)? (?:épisode|vidéo)|(?:épisode|vidéo) suivante?|abonne", re.IGNORECASE)
+TEASER = re.compile(r"prochain(?:e)? (?:épisode|vidéo)|(?:épisode|vidéo) suivante?|abonne(?!ment)", re.IGNORECASE)
 SUSPENSE = re.compile(r"myst[èé]r\w*|\bsecrets?\b", re.IGNORECASE)
 # Prononciations imposées qui ont mal sonné avec la vraie voix.
 MISREAD = {
