@@ -110,7 +110,7 @@ def flash(rows: Mobject, color: str, **kwargs) -> Animation:
 
 
 class Ep08CalculMental(ShortScene):
-    SHOW_SAFE_ZONE = True
+    SHOW_SAFE_ZONE = False
 
     def construct(self) -> None:
         self.add_ambience()
@@ -475,7 +475,8 @@ class Ep08CalculMental(ShortScene):
             self.sfx("clack")
             self.play(
                 LaggedStart(*(FadeIn(r, shift=0.6 * UP) for r in extra), lag_ratio=0.25),
-                Transform(left, longer),
+                *self._out(left),
+                FadeIn(longer, rate_func=LATE),
                 *self._rewrite(rounded, {0: 0, 1: 1}),
                 run_time=0.6,
             )
@@ -507,7 +508,7 @@ class Ep08CalculMental(ShortScene):
             self.sfx("clack")
             self._write(found, {0: 5, 3: 6}, run_time=0.6)
             self.play(pulse(VGroup(*found[5:]), 1.2), pulse(found[3], 1.3), run_time=0.7)
-        self.top, self.left = top, left
+        self.top, self.left = top, longer
 
     def beat_07_enlever(self) -> None:
         if not hasattr(self, "extra"):
@@ -515,8 +516,7 @@ class Ep08CalculMental(ShortScene):
         field, extra, left = self.field, self.extra, self.left
         wrong = tex("70", ZERO, "-", ("2", CORAL))
         right = tex("70", ZERO, "-", ("2", CORAL), (TIMES, CORAL), ("35", CORAL))
-        less = tex("7", ZERO, ZERO, "-", ("70", CORAL))
-        less[1].set_color(TEXT)
+        less = tex("70", ZERO, "-", ("70", CORAL))
         solved = tex("35", TIMES, "18", "=", ("630", EMERALD))
         with self.say(VOIX[7]):
             self._write(wrong, {5: 0, 6: 1}, flash(extra, CORAL), run_time=0.6)
@@ -542,10 +542,11 @@ class Ep08CalculMental(ShortScene):
             shorter = side_mark(field, "18")
             self.sfx("swish")
             self.play(
-                *self._rewrite(less, {0: 0, 1: 1, 2: 3, 3: 4, 4: 4, 5: 4}),
+                *self._rewrite(less, {0: 0, 1: 1, 2: 2}),
                 FadeOut(extra, shift=1.2 * DOWN),
                 FadeOut(ones, shift=1.2 * DOWN),
-                Transform(left, shorter),
+                *self._out(left),
+                FadeIn(shorter, rate_func=LATE),
                 run_time=0.6,
             )
             self._whole(less)
@@ -553,8 +554,9 @@ class Ep08CalculMental(ShortScene):
             self.play(pulse(less, 1.08), flash(field, CYAN), run_time=0.45)
             self.until("six cent", lead=0.2)
             self.sfx("lock_click")
-            self._write(solved, {0: 4, 1: 4, 2: 4}, run_time=0.5)
+            self._write(solved, None, run_time=0.5)
             self.play(pulse(solved[4], 1.25), self._burst(solved[4], radius=0.9), run_time=0.7)
+        self.left = shorter
 
     # ========================= ACTE 3, suite : moitié et double =========================
 
@@ -803,7 +805,7 @@ class Ep08CalculMental(ShortScene):
                 low.animate.set_fill(shade(CYAN, 0.28)),
                 FadeIn(top, shift=0.2 * DOWN),
                 FadeIn(left, shift=0.2 * RIGHT),
-                *self._rewrite(second, {0: 0, 1: 2, 2: 3}),
+                *self._rewrite(second, {1: 2}),
                 run_time=0.6,
             )
             self._whole(second)
