@@ -114,7 +114,7 @@ def pulse(mob: Mobject, scale: float = 1.12, **kwargs) -> Animation:
 
 
 class Ep09NombresNegatifs(ShortScene):
-    SHOW_SAFE_ZONE = True
+    SHOW_SAFE_ZONE = False
 
     def construct(self) -> None:
         self.add_ambience()
