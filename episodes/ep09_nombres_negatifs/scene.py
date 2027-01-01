@@ -435,16 +435,18 @@ class Ep09NombresNegatifs(ShortScene):
             self.play(pulse(zero, 1.08), pulse(self.eq[4], 1.3), run_time=self.rt_to("Deux et", 0.7, high=0.9))
             self.until("Deux et", lead=0.15)
             self.sfx("swish")
-            swapped = tex(("2", CYAN), "+", ("(-2)", CORAL), "=", "0")
+            # Les deux nombres échangent leur place, l'un par-dessus le « + », l'autre par-dessous.
+            swapped = tex(("2", CYAN), "+", ("(", CORAL), ("-2", CORAL), (")", CORAL), "=", "0")
             old, self.eq = self.eq, swapped
             self.play(
-                *(ReplacementTransform(old[a], swapped[b], path_arc=-1.2) for a, b in ((0, 2), (2, 0))),
-                *(ReplacementTransform(old[k], swapped[k]) for k in (1, 3, 4)),
+                *(ReplacementTransform(old[a], swapped[b], path_arc=-PI) for a, b in ((0, 3), (2, 0))),
+                *(ReplacementTransform(old[a], swapped[b]) for a, b in ((1, 1), (3, 5), (4, 6))),
+                *(FadeIn(swapped[k], rate_func=LATE) for k in (2, 4)),
                 run_time=0.7,
             )
             self._whole(swapped)
             self.until("s'annulent", lead=0.1)
-            self.play(pulse(swapped[0], 1.25), pulse(swapped[2], 1.25), pulse(zero, 1.06), run_time=0.6)
+            self.play(pulse(swapped[0], 1.25), pulse(VGroup(*swapped[2:5]), 1.25), pulse(zero, 1.06), run_time=0.6)
             self.until("ce sont", lead=0.2)
             arrows = VGroup(self._reach(ladder, 2), self._reach(ladder, -2))
             self.sfx("swish")
