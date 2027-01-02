@@ -381,6 +381,7 @@ Claude n'entend pas la voix. Sur l'épisode 3, deux rendus finaux sont partis av
 | ChatGPT | `ChatGPT{chatte-gé-pé-té}` | `tchatte…` : on entend un « t » |
 | Gemini | `Gemini{gémini}` | |
 | lettre x | `x{ixe}` : la liaison se fait seule (« deux‿ixe », « trois‿ixe ») | |
+| lettre f | à vérifier ; repli : couper la voyelle en trop (`episodes/ep10_derivation/montage_voix.py`) | `f{effe}` : « une fonction effet » |
 
 Ajouter ici chaque nouveau mot, une fois jugé bon à l'écoute.
 
@@ -388,7 +389,7 @@ Ajouter ici chaque nouveau mot, une fois jugé bon à l'écoute.
 
 1. **Avec le script**, donner à l'utilisateur la liste des mots à risque et la prononciation prévue. Il corrige avant de payer.
 2. **Payer d'abord les passages à risque**, un par un, et les mesurer avant de payer le reste. `ACTES=2 AUDIO_MODE=prod manim …` ne génère que la voix de la partie 2 : mettre d'abord le beat le plus risqué seul dans sa partie.
-3. **Vérifier** avec `python scripts/prononciation.py episodes/<ep> --extrait`. Il n'appelle pas ElevenLabs. Lire les sons entendus de tous les beats, pas seulement les alertes : le script ne mesure que les sigles, les « ch » et les « r » roulés. Il n'écrit jamais le « s » de « plusse », même bien dit. En cas de doute, `--avis 11 15` demande un second avis gratuit sur ces beats : sur l'épisode 5, il a innocenté « te manque », entendu « de manque ».
+3. **Vérifier** avec `python scripts/prononciation.py episodes/<ep> --extrait`. Il n'appelle pas ElevenLabs. Lire les sons entendus de tous les beats, pas seulement les alertes : le script ne mesure que les sigles, les « ch » et les « r » roulés. Il n'écrit jamais le « s » de « plusse » ou de « six » final, ni un « f » final, même bien dits. En cas de doute, `--avis 11 15` demande un second avis gratuit sur ces beats : sur l'épisode 5, il a innocenté « te manque », entendu « de manque ».
 4. **Réparer** : si une autre prise du même mot est réussie, la monter gratuitement, en coupant dans les silences (modèle : `episodes/ep03_llm/montage_voix.py`). Sinon, changer l'écriture et demander l'accord pour ce passage seulement.
 5. **Faire écouter** à l'utilisateur l'extrait `media/export/<ep>_mots_a_ecouter.mp3`, avant le rendu final. S'il a déjà donné son feu vert pour la suite et que toutes les mesures sont bonnes, continuer sans attendre et joindre l'extrait à la livraison.
 

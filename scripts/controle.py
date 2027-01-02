@@ -46,6 +46,7 @@ SUSPENSE = re.compile(r"myst[èé]r\w*|\bsecrets?\b", re.IGNORECASE)
 MISREAD = {
     r"\{[^{}]*\bemme\b[^{}]*\}": "« emme » est lu « amme », comme dans « femme »",
     r"LLM\{[^{}]*-[^{}]*\}": "les tirets hachent le sigle, qui se dit d'un seul souffle",
+    r"\{effe\}": "« effe » est lu « effet » : couper la voyelle en trop, ou changer l'écriture",
     r"\{tchat[^{}]*\}": "on entend un « t » : « ChatGPT » commence par « ch »",
 }
 OBJECTION = re.compile(r"[^.!?…]+\?\s+Non\b")  # « … ? Non ! »

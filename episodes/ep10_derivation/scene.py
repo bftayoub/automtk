@@ -123,7 +123,7 @@ def sym(tex: str, color: str, size: float = 50) -> MathTex:
 
 
 class Ep10Derivation(ShortScene):
-    SHOW_SAFE_ZONE = True
+    SHOW_SAFE_ZONE = False
 
     def construct(self) -> None:
         self.add_ambience()
