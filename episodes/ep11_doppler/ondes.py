@@ -23,7 +23,6 @@ from manim import (
     ImageMobject,
     Line,
     ManimColor,
-    MathTex,
     Mobject,
     Polygon,
     Rectangle,
@@ -61,14 +60,6 @@ def bold(content: str, size: float, color: str = TEXT) -> Text:
     return Text(content, font=FONT, weight="BOLD", font_size=size, color=color)
 
 
-def tex(*parts: tuple[str, str], font_size: float = 56) -> MathTex:
-    """Équation active. Chaque morceau (TeX, couleur) se manipule séparément."""
-    eq = MathTex(*(t for t, _ in parts), font_size=font_size)
-    for sub, (_, color) in zip(eq, parts, strict=True):
-        sub.set_color(color)
-    return fit_safe(eq.set_stroke(width=1.4)).move_to(EQUATION_POS)
-
-
 def words(*parts: tuple[str, str], size: float = 44, buff: float = 0.28) -> VGroup:
     """Mots de couleurs différentes sur une ligne, à l'étage de l'équation."""
     row = VGroup(*(bold(w, size, c) for w, c in parts)).arrange(RIGHT, buff=buff)
@@ -81,23 +72,10 @@ def words(*parts: tuple[str, str], size: float = 44, buff: float = 0.28) -> VGro
     return fit_safe(row).move_to(EQUATION_POS)
 
 
-def frac(top: tuple[str, str], bottom: tuple[str, str], font_size: float = 50) -> VGroup:
-    """Fraction dont le haut et le bas gardent chacun leur couleur : [haut, trait, bas]."""
-    up, down = (MathTex(t, font_size=font_size, color=c).set_stroke(width=1.2) for t, c in (top, bottom))
-    bar = Line(LEFT, RIGHT, stroke_color=TEXT, stroke_width=4).set_width(max(up.width, down.width) + 0.2)
-    return VGroup(up, bar, down).arrange(DOWN, buff=0.16)
-
-
 def on_card(content: Mobject, size: float = 54) -> VGroup:
     """Texte posé sur une pastille unie : les vagues passent derrière."""
     card = pill(content, BORDER, size)
     return fit_safe(card).move_to(EQUATION_POS)
-
-
-def patch(content: Mobject, margin: float = 0.1) -> VGroup:
-    """Étiquette sur un fond de la couleur de l'écran, pour la poser sur un dessin."""
-    back = RoundedRectangle(width=content.width + 2 * margin, height=content.height + 2 * margin, corner_radius=0.1)
-    return VGroup(back.set_fill(BG, 1).set_stroke(width=0).move_to(content), content).set_z_index(9)
 
 
 def pill(content: str | Mobject, color: str, size: float = 34) -> VGroup:
@@ -128,13 +106,6 @@ def arrow(start, end, color: str, width: float = 9) -> VGroup:
     base = end - head * way
     point = Polygon(end, base + 0.55 * head * side, base - 0.55 * head * side, fill_color=color, fill_opacity=1)
     return VGroup(shaft, point.set_stroke(color, 2))
-
-
-def span(left: float, right: float, y: float, color: str, width: float = 7, ends: bool = True) -> VGroup:
-    """Cote : un trait horizontal entre deux butées."""
-    bar = Line((left, y, 0), (right, y, 0), stroke_color=color, stroke_width=width)
-    stops = [Line((x, y - 0.14, 0), (x, y + 0.14, 0), stroke_color=color, stroke_width=width) for x in (left, right)]
-    return VGroup(bar, *(stops if ends else ())).set_z_index(8)
 
 
 # --- Vagues -----------------------------------------------------------------------------------------
@@ -227,73 +198,6 @@ class Waves(VGroup):
                 ring.set_stroke(TEXT, self.pen, 0.85 * fade)
         for mark in self.marks:
             mark.set_fill(AMBER, level * np.clip(1.6 * (1 - mark.age / (self.period * len(self.marks))), 0, 1))
-
-
-class Rhythm(VGroup):
-    """Ligne de temps : un point de plus à chaque départ de vague, à intervalles réguliers."""
-
-    def __init__(self, left: float, right: float, y: float, count: int = 9) -> None:
-        card = RoundedRectangle(width=right - left + 0.2, height=1.3, corner_radius=0.25, fill_color=SURFACE, fill_opacity=1)
-        card.set_stroke(BORDER, 3).move_to(((left + right) / 2, y + 0.27, 0)).set_z_index(2)
-        name = bold("départs des vagues", 30).move_to(((left + right) / 2, y + 0.58, 0)).set_z_index(3)
-        line = Line((left + 0.1, y, 0), (right - 0.1, y, 0), stroke_color=MUTED, stroke_width=5).set_z_index(3)
-        xs = np.linspace(left + 0.3, right - 0.3, count)
-        self.dots = VGroup(*(Dot((x, y, 0), radius=0.13, color=AMBER, fill_opacity=0) for x in xs))
-        super().__init__(card, name, line, self.dots.set_z_index(4))
-        self.seen = 0
-
-    def beat(self) -> None:
-        if self.seen < len(self.dots):
-            self.dots[self.seen].set_fill(opacity=1)
-            self.seen += 1
-
-
-class Trace(VGroup):
-    """Le son reçu, qui défile : serré et `CYAN` s'il est aigu, espacé et `CORAL` s'il est grave."""
-
-    def __init__(
-        self, pitch: Callable[[], float], left: float, right: float, y: float, height: float = 0.36, scroll: float = 2.6
-    ) -> None:
-        super().__init__()
-        self.pitch, self.left, self.right, self.y = pitch, left, right, y
-        self.height_, self.scroll = height, scroll
-        self.step = 0.02
-        count = int((right - left) / self.step) + 2
-        self.ratio = [pitch()] * count
-        self.rate = 1.7  # périodes par unité de longueur, à l'arrêt
-        self.phase = list(-TAU * self.rate * self.step * self.ratio[0] * np.arange(count))
-        self.debt = 0.0
-        self.level = ValueTracker(1.0)
-        self.parts = [VMobject(stroke_width=6) for _ in range(26)]
-        self.add(*self.parts)
-        self._draw()
-        self.add_updater(self._flow)
-
-    def _flow(self, _: Mobject, dt: float) -> None:
-        self.debt += dt * self.scroll / self.step
-        ratio = self.pitch()
-        while self.debt >= 1:
-            self.debt -= 1
-            self.ratio = [ratio, *self.ratio[:-1]]
-            self.phase = [self.phase[0] + TAU * self.rate * self.step * ratio, *self.phase[:-1]]
-        self._draw()
-
-    def _draw(self) -> None:
-        count = len(self.ratio)
-        xs = self.right - (np.arange(count) + self.debt) * self.step
-        xs = xs.clip(self.left, self.right)
-        ys = self.y + self.height_ * np.sin(self.phase)
-        points = np.column_stack([xs, ys, 0 * xs])
-        cuts = np.linspace(0, count - 1, len(self.parts) + 1).astype(int)
-        for part, a, b in zip(self.parts, cuts, cuts[1:], strict=False):
-            part.set_points_as_corners(points[a : b + 1])
-            part.set_stroke(pitch_color(float(np.mean(self.ratio[a : b + 1]))), 6, self.level.get_value())
-
-
-def pitch_color(ratio: float) -> ManimColor:
-    """Couleur du son reçu : `TEXT` inchangé, `CYAN` plus aigu, `CORAL` plus grave."""
-    amount = float(np.clip(3.2 * np.log(ratio), -1, 1))
-    return interpolate_color(ManimColor(TEXT), ManimColor(CYAN if amount > 0 else CORAL), abs(amount))
 
 
 # --- Ambulance et personnage ------------------------------------------------------------------------
@@ -488,11 +392,6 @@ class LightWave(VGroup):
         self.curve.set_stroke(color, self.width_, self.level.get_value())
 
 
-def cursor(color: str = TEXT) -> Polygon:
-    """Pointe qui se promène au-dessus d'une bande."""
-    return Polygon((0, 0, 0), (-0.19, 0.33, 0), (0.19, 0.33, 0), fill_color=color, fill_opacity=1, stroke_width=0).round_corners(0.04)
-
-
 # --- L'espace qui grandit ---------------------------------------------------------------------------
 class Cosmos(VGroup):
     """Des galaxies posées sur les nœuds d'un quadrillage. Le quadrillage s'étire, elles ne bougent pas dessus.
@@ -519,7 +418,7 @@ class Cosmos(VGroup):
                 if np.hypot(i, j) > reach:
                     continue
                 mob = small_galaxy(radius, 500 + 17 * i + j)
-                mob.node, mob.level, mob.drawn = (i, j), ValueTracker(1.0), 1.0
+                mob.level, mob.drawn, mob.seen = ValueTracker(1.0), 1.0, 1.0
                 mob.base = [(p, p.get_fill_opacity(), p.get_stroke_opacity()) for p in mob.family_members_with_points()]
                 self.nodes[i, j] = mob
         self.galaxies = VGroup(*self.nodes.values())
@@ -545,12 +444,15 @@ class Cosmos(VGroup):
             line.put_start_and_end_on((left, y, 0), (right + 1e-3, y, 0)).set_stroke(tint, 2.5, ink * (y <= top))
         grow = self.grow.get_value()
         for (i, j), mob in self.nodes.items():
-            mob.scale(grow / mob.drawn, about_point=mob[-1].get_center())
-            mob.drawn = grow
             where = self.spot(i, j)
-            mob.shift(where - mob[-1].get_center())
             dim = 1 if (i, j) in self.shown else 1 - 0.93 * self.focus.get_value()
             seen = dim * level * mob.level.get_value() * (abs(where[0]) < 4.8 and -8 < where[1] < top - 0.25)
+            if seen == mob.seen == 0:
+                continue  # déjà invisible, souvent hors de l'écran : rien à redessiner
+            mob.seen = seen
+            mob.scale(grow / mob.drawn, about_point=mob[-1].get_center())
+            mob.drawn = grow
+            mob.shift(where - mob[-1].get_center())
             for part, fill, stroke in mob.base:
                 part.set_fill(opacity=fill * seen)
                 part.set_stroke(opacity=stroke * seen)
@@ -591,25 +493,18 @@ __all__ = [
     "Cosmos",
     "Rays",
     "LightWave",
-    "Rhythm",
     "Spectrum",
-    "Trace",
     "Waves",
     "arrow",
     "bold",
-    "cursor",
-    "frac",
     "galaxy",
     "halo",
     "on_card",
-    "patch",
     "light_color",
     "person",
     "pill",
     "road",
-    "span",
     "spinning",
-    "tex",
     "words",
     "SAFE_X",
 ]
