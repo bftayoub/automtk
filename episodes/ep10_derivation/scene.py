@@ -111,7 +111,9 @@ def pulse(mob: Mobject, scale: float = 1.12, **kwargs) -> Animation:
 
 
 def _same(a: Mobject, b: Mobject) -> bool:
-    return getattr(a, "tex_string", None) == getattr(b, "tex_string", None)
+    """Même écriture, avec le même nombre de lettres : sinon elles se tordent en passant de l'une à l'autre."""
+    letters = [len(m.family_members_with_points()) for m in (a, b)]
+    return getattr(a, "tex_string", None) == getattr(b, "tex_string", None) and letters[0] == letters[1]
 
 
 def glide(tracker: ValueTracker, value: float, rate_func=SMOOTH) -> Animation:
@@ -263,7 +265,7 @@ class Ep10Derivation(ShortScene):
             self.add(self.line)
             post = rig.post()
             self._write(
-                words(("dérivée =", EMERALD), ("vitesse", TEXT)),
+                words(("dérivée", EMERALD), ("=", EMERALD), ("vitesse", TEXT)),
                 None,
                 FadeIn(self.dot, scale=0.3),
                 FadeIn(post),

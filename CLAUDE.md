@@ -259,7 +259,7 @@ Le contrôle automatique ne les voit pas : les chercher sur les planches.
 - **Étiquette trop petite** : regarder une image à 540 pixels de large, la taille d'un téléphone. S'il faut plisser les yeux, agrandir ou enlever du texte.
 - **Texte en retard sur le dessin** : « dérivée grande » encore affiché alors que la droite est déjà à plat. Retirer le mot dès que l'objet bouge, puis écrire le suivant quand la voix le dit.
 - **Objet redessiné en continu, animé par un `FadeIn` pendant que tout bouge** : il reste en arrière, puis saute. L'ajouter d'un coup, ou le faire entrer avant le mouvement. Ses morceaux sont toujours en même nombre (un `DashedLine` en change, et le rendu échoue).
-- **Formule qui se réécrit** : ne transformer un morceau qu'en lui-même. Deux écritures différentes (`h` et `0,1`) se remplacent en fondu, sinon les lettres se tordent.
+- **Formule qui se réécrit** : ne transformer un morceau qu'en lui-même. Deux écritures différentes (`h` et `0,1`) se remplacent en fondu, sinon les lettres se tordent. Les planches à 2 images par seconde ne montrent pas ce défaut : regarder aussi la bande de l'équation à 10 images par seconde avant le rendu final.
 
 ### Squelette d'un épisode
 
