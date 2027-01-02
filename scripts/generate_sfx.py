@@ -13,6 +13,7 @@ from scipy.io import wavfile
 from scipy.signal import butter, sosfiltfilt
 
 SR = 44_100  # même fréquence que la voix ElevenLabs : aucun rééchantillonnage au mixage
+SIREN_PASS = 1.1  # secondes avant que l'ambulance passe devant l'auditeur
 OUT_DIR = Path(__file__).resolve().parents[1] / "assets" / "sfx"
 RNG = np.random.default_rng(0)  # reconstruit par son dans main() : sorties reproductibles
 
@@ -109,6 +110,25 @@ def chime_warm() -> np.ndarray:
     return lowpass(out, 5_000)
 
 
+def sirene_doppler() -> np.ndarray:
+    """Sirène à deux tons qui passe à 10 % de la vitesse du son, entendue du trottoir.
+
+    Le décalage n'est pas imité : chaque instant du son met le temps du trajet pour arriver.
+    Le passage devant l'auditeur est à `SIREN_PASS` secondes.
+    """
+    sound, speed, closest = 340.0, 34.0, 4.0  # m/s, m/s, m
+    sent = np.linspace(-SIREN_PASS - 0.2, 2.6, int(4 * SR))
+    received = sent + np.hypot(speed * sent, closest) / sound
+    tone = np.where((sent / 0.36).astype(int) % 2 == (sent < 0), 435.0, 580.0)  # deux tons français
+    phase = 2 * np.pi * np.cumsum(tone) * (sent[1] - sent[0])
+    t = timeline(SIREN_PASS + 2.3)
+    heard = np.interp(t - SIREN_PASS + closest / sound, received, phase)
+    horn = sum(np.sin(k * heard) / k**0.9 for k in range(1, 8))
+    near = np.hypot(speed * (t - SIREN_PASS), closest) / closest
+    fade = np.minimum(1, (t[-1] - t) / 0.8)
+    return bandpass(horn, 300, 3_800) * near**-0.45 * fade
+
+
 # Nom du son -> (synthèse, niveau de crête en dBFS)
 SOUNDS: dict[str, tuple[Callable[[], np.ndarray], float]] = {
     "whoosh_soft": (whoosh_soft, -3),
@@ -119,6 +139,7 @@ SOUNDS: dict[str, tuple[Callable[[], np.ndarray], float]] = {
     "thud": (thud, -1),
     "lock_click": (lock_click, -3),
     "chime_warm": (chime_warm, -4),
+    "sirene_doppler": (sirene_doppler, -4),
 }
 
 

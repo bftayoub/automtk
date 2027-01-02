@@ -82,7 +82,7 @@ Ce que l'épisode 5 ajoute, pour un sujet « comment résoudre ou calculer X ? �
 - **Le support visuel obéit lui-même à la règle** : une balance dont le pivot est le signe « = ». Elle penche dès qu'on oublie un côté.
 - **Le raccourci appris en classe vient après la vraie règle** (« on dit souvent qu'il change de côté et de signe : en fait, c'est cette soustraction »), et l'image montre ce qui bloque.
 - **La généralisation réutilise les mêmes nombres** (`3x = x + 1` retombe sur `2x = 1`, déjà résolu) : rien de nouveau à comprendre, sauf la règle.
-- **Une image drôle pour l'objet principal** : l'utilisateur en a fourni une sur les épisodes 4 (chat barbu) et 5 (oiseau en balle de tennis). Avec la vidéo dev, lui demander s'il en a une pour l'objet le plus visible.
+- **Une image drôle pour l'objet principal** : l'utilisateur en a fourni une sur les épisodes 4 (chat barbu) et 5 (oiseau en balle de tennis). Avec la vidéo dev, lui demander s'il en a une pour l'objet le plus visible. Sur l'épisode 11, il a voulu le chat barbu au volant de l'ambulance, « subtil » : l'image se glisse dans l'objet, sans l'agrandir et sans contour.
 
 ### Façon de travailler
 
@@ -251,10 +251,14 @@ Le contrôle automatique ne les voit pas : les chercher sur les planches.
 - **Image (`ImageMobject`)** : elle va dans un `Group`, pas un `VGroup`, et ne supporte pas `become` : utiliser `place` de l'épisode 4. Recadrer une capture d'écran avant de s'en servir (logos, boutons, messages).
 - **Image fournie par l'utilisateur** : la détourer, puis ajouter un fin contour de la couleur de l'objet qu'elle remplace (`balle.png` de l'épisode 5, en `CYAN` comme `x`). Vérifier qu'elle se reconnaît encore à sa plus petite taille. Elle ne se déforme pas en bloc : faire un fondu sur place (`_become`).
 - **Dessin qui contredit la règle** : une balance reste droite alors qu'un plateau est vide, ou montre `x` seul pendant que l'équation affiche `x + a = b`. À chaque étape, relire le dessin comme si l'équation n'était pas là.
+- **Fondu qui ne marche pas** sur un objet redessiné à chaque image (vagues, courbe qui défile, halo) : son `updater` annule le fondu, et il disparaît d'un coup. L'effacer par un réglage à lui (`level` dans l'épisode 11).
 - **Trou dans une équation réutilisée** : `ReplacementTransform` déplace les morceaux de l'ancienne. Pour revenir à une équation déjà montrée, en créer une neuve.
 - **Point parasite au milieu de l'écran** : un morceau transformé vers un groupe vide finit à l'origine. Le sortir en fondu.
 - **Signe qui se déforme** entre un `Text` et un `MathTex` : garder le même type, ou passer de l'un à l'autre en fondu.
 - **Objet caché derrière un autre** (un `x` derrière la pile de pièces) : le poser au-dessus ou à côté, jamais derrière.
+- **Taille ou épaisseur qui change toute seule** : `self.width` et `self.height` sont les dimensions de l'objet dans Manim. Ne jamais y ranger une épaisseur de trait.
+- **Animation image par image (`updater`) qui saute** : Manim reprend parfois une animation de son cache. Mettre `config.disable_caching = True` en tête de la scène.
+- **Univers en carré** : un quadrillage qui rétrécit finit par montrer ses coins, comme si l'Univers avait des bords. Le découper en disque.
 - **Étiquette trop petite** : regarder une image à 540 pixels de large, la taille d'un téléphone. S'il faut plisser les yeux, agrandir ou enlever du texte.
 
 ### Squelette d'un épisode
@@ -311,12 +315,13 @@ class NomEpisode(ShortScene):
 - `episodes/ep03_llm/phrase.py` contient des pièces pour les textes et les probabilités : mots sur tuiles, case vide, blocs de points, tirage au sort, curseurs de réglage, vecteurs, bulle, étapes reliées par des flèches, cartes avec logo.
 - `episodes/ep04_reseau_neurones/reseau.py` contient des pièces pour les réseaux et les courbes : réseau en couches dont les liens sont les poids, neurone agrandi avec sa jauge, courbe avec un point qui la lit, pente d'erreur et sa bille, photo en pixels, carte avec image.
 - `episodes/ep05_equations/balance.py` contient des pièces pour les équations et l'argent : balance qui penche et oscille (`tilt`, `sway`), blocs `x` et nombres, pièces et piles d'euros, étiquette de prix. Dans `scene.py`, `_write(nouvelle, {0: 0, 1: 2})` réécrit une équation en disant quel morceau devient lequel.
+- `episodes/ep11_doppler/ondes.py` contient des pièces pour les ondes et l'Univers : vagues en cercles autour d'une source mobile (`Waves`, resserrées devant par simple calcul), son reçu qui défile (`Trace`), ambulance et son conducteur, onde colorée selon son étirement (`LightWave`), arc-en-ciel avec les traits de l'hydrogène (`Spectrum`), quadrillage de galaxies qui grandit (`Cosmos`).
 
 ### SFX
 
 `self.sfx("pop")`, avec `time_offset` et `gain` en option. Fichier absent : un avertissement, puis le rendu continue sans ce son.
 
-Sons disponibles : `whoosh_soft` et `swish` (déplacements), `pop` (apparition), `tick` (comptage), `clack` (pièce posée), `thud` (chute, échec), `lock_click` (verrouillage, preuve), `chime_warm` (déclic, réussite).
+Sons disponibles : `whoosh_soft` et `swish` (déplacements), `pop` (apparition), `tick` (comptage), `clack` (pièce posée), `thud` (chute, échec), `lock_click` (verrouillage, preuve), `chime_warm` (déclic, réussite), `sirene_doppler` (sirène qui passe devant l'auditeur à 1,1 s, vrai effet Doppler).
 
 ---
 
