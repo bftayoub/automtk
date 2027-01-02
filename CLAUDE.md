@@ -44,6 +44,7 @@ Ces défauts ont coûté plusieurs allers-retours sur les épisodes 1 à 4 ; l'�
 | Spectateur pris pour un débile | Ne supposer aucune connaissance du domaine, mais **ne pas détailler une évidence** (« Total : dix. On divise : sept sur dix. ») : une étape de calcul simple se dit en une phrase | relecture |
 | Périphrase à la place du mot juste (« une liste de nombres » pour un vecteur) | **Dire le vrai nom, et le définir au passage** en quelques mots : « un vecteur, en gros une liste de nombres » | relecture |
 | Digression (le lait que les chats digèrent mal, le LLM qui peut se tromper) dans une vidéo sur le fonctionnement | **Chaque beat répond à la question du titre.** Couper la mise en garde ou l'anecdote qui n'explique pas le mécanisme, même si elle est vraie | relecture |
+| Conclusion plaquée, tirée d'un autre domaine (l'inflation à la fin du script sur la dérivation) : « pas pertinent » | **N'élargir à la vie courante que si le lien est direct** : la conclusion explique l'objet du cours lui-même. Sinon, finir sur le cours, avec une image qui le résume | relecture |
 | Conclusion qui rejoue l'exemple de l'accroche, déjà vu pendant toute la vidéo (« Alors, le chat boit du… quoi ? ») | **Finir sur ce que l'idée explique dans la vie du spectateur** (« Voilà pourquoi la réponse de ChatGPT s'affiche petit à petit »), avec une image nouvelle. Ne reprendre la question du début que si sa réponse a changé entre-temps | relecture |
 
 ### Image et voix
@@ -256,6 +257,9 @@ Le contrôle automatique ne les voit pas : les chercher sur les planches.
 - **Signe qui se déforme** entre un `Text` et un `MathTex` : garder le même type, ou passer de l'un à l'autre en fondu.
 - **Objet caché derrière un autre** (un `x` derrière la pile de pièces) : le poser au-dessus ou à côté, jamais derrière.
 - **Étiquette trop petite** : regarder une image à 540 pixels de large, la taille d'un téléphone. S'il faut plisser les yeux, agrandir ou enlever du texte.
+- **Texte en retard sur le dessin** : « dérivée grande » encore affiché alors que la droite est déjà à plat. Retirer le mot dès que l'objet bouge, puis écrire le suivant quand la voix le dit.
+- **Objet redessiné en continu, animé par un `FadeIn` pendant que tout bouge** : il reste en arrière, puis saute. L'ajouter d'un coup, ou le faire entrer avant le mouvement. Ses morceaux sont toujours en même nombre (un `DashedLine` en change, et le rendu échoue).
+- **Formule qui se réécrit** : ne transformer un morceau qu'en lui-même. Deux écritures différentes (`h` et `0,1`) se remplacent en fondu, sinon les lettres se tordent.
 
 ### Squelette d'un épisode
 
@@ -311,6 +315,7 @@ class NomEpisode(ShortScene):
 - `episodes/ep03_llm/phrase.py` contient des pièces pour les textes et les probabilités : mots sur tuiles, case vide, blocs de points, tirage au sort, curseurs de réglage, vecteurs, bulle, étapes reliées par des flèches, cartes avec logo.
 - `episodes/ep04_reseau_neurones/reseau.py` contient des pièces pour les réseaux et les courbes : réseau en couches dont les liens sont les poids, neurone agrandi avec sa jauge, courbe avec un point qui la lit, pente d'erreur et sa bille, photo en pixels, carte avec image.
 - `episodes/ep05_equations/balance.py` contient des pièces pour les équations et l'argent : balance qui penche et oscille (`tilt`, `sway`), blocs `x` et nombres, pièces et piles d'euros, étiquette de prix. Dans `scene.py`, `_write(nouvelle, {0: 0, 1: 2})` réécrit une équation en disant quel morceau devient lequel.
+- `episodes/ep10_derivation/courbe.py` contient des pièces pour les courbes : repère et courbe d'une fonction (`Plane`), deux points, droite, écarts et marche qui suivent `a` et `h` (`Rig`), fractions dont chaque morceau se manipule (`row`, `Frac`), pointillés qui s'étirent, compteur de vitesse.
 
 ### SFX
 
